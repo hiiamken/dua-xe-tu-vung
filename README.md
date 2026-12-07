@@ -43,10 +43,11 @@ Từ đó, mỗi lần **push lên GitHub là Vercel tự deploy lại** — kh�
 
 ## Ảnh ở đâu ra? (ưu tiên ảnh hoạt hình)
 
-Thứ tự tìm, lấy ảnh **hoạt hình/minh hoạ** trước, ảnh thật chỉ là phương án cuối:
-1. **Pixabay** (illustration) — ảnh hoạt hình đẹp nhất, cần **khoá miễn phí** (xem bên dưới).
-2. **Openverse** (illustration) — ảnh minh hoạ, không cần khoá.
-3. **Wikipedia / Wikimedia** — ảnh thật, chỉ dùng khi không có ảnh hoạt hình.
+Thứ tự tìm, lấy ảnh **hoạt hình/pictogram** trước, ảnh thật chỉ là phương án cuối:
+1. **Pixabay** (illustration) — clipart phong phú nhất, cần **khoá miễn phí** (xem bên dưới).
+2. **ARASAAC** — bộ pictogram **làm riêng cho dạy trẻ em**, không cần khoá (giấy phép CC BY-NC-SA, dùng phi thương mại trong lớp học). Đây là nguồn mặc định khi chưa có khoá Pixabay.
+3. **Openverse** (illustration) — thêm lựa chọn, không cần khoá.
+4. **Wikipedia / Wikimedia** — ảnh thật, chỉ dùng khi không có ảnh hoạt hình nào.
 
 Không có ảnh hợp thì cô tự chọn ảnh khác, hoặc để trống (game sẽ hỏi bằng nghĩa tiếng Việt).
 
@@ -63,7 +64,7 @@ Không có ảnh hợp thì cô tự chọn ảnh khác, hoặc để trống (g
 index.html      khung trang
 css/style.css   giao diện (phong cách hoạt hình cho trẻ)
 js/store.js     lưu bộ từ + cấu hình (localStorage) + bộ từ mẫu
-js/images.js    tìm ảnh hoạt hình (Pixabay/Openverse) + Wikipedia
+js/images.js    tìm ảnh hoạt hình (Pixabay/ARASAAC/Openverse) + Wikipedia
 js/audio.js     nhạc nền + tiếng hiệu ứng (Web Audio, tự tạo)
 js/fx.js        pháo hoa / kim tuyến (canvas)
 js/editor.js    thư viện bộ từ + trình soạn từ

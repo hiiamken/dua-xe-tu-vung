@@ -6,7 +6,7 @@
    ===================================================================== */
 window.Store = (function(){
   'use strict';
-  const K_SETS = 'wd.sets.v3', K_CFG = 'wd.cfg.v1';
+  const K_SETS = 'wd.sets.v4', K_CFG = 'wd.cfg.v1';
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const read = (k, f) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; }catch(e){ return f; } };
   const write = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
