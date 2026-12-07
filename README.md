@@ -20,23 +20,19 @@ Hoặc dùng extension **Live Server** trong VS Code: chuột phải `index.html
 
 > Mở trực tiếp `index.html` (file://) vẫn chơi được, nhưng phần **tự tìm ảnh từ web** có thể bị trình duyệt chặn. Khi đó câu hỏi sẽ hiện **nghĩa tiếng Việt** thay cho hình. Chạy qua máy chủ (hoặc deploy) là ảnh hiện bình thường.
 
-## Đưa lên mạng (Vercel)
+## Đưa lên mạng (Vercel, auto-deploy từ GitHub)
 
-Web tĩnh nên deploy rất đơn giản. Ba cách, từ nhanh nhất:
+Repo: https://github.com/hiiamken/dua-xe-tu-vung — web tĩnh, không cần build.
 
-**A. Netlify Drop — nhanh nhất, không cần tài khoản, ~30 giây**
-1. Mở https://app.netlify.com/drop
-2. Kéo cả thư mục `D:\WebDayHoc` thả vào trang đó.
-3. Nhận ngay một link dạng `https://ten-ngau-nhien.netlify.app` → gửi cho người yêu test.
+Nối repo vào Vercel một lần:
+1. Vào https://vercel.com → **Add New… → Project**.
+2. **Import Git Repository** → chọn `hiiamken/dua-xe-tu-vung` (lần đầu bấm **Install/Authorize** cho Vercel truy cập GitHub).
+3. Framework Preset: **Other**; Build Command, Output Directory: **để trống**. Bấm **Deploy**.
+4. Có link `https://dua-xe-tu-vung.vercel.app` (đổi tên ở Project → Settings → Domains nếu muốn).
 
-**B. Vercel (có sẵn tài khoản của bạn)**
-1. Cài một lần: `npm i -g vercel`
-2. Trong thư mục này chạy `vercel` → đăng nhập → Enter các câu hỏi mặc định.
-3. Vercel in ra link để chia sẻ. Lần sau sửa xong chạy `vercel --prod` để cập nhật.
+Từ đó, mỗi lần **push lên GitHub là Vercel tự deploy lại** — không phải làm gì thêm.
 
-**C. GitHub Pages** — đẩy thư mục lên repo GitHub → Settings → Pages → chọn nhánh `main` → Save.
-
-> Deploy rồi thì ảnh (Wikipedia/Openverse) hiện đầy đủ, không còn bị chặn như mở bằng file://.
+> Deploy rồi thì ảnh (Pixabay/Openverse/Wikipedia) hiện đầy đủ, không còn bị chặn như mở bằng file://.
 
 ## Dùng thế nào
 

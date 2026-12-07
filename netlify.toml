@@ -1,5 +1,0 @@
-# Đua Xe Từ Vựng — site tĩnh, không cần build.
-# Netlify chỉ việc phát các file ở thư mục gốc của repo.
-[build]
-  publish = "."
-  command = ""
