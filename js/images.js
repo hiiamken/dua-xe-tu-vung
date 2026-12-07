@@ -1,13 +1,15 @@
 /* =====================================================================
    Images — picture search for a word, from the browser (no server).
    Prefers CARTOON / pictogram pictures for kids, in this order:
-     1) Pixabay illustrations  — richest clipart, needs a free key (below)
-     2) ARASAAC pictograms     — made for teaching children, NO key needed
+     1) ARASAAC pictograms     — clean single-object clipart made for
+        teaching children (no people, no scene); NO key needed. Primary.
+     2) Pixabay illustrations  — extra clipart variety, needs a free key
+        (its illustrations often show whole scenes, so it comes second)
      3) Openverse illustrations — more variety, no key
      4) Wikipedia / Wikimedia  — real photos, only if nothing cartoon found
    Results are cached per query so a word isn't fetched twice.
 
-   >>> Optional, for even richer clipart: a FREE Pixabay key (30 seconds)
+   >>> Optional, for extra clipart variety: a FREE Pixabay key (30 seconds)
        1. Sign up at https://pixabay.com/accounts/register/
        2. Open https://pixabay.com/api/docs/  — your key is near the top
        3. Paste it between the quotes on the next line and save.
@@ -18,8 +20,8 @@ window.Images = (function(){
   const PIXABAY_KEY = '53768525-7e2f36bcd12acddb40db39668';   // free Pixabay key (client-side, read-only)
 
   // a few ambiguous words search better under a clearer keyword
-  const ALIAS = { flat:'apartment', picture:'painting', mat:'rug' };
-  const MEM = {}, CK = 'wd.imgc.v4.', DAY = 864e5;
+  const ALIAS = { flat:'apartment', picture:'painting', mat:'rug', bookcase:'bookshelf' };
+  const MEM = {}, CK = 'wd.imgc.v5.', DAY = 864e5;
   const term = s => {
     const base = String(s || '').split(/[\/,(]/)[0].replace(/[^a-zA-Z\s-]/g, '').trim();
     return ALIAS[base.toLowerCase()] || base || String(s || '').trim();
@@ -66,8 +68,8 @@ window.Images = (function(){
     const seen = new Set(), out = [];
     const add = list => list.forEach(o => { if(o && o.u && !seen.has(o.u) && !/\.svg(\?|$)/i.test(o.u)){ seen.add(o.u); out.push(o); } });
 
-    try{ add(await pixabay(q)); }catch(e){}                            // richest, with key
-    if(out.length < 12){ try{ add(await arasaac(q)); }catch(e){} }     // kid pictograms, keyless
+    try{ add(await arasaac(q)); }catch(e){}                            // clean kid clipart, keyless — primary
+    if(out.length < 12){ try{ add(await pixabay(q)); }catch(e){} }     // extra clipart (with key)
     if(out.length < 12){ try{ add(await openverse(q)); }catch(e){} }   // more cartoon variety
     if(out.length < 3){ try{ add(await wikimedia(q)); }catch(e){} }    // photos, only if nothing cartoon
 
