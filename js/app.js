@@ -1,0 +1,77 @@
+/* =====================================================================
+   App — shared UI helpers (toast, modal, confirm, speak, car) and the
+   hash router: #home (library), #edit/:id (set editor), #play/:id (game).
+   ===================================================================== */
+window.UI = (function(){
+  'use strict';
+  let toastT = 0;
+  function toast(msg){
+    let t = document.getElementById('toast');
+    if(!t){ t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); }
+    t.innerHTML = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800);
+  }
+  function modal(inner){
+    const wrap = document.createElement('div'); wrap.className = 'modal';
+    const sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.innerHTML = inner;
+    wrap.appendChild(sheet); document.body.appendChild(wrap);
+    wrap.addEventListener('click', e => { if(e.target === wrap) close(sheet); });
+    sheet.querySelectorAll('[data-x]').forEach(b => b.onclick = () => close(sheet));
+    document.addEventListener('keydown', function esc(e){ if(e.key === 'Escape'){ close(sheet); document.removeEventListener('keydown', esc); } });
+    return sheet;
+  }
+  function close(sheet){ const w = sheet && sheet.closest ? sheet.closest('.modal') : null; if(w) w.remove(); }
+  function confirm(title, msg, onYes){
+    const m = modal(`<div class="sheet-h"><h2>${title}</h2><button class="sheet-x" data-x>×</button></div>
+      <div class="sheet-b"><p style="margin:0;color:var(--ink-soft);font-weight:600">${msg}</p></div>
+      <div class="sheet-f"><button class="btn ghost" data-x>Huỷ</button><button class="btn danger" data-yes>Xoá</button></div>`);
+    m.querySelector('[data-yes]').onclick = () => { close(m); onYes && onYes(); };
+  }
+  let voice = null;
+  function pickVoice(){ try{ const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; }catch(e){} }
+  try{ pickVoice(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
+  function speak(word){
+    if(!('speechSynthesis' in window)) return;
+    try{ const u = new SpeechSynthesisUtterance(String(word || '')); u.lang = 'en-US'; if(voice) u.voice = voice; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+  }
+  function carSVG(col){
+    const id = 'g' + col.replace(/[^a-z0-9]/gi, '');
+    return `<svg viewBox="0 0 48 90" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".7"/></linearGradient></defs>`
+      + `<rect x="3" y="20" width="6" height="16" rx="2" fill="#1a1a1a"/><rect x="39" y="20" width="6" height="16" rx="2" fill="#1a1a1a"/><rect x="3" y="54" width="6" height="16" rx="2" fill="#1a1a1a"/><rect x="39" y="54" width="6" height="16" rx="2" fill="#1a1a1a"/>`
+      + `<path d="M24 4 C14 10 12 24 12 44 C12 66 14 80 24 86 C34 80 36 66 36 44 C36 24 34 10 24 4Z" fill="url(#${id})" stroke="rgba(0,0,0,.25)"/>`
+      + `<ellipse cx="24" cy="40" rx="8" ry="11" fill="#0d1b2e" opacity=".85"/><rect x="16" y="6" width="16" height="7" rx="3" fill="#111"/><rect x="15" y="70" width="18" height="9" rx="3" fill="#111"/></svg>`;
+  }
+  const ICONS = {
+    back:'<path d="M15 18l-6-6 6-6"/>',
+    gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    replay:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    play:'<path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    trash:'<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+    sound:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/>',
+    image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+    flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22V4"/>'
+  };
+  function icon(name, size){ const s = size || 22; return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
+  return { toast, modal, close, confirm, speak, carSVG, icon };
+})();
+
+/* ---------------- router ---------------- */
+(function(){
+  'use strict';
+  const app = document.getElementById('app');
+  let inGame = false;
+
+  function route(){
+    const h = location.hash.replace(/^#/, '');
+    if(inGame && !h.startsWith('play/')){ try{ Game.leave(); }catch(e){} inGame = false; }
+    window.scrollTo(0, 0);
+
+    if(h.startsWith('edit/')){ Editor.renderEdit(app, h.slice(5)); return; }
+    if(h.startsWith('play/')){ inGame = true; Game.play(app, h.slice(5)); return; }
+    Editor.renderHome(app);
+  }
+
+  addEventListener('hashchange', route);
+  route();
+})();

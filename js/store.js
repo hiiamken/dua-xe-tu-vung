@@ -1,0 +1,48 @@
+/* =====================================================================
+   Store — word sets and settings, kept in this browser (localStorage).
+   A set:  { id, name, emoji, color, words:[word], created, updated }
+   A word: { id, en, vi, img:{u,p,s}|null }
+   Nothing leaves the device except the picture searches in images.js.
+   ===================================================================== */
+window.Store = (function(){
+  'use strict';
+  const K_SETS = 'wd.sets.v3', K_CFG = 'wd.cfg.v1';
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const read = (k, f) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? f : v; }catch(e){ return f; } };
+  const write = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } };
+
+  const COLORS = ['#6d5efc','#3b7bff','#ff6fb5','#28c76f','#ff9f43','#ff5a6e','#00b8d4','#8d6e63'];
+
+  /* a handful of ready-to-play sets so the app isn't empty on first open.
+     Pictures are fetched by the English word when a game starts. */
+  const SEED = [
+    { name:'Furniture', emoji:'🛋️', color:'#8d6e63', words:[
+      ['house / home','ngôi nhà'],['flat','căn hộ'],['window','cửa sổ'],['door','cái cửa'],
+      ['table','cái bàn'],['armchair','ghế bành'],['sofa','ghế sô-pha'],['chair','cái ghế'],
+      ['bookcase','kệ sách'],['lamp','cái đèn'],['mirror','cái gương'],['picture','bức tranh'],
+      ['television / TV','ti vi'],['floor','sàn nhà'],['wall','bức tường'],['rug / mat','tấm thảm'] ] }
+  ];
+
+  function hydrate(seed, i){
+    return { id:uid(), name:seed.name, emoji:seed.emoji, color:seed.color || COLORS[i % COLORS.length],
+      created:Date.now(), updated:Date.now(),
+      words:seed.words.map(([en, vi]) => ({ id:uid(), en, vi, img:null })) };
+  }
+
+  function all(){ return read(K_SETS, null); }
+  function persist(list){ write(K_SETS, list); }
+
+  function seedIfEmpty(){ let list = all(); if(!list){ list = SEED.map(hydrate); persist(list); } return list; }
+
+  return {
+    uid, COLORS,
+    sets(){ return seedIfEmpty(); },
+    get(id){ return seedIfEmpty().find(s => s.id === id) || null; },
+    create(name){ const list = seedIfEmpty(); const s = { id:uid(), name:name || 'Bộ từ mới', emoji:'📚', color:Store.COLORS[list.length % Store.COLORS.length], words:[], created:Date.now(), updated:Date.now() }; list.unshift(s); persist(list); return s; },
+    save(set){ const list = seedIfEmpty(); const i = list.findIndex(s => s.id === set.id); set.updated = Date.now(); if(i < 0) list.unshift(set); else list[i] = set; persist(list); return set; },
+    remove(id){ persist(seedIfEmpty().filter(s => s.id !== id)); },
+    newWord(en, vi){ return { id:uid(), en:(en||'').trim(), vi:(vi||'').trim(), img:null }; },
+    cfg(){ return Object.assign({ turns:0, dist:'same', mode:'turn', peek:false, useTime:true, theme:'race', music:true, sfx:true, vol:0.6, blue:'Đội Xanh', red:'Đội Đỏ', lastSet:null }, read(K_CFG, {})); },
+    setCfg(patch){ const c = Object.assign(this.cfg(), patch); write(K_CFG, c); return c; }
+  };
+})();
