@@ -15,10 +15,15 @@
    ===================================================================== */
 window.Images = (function(){
   'use strict';
-  const PIXABAY_KEY = '';            // <-- optional free Pixabay key
+  const PIXABAY_KEY = '53768525-7e2f36bcd12acddb40db39668';   // free Pixabay key (client-side, read-only)
 
-  const MEM = {}, CK = 'wd.imgc.v3.', DAY = 864e5;
-  const term = s => String(s || '').split(/[\/,(]/)[0].replace(/[^a-zA-Z\s-]/g, '').trim() || String(s || '').trim();
+  // a few ambiguous words search better under a clearer keyword
+  const ALIAS = { flat:'apartment', picture:'painting', mat:'rug' };
+  const MEM = {}, CK = 'wd.imgc.v4.', DAY = 864e5;
+  const term = s => {
+    const base = String(s || '').split(/[\/,(]/)[0].replace(/[^a-zA-Z\s-]/g, '').trim();
+    return ALIAS[base.toLowerCase()] || base || String(s || '').trim();
+  };
 
   function cacheGet(q){ if(MEM[q]) return MEM[q]; try{ const c = JSON.parse(localStorage.getItem(CK + q)); if(c && Date.now() - c.t < 60 * DAY) return (MEM[q] = c.l); }catch(e){} return null; }
   function cacheSet(q, l){ MEM[q] = l; try{ localStorage.setItem(CK + q, JSON.stringify({ t:Date.now(), l })); }catch(e){} }
