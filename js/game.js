@@ -19,8 +19,8 @@ window.Game = (function(){
 
   let ROOT = null, G = null;
 
-  /* ---------------- entry: prefetch pictures, then play ---------------- */
-  async function play(root, setId){
+  /* ---------------- entry: start the game (no auto pictures) ---------------- */
+  function play(root, setId){
     ROOT = root;
     const set = Store.get(setId);
     if(!set){ location.hash = '#home'; return; }
@@ -28,18 +28,6 @@ window.Game = (function(){
     if(words.length < 3){ UI.toast('Bộ từ cần ít nhất 3 từ để chơi.'); location.hash = '#edit/' + set.id; return; }
     Store.setCfg({ lastSet:set.id });
     Sound.unlock();
-
-    root.innerHTML = `<div class="shell"><div class="load"><div class="big">🏎️</div><h2>Đang chuẩn bị…</h2><p>Bộ “${esc(set.name)}” · ${words.length} từ</p><div class="pbar"><i data-p></i></div></div></div>`;
-    const bar = $('[data-p]', root);
-    const need = words.filter(w => !w.img);
-    const total = words.length; let done = total - need.length, changed = false;
-    const setBar = () => { if(bar) bar.style.width = Math.round(done / total * 100) + '%'; };
-    setBar();
-    const queue = need.slice();
-    async function worker(){ while(queue.length){ const w = queue.shift(); try{ const best = await Promise.race([Images.best(w.en), new Promise(r => setTimeout(() => r(null), 6500))]); if(best){ w.img = best; changed = true; } }catch(e){} done++; setBar(); } }
-    await Promise.all([worker(), worker(), worker(), worker()]);
-    if(changed) Store.save(set);
-
     buildGame(set, words);
   }
 
@@ -78,6 +66,7 @@ window.Game = (function(){
       <div class="gtop">
         <button class="btn ghost" data-home aria-label="Thoát">${UI.icon('back')}<span class="lbl">Thoát</span></button>
         <h1>${esc(G.set.name)}</h1>
+        <button class="btn ghost" data-full aria-label="Toàn màn hình">${UI.icon('expand')}<span class="lbl">Toàn màn hình</span></button>
         <button class="btn ghost" data-cfg aria-label="Cấu hình">${UI.icon('gear')}<span class="lbl">Cấu hình</span></button>
       </div>
       <div class="arena">
@@ -89,10 +78,17 @@ window.Game = (function(){
     $('[data-home]', ROOT).onclick = () => { leave(); location.hash = '#home'; };
     $('[data-replay]', ROOT).onclick = () => { leave(); play(ROOT, G.set.id); };
     $('[data-cfg]', ROOT).onclick = openConfig;
+    $('[data-full]', ROOT).onclick = toggleFull;
     updateTrack(); updateScores(); renderStage();
   }
 
   function leave(){ stopTick(); Sound.stop(); FX.clear(); }
+  function toggleFull(){
+    try{
+      if(!document.fullscreenElement){ (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); }
+      else{ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    }catch(e){ UI.toast('Trình duyệt không cho bật toàn màn hình.'); }
+  }
 
   function updateScores(){
     ['blue', 'red'].forEach(t => {

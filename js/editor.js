@@ -10,9 +10,46 @@ window.Editor = (function(){
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const EMOJIS = ['📚','🛋️','🐘','🍎','🌈','🎒','🚗','⚽','🎵','🌻','🐶','🦋','🍕','👕','🏠','🚀','🎨','🧸','🌍','⭐','🦖','🍔','🧁','🎪','🏖️','🌙','🔢','🅰️','🧩','🎃'];
+  // a darker shade of a hex colour, for card cover gradients
+  function shade(hex){
+    const h = String(hex || '#6C5CE7').replace('#', '');
+    if(h.length < 6) return hex;
+    const f = i => Math.max(0, Math.round(parseInt(h.slice(i, i + 2), 16) * 0.72)).toString(16).padStart(2, '0');
+    return '#' + f(0) + f(2) + f(4);
+  }
 
   function barHTML(){
-    return `<div class="bar"><a class="brand" href="#home"><span class="logo">🏎️</span><span><b>Đua Xe Từ Vựng</b><span>Trò chơi từ vựng cho lớp học</span></span></a><span class="sp"></span></div>`;
+    return `<div class="bar"><a class="brand" href="#home">${raceLogo(44)}<span><b>Đua Xe Từ Vựng</b><span>Trò chơi từ vựng cho lớp học</span></span></a><span class="sp"></span></div>`;
+  }
+
+  /* ---------------- brand + illustrations (custom SVG, not emoji) ---------------- */
+  function raceLogo(size){
+    const s = size || 44;
+    return `<span class="racelogo" style="width:${s}px;height:${s}px"><svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#lg)"/>
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#6C5CE7"/></linearGradient></defs>
+      <path d="M11 30 C14 21 20 15 30 15 l6 0 -3 6 3 2 -4 5 -6 -2 c-5 1 -8 3 -11 6 z" fill="#fff"/>
+      <circle cx="17" cy="33" r="4.2" fill="#1E2340"/><circle cx="17" cy="33" r="1.6" fill="#fff"/>
+      <circle cx="31" cy="33" r="4.2" fill="#1E2340"/><circle cx="31" cy="33" r="1.6" fill="#fff"/>
+      <rect x="6" y="20" width="7" height="2.4" rx="1.2" fill="#FACC15"/><rect x="5" y="25" width="5" height="2.4" rx="1.2" fill="#38BDF8"/>
+    </svg></span>`;
+  }
+  function carGlyph(x, y, col){
+    return `<g transform="translate(${x},${y})">
+      <rect x="-26" y="-13" width="52" height="26" rx="12" fill="${col}"/>
+      <rect x="-10" y="-11" width="22" height="13" rx="6" fill="rgba(255,255,255,.85)"/>
+      <circle cx="-14" cy="14" r="6" fill="#1E2340"/><circle cx="16" cy="14" r="6" fill="#1E2340"/>
+      <circle cx="26" cy="-2" r="3" fill="#FACC15"/></g>`;
+  }
+  function trackIllo(){
+    return `<svg viewBox="0 0 320 150" width="100%" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+      <rect x="6" y="14" width="308" height="122" rx="20" fill="#2a2f55"/>
+      <rect x="292" y="14" width="22" height="122" fill="url(#chk)"/>
+      <defs><pattern id="chk" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="11" height="11" fill="#fff"/><rect width="5.5" height="5.5" fill="#1E2340"/><rect x="5.5" y="5.5" width="5.5" height="5.5" fill="#1E2340"/></pattern></defs>
+      <line x1="22" y1="75" x2="286" y2="75" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="15 13"/>
+      ${carGlyph(170, 46, '#38BDF8')}
+      ${carGlyph(110, 104, '#FB7185')}
+    </svg>`;
   }
 
   /* ---------------- login (optional, js/cloud.js) ---------------- */
@@ -21,7 +58,7 @@ window.Editor = (function(){
     if(!cloudOn()) return '';
     const u = Cloud.username();
     return u
-      ? `<span class="who" title="Đã đăng nhập">👤 <b>${esc(u)}</b></span><button class="btn ghost sm" data-logout>Đăng xuất</button>`
+      ? `<span class="who" title="Đã đăng nhập">👤 <b>${esc(u)}</b></span><button class="btn ghost sm" data-logout>${UI.icon('logout', 15)} Đăng xuất</button>`
       : `<button class="btn primary sm" data-login>${UI.icon('image', 15)} Đăng nhập</button>`;
   }
   function bindAuth(root){
@@ -52,15 +89,77 @@ window.Editor = (function(){
     setTimeout(() => uEl.focus(), 50);
   }
 
+  /* ---------------- splash while the session is checked ---------------- */
+  function renderSplash(root){
+    root.innerHTML = `<div class="splash"><div class="splash-logo">${raceLogo(64)}</div><div class="spinner" aria-label="Đang tải"></div></div>`;
+  }
+
+  /* ---------------- login (full page, required) ---------------- */
+  function renderLogin(root){
+    root.innerHTML = `<div class="authpage">
+      <div class="authpage-art" aria-hidden="true">
+        <div class="brandmark">${raceLogo(56)}<div><b>Đua Xe Từ Vựng</b><span>Trò chơi từ vựng cho lớp học</span></div></div>
+        <h1>Học từ vựng<br>bằng cuộc đua vui!</h1>
+        <p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh, trả lời đúng để tăng tốc về đích. Đăng nhập để bộ từ của cô được lưu an toàn và dùng được ở mọi máy.</p>
+        <div class="auth-illo">${trackIllo()}</div>
+      </div>
+      <div class="authpage-form">
+        <div class="authcard">
+          <h2 data-title>Đăng nhập</h2>
+          <p class="authcard-sub" data-sub>Nhập tên đăng nhập và mật khẩu của cô.</p>
+          <label class="fld"><span>Tên đăng nhập</span><input data-u autocomplete="username" placeholder="vd: cothao" maxlength="30"></label>
+          <label class="fld"><span>Mật khẩu</span><input data-p type="password" autocomplete="current-password" placeholder="ít nhất 6 ký tự"></label>
+          <p class="auth-msg" data-msg></p>
+          <button class="btn primary lg block" data-go>Đăng nhập</button>
+          <p class="auth-switch">Chưa có tài khoản? <button class="linkbtn" data-toggle>Tạo tài khoản mới</button></p>
+        </div>
+      </div>
+    </div>`;
+    let mode = 'in';
+    const uEl = $('[data-u]', root), pEl = $('[data-p]', root), msg = $('[data-msg]', root), go = $('[data-go]', root);
+    const setMode = m => {
+      mode = m;
+      $('[data-title]', root).textContent = m === 'in' ? 'Đăng nhập' : 'Tạo tài khoản';
+      $('[data-sub]', root).textContent = m === 'in' ? 'Nhập tên đăng nhập và mật khẩu của cô.' : 'Chọn một tên đăng nhập và mật khẩu (từ 6 ký tự) để bắt đầu.';
+      go.textContent = m === 'in' ? 'Đăng nhập' : 'Tạo tài khoản';
+      pEl.autocomplete = m === 'in' ? 'current-password' : 'new-password';
+      $('[data-toggle]', root).textContent = m === 'in' ? 'Tạo tài khoản mới' : 'Đã có tài khoản? Đăng nhập';
+      $('.auth-switch', root).firstChild.textContent = m === 'in' ? 'Chưa có tài khoản? ' : 'Quay lại ';
+      msg.textContent = '';
+    };
+    $('[data-toggle]', root).onclick = () => setMode(mode === 'in' ? 'up' : 'in');
+    const submit = async () => {
+      const u = uEl.value.trim(), p = pEl.value;
+      if(!u || !p){ msg.textContent = 'Nhập tên đăng nhập và mật khẩu nhé.'; return; }
+      msg.textContent = 'Đang xử lý…'; go.disabled = true;
+      try{ await (mode === 'in' ? Cloud.signIn(u, p) : Cloud.signUp(u, p)); /* onAuth re-renders */ }
+      catch(e){ msg.textContent = e.message || 'Có lỗi, thử lại nhé.'; go.disabled = false; }
+    };
+    go.onclick = submit;
+    [uEl, pEl].forEach(el => el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); submit(); } }));
+    setTimeout(() => uEl.focus(), 60);
+  }
+
   /* ---------------- library ---------------- */
   function renderHome(root){
     const sets = Store.sets();
-    const card = s => `<div class="setcard"><button class="cover" style="background:${esc(s.color)}" data-play="${s.id}">${esc(s.emoji)}</button>
-      <div class="body"><h3>${esc(s.name)}</h3><p>${s.words.length} từ</p>
+    const cnt = n => n + ' từ';
+    const card = s => `<div class="setcard"><button class="cover" style="background:linear-gradient(150deg,${esc(s.color)},${shade(s.color)})" data-play="${s.id}"><span class="cover-emoji">${esc(s.emoji)}</span><span class="cover-badge">${cnt(s.words.length)}</span></button>
+      <div class="body"><h3>${esc(s.name)}</h3>
       <div class="row"><button class="btn go sm" data-play="${s.id}">${UI.icon('play', 15)} Chơi</button><button class="btn ghost sm" data-edit="${s.id}">${UI.icon('edit', 15)} Sửa</button></div></div></div>`;
+    const lastId = Store.cfg().lastSet;
+    const firstId = (sets.find(s => s.id === lastId) || sets[0] || {}).id;
     root.innerHTML = `<div class="shell">
       ${barHTML()}
-      <div class="hero"><div><h1>Chơi là nhớ! 🎉</h1><p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc — đội về đích trước sẽ thắng. Chọn một bộ từ bên dưới để bắt đầu.</p></div><div class="art">🏁🏎️💨</div></div>
+      <div class="hero">
+        <div class="hero-txt">
+          <span class="eyebrow">Trò chơi từ vựng cho lớp học</span>
+          <h1>Chơi là nhớ!</h1>
+          <p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc — đội về đích trước sẽ thắng.</p>
+          <div class="hero-cta">${firstId ? `<button class="btn go lg" data-playfirst="${firstId}">${UI.icon('play', 20)} Chơi ngay</button>` : ''}<button class="btn primary lg" data-new2>${UI.icon('plus', 18)} Tạo bộ từ</button></div>
+        </div>
+        <div class="hero-art">${trackIllo()}</div>
+      </div>
       <div class="sec-h"><h2>Bộ từ của lớp</h2>
         <div class="sec-acts">
           ${authHTML()}
@@ -76,7 +175,10 @@ window.Editor = (function(){
     </div>`;
     $$('[data-play]', root).forEach(b => b.onclick = () => { location.hash = '#play/' + b.dataset.play; });
     $$('[data-edit]', root).forEach(b => b.onclick = () => { location.hash = '#edit/' + b.dataset.edit; });
-    $('[data-new]', root).onclick = () => { const s = Store.create('Bộ từ mới'); location.hash = '#edit/' + s.id; };
+    const newSet = () => { const s = Store.create('Bộ từ mới'); location.hash = '#edit/' + s.id; };
+    $('[data-new]', root).onclick = newSet;
+    const n2 = $('[data-new2]', root); if(n2) n2.onclick = newSet;
+    const pf = $('[data-playfirst]', root); if(pf) pf.onclick = () => { location.hash = '#play/' + pf.dataset.playfirst; };
 
     bindAuth(root);
 
@@ -128,7 +230,7 @@ window.Editor = (function(){
             <input data-vi placeholder="Nghĩa tiếng Việt (vd: quả táo)" autocomplete="off">
             <button class="btn primary" data-add>＋ Thêm từ</button>
           </div>
-          <p class="hint">Mẹo: thêm từ xong, hình ảnh sẽ được tự gợi ý. Bấm vào hình để chọn hình khác.</p>
+          <p class="hint">Mẹo: thêm từ xong, bấm vào <b>ô hình</b> bên trái mỗi từ để chọn hình ưng ý (tìm trên mạng hoặc chọn ảnh từ máy).</p>
         </div>
         <div class="wlist">${set.words.map(rowHTML).join('') || '<p class="pick-empty">Chưa có từ nào. Thêm từ đầu tiên ở trên nhé!</p>'}</div>
       </div>`;
@@ -145,21 +247,19 @@ window.Editor = (function(){
         if(!e){ en.focus(); return; }
         const w = Store.newWord(e, v); set.words.push(w); Store.save(set);
         en.value = vi.value = ''; en.focus(); draw();
-        autoImage(w, set); // fill a picture in the background
+        // no auto-picture: the teacher taps the image box to choose one herself
       };
       $('[data-add]', root).onclick = add;
       [en, vi].forEach(inp => inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } }));
 
       bindRows(set, draw);
-      // kick off picture lookups for any words still without one
-      set.words.filter(w => !w.img && !w._tried).forEach(w => autoImage(w, set, true));
     };
 
     draw();
   }
 
   function rowHTML(w, i){
-    const thumb = w.img && w.img.u ? `<img alt="" referrerpolicy="no-referrer" src="${esc(w.img.u)}">` : (w._loading ? '⏳' : UI.icon('image', 24));
+    const thumb = w.img && w.img.u ? `<img alt="" referrerpolicy="no-referrer" src="${esc(w.img.u)}">` : `${UI.icon('image', 22)}<small>Chọn hình</small>`;
     return `<div class="wrow ${w.img ? '' : 'missing'}" data-row="${w.id}">
       <button class="thumb" data-pic="${w.id}" title="Chọn hình">${thumb}</button>
       <div class="en"><input class="cell" data-cell="en" data-id="${w.id}" value="${esc(w.en)}" placeholder="từ tiếng Anh"></div>
@@ -181,22 +281,6 @@ window.Editor = (function(){
     $$('[data-rm]').forEach(b => b.onclick = () => { set.words = set.words.filter(x => x.id !== b.dataset.rm); Store.save(set); draw(); });
     $$('[data-up]').forEach(b => b.onclick = () => { const i = set.words.findIndex(x => x.id === b.dataset.up); if(i > 0){ [set.words[i-1], set.words[i]] = [set.words[i], set.words[i-1]]; Store.save(set); draw(); } });
     $$('[data-down]').forEach(b => b.onclick = () => { const i = set.words.findIndex(x => x.id === b.dataset.down); if(i >= 0 && i < set.words.length - 1){ [set.words[i+1], set.words[i]] = [set.words[i], set.words[i+1]]; Store.save(set); draw(); } });
-  }
-
-  // update one row's thumbnail without a full redraw
-  function refreshThumb(w){
-    const row = document.querySelector(`[data-row="${w.id}"]`); if(!row) return;
-    const t = row.querySelector('.thumb');
-    if(w.img && w.img.u){ t.innerHTML = `<img alt="" referrerpolicy="no-referrer" src="${esc(w.img.u)}">`; row.classList.remove('missing'); }
-    else { t.innerHTML = UI.icon('image', 24); row.classList.add('missing'); }
-  }
-
-  async function autoImage(w, set, quiet){
-    if(w.img || w._tried) return; w._tried = true; w._loading = true; if(!quiet) refreshThumb(w);
-    let best = null; try{ best = await Images.best(w.en); }catch(e){}
-    w._loading = false;
-    if(best && !w.img){ w.img = best; Store.save(set); }
-    refreshThumb(w);
   }
 
   /* ---------------- image picker modal ---------------- */
@@ -248,5 +332,5 @@ window.Editor = (function(){
     $$('[data-e]', m).forEach(b => b.onclick = () => { set.emoji = b.dataset.e; Store.save(set); UI.close(m); draw(); });
   }
 
-  return { renderHome, renderEdit };
+  return { renderHome, renderEdit, renderLogin, renderSplash };
 })();

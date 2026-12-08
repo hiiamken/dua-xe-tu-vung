@@ -32,7 +32,9 @@ window.Store = (function(){
   function all(){ return read(K_SETS, null); }
   function persist(list){ return write(K_SETS, list); }
 
-  function seedIfEmpty(){ let list = all(); if(!list){ list = SEED.map(hydrate); persist(list); } return list; }
+  // the sets as stored now (no auto-seeding — a new teacher is seeded once,
+  // on first login, by the cloud layer, or on load when the cloud is off).
+  function seedIfEmpty(){ return all() || []; }
 
   // anyone (the cloud sync) can listen for local changes to push them up
   let changeCb = null;
@@ -48,6 +50,13 @@ window.Store = (function(){
     newWord(en, vi){ return { id:uid(), en:(en||'').trim(), vi:(vi||'').trim(), img:null }; },
     cfg(){ return Object.assign({ turns:0, dist:'same', mode:'turn', peek:false, useTime:true, theme:'race', music:true, sfx:true, vol:0.6, blue:'Đội Xanh', red:'Đội Đỏ', lastSet:null }, read(K_CFG, {})); },
     setCfg(patch){ const c = Object.assign(this.cfg(), patch); write(K_CFG, c); fire(); return c; },
+
+    // the starter set a brand-new teacher gets: Furniture, no pictures yet
+    // (she picks each one herself). Written silently; caller decides to push.
+    seedDefault(){ const list = SEED.map(hydrate); persist(list); return list; },
+    // forget everything in this browser (on logout, so the next teacher
+    // starts clean and no data leaks between accounts on a shared computer).
+    clearLocal(){ try{ localStorage.removeItem(K_SETS); localStorage.removeItem(K_CFG); }catch(e){} },
 
     // ----- used by the cloud sync (js/cloud.js) -----
     onChange(cb){ changeCb = cb; },

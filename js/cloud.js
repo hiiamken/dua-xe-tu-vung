@@ -20,7 +20,7 @@ window.Cloud = (function(){
   const EMAIL_DOMAIN = 'dua-xe.local';   // username is turned into a fake email for Auth
   const TABLE = 'game_data';
 
-  let sb = null, user = null, pushT = 0;
+  let sb = null, user = null, pushT = 0, booted = false;
   const listeners = [];
 
   const configured = () => !!(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -56,11 +56,13 @@ window.Cloud = (function(){
   }
   function pushSoon(){ if(!user) return; clearTimeout(pushT); pushT = setTimeout(() => { pushNow().catch(() => {}); }, 800); }
 
-  // on login: cloud copy wins if it has sets; otherwise seed the cloud from this device
+  // on login: load this teacher's cloud data; a brand-new account gets the
+  // starter Furniture set (no pictures) and that is pushed up as her first copy.
   async function afterLogin(){
+    Store.clearLocal();
     const remote = await pull();
     if(remote && Array.isArray(remote.sets) && remote.sets.length) Store.loadSnapshot(remote, true);
-    else await pushNow();
+    else { Store.seedDefault(); await pushNow(); }
     emit();
   }
 
@@ -85,16 +87,18 @@ window.Cloud = (function(){
     }
     await afterLogin(); return nameOf();
   }
-  async function signOut(){ const c = client(); if(c){ try{ await c.auth.signOut({ scope:'local' }); }catch(e){} } user = null; emit(); }
+  async function signOut(){ const c = client(); if(c){ try{ await c.auth.signOut({ scope:'local' }); }catch(e){} } user = null; Store.clearLocal(); emit(); }
 
   async function init(){
-    if(!ready()) return;
+    if(!ready()){ booted = true; emit(); return; }
     const c = client();
     Store.onChange(pushSoon);                                   // local edits flow up
-    try{ const { data } = await c.auth.getSession(); if(data && data.session){ user = data.session.user; await afterLogin(); } }catch(e){}
-    try{ c.auth.onAuthStateChange((ev) => { if(ev === 'SIGNED_OUT'){ user = null; emit(); } }); }catch(e){}
-    emit();
+    try{ const { data } = await c.auth.getSession(); if(data && data.session) user = data.session.user; }catch(e){}
+    booted = true;
+    if(user){ try{ await afterLogin(); }catch(e){ emit(); } } else emit();
+    try{ c.auth.onAuthStateChange((ev) => { if(ev === 'SIGNED_OUT'){ user = null; Store.clearLocal(); emit(); } }); }catch(e){}
   }
 
-  return { enabled:configured, ready, init, onAuth, signIn, signUp, signOut, username:nameOf };
+  return { enabled:configured, ready, init, onAuth, signIn, signUp, signOut,
+           username:nameOf, loggedIn:() => !!user, booted:() => booted };
 })();

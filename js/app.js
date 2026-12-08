@@ -50,7 +50,9 @@ window.UI = (function(){
     trash:'<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
     sound:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/>',
     image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
-    flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22V4"/>'
+    flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22V4"/>',
+    expand:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'
   };
   function icon(name, size){ const s = size || 22; return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
   return { toast, modal, close, confirm, speak, carSVG, icon };
@@ -82,9 +84,19 @@ window.UI = (function(){
   'use strict';
   const app = document.getElementById('app');
   let inGame = false;
+  const gated = () => !!(window.Cloud && Cloud.enabled());
 
   function route(){
     const h = location.hash.replace(/^#/, '');
+
+    // login is required whenever the cloud is turned on
+    if(gated()){
+      if(!Cloud.booted()){ Editor.renderSplash(app); return; }
+      if(!Cloud.loggedIn()){ if(inGame){ try{ Game.leave(); }catch(e){} inGame = false; } Editor.renderLogin(app); return; }
+    } else if(!Store.sets().length){
+      Store.seedDefault();                 // cloud off: keep the game usable locally
+    }
+
     if(inGame && !h.startsWith('play/')){ try{ Game.leave(); }catch(e){} inGame = false; }
     window.scrollTo(0, 0);
 
@@ -94,13 +106,9 @@ window.UI = (function(){
   }
 
   addEventListener('hashchange', route);
-  route();
 
-  // optional cloud login/sync (js/cloud.js). When auth state changes,
-  // re-draw the current screen so it shows the signed-in data.
-  if(window.Cloud && Cloud.enabled()){
-    let first = true;
-    Cloud.onAuth(() => { if(first){ first = false; return; } if(!inGame) route(); });
-    Cloud.init();
-  }
+  // With the cloud on, auth state drives the first render (and every change);
+  // otherwise render straight away.
+  if(gated()){ Cloud.onAuth(() => route()); Cloud.init(); }
+  else route();
 })();
