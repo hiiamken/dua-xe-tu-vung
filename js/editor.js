@@ -69,7 +69,7 @@ window.Editor = (function(){
     const m = UI.modal(`<div class="sheet-h"><h2>Đăng nhập</h2><button class="sheet-x" data-x>×</button></div>
       <div class="sheet-b">
         <p style="margin:0 0 14px;color:var(--ink-soft);font-weight:600">Đăng nhập để bộ từ và cấu hình được lưu trên mạng, dùng chung mọi máy. Chưa có tài khoản thì bấm <b>Tạo tài khoản</b>.</p>
-        <label class="fld"><span>Tên đăng nhập</span><input data-u autocomplete="username" placeholder="vd: cothao" maxlength="30"></label>
+        <label class="fld"><span>Tên đăng nhập</span><input data-u autocomplete="username" placeholder="vd: thuthaomuoi" maxlength="30"></label>
         <label class="fld"><span>Mật khẩu</span><input data-p type="password" autocomplete="current-password" placeholder="ít nhất 6 ký tự"></label>
         <p class="auth-msg" data-msg></p>
       </div>
@@ -107,7 +107,7 @@ window.Editor = (function(){
         <div class="authcard">
           <h2 data-title>Đăng nhập</h2>
           <p class="authcard-sub" data-sub>Nhập tên đăng nhập và mật khẩu của cô.</p>
-          <label class="fld"><span>Tên đăng nhập</span><input data-u autocomplete="username" placeholder="vd: cothao" maxlength="30"></label>
+          <label class="fld"><span>Tên đăng nhập</span><input data-u autocomplete="username" placeholder="vd: thuthaomuoi" maxlength="30"></label>
           <label class="fld"><span>Mật khẩu</span><input data-p type="password" autocomplete="current-password" placeholder="ít nhất 6 ký tự"></label>
           <p class="auth-msg" data-msg></p>
           <button class="btn primary lg block" data-go>Đăng nhập</button>
