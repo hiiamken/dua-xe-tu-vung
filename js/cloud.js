@@ -15,8 +15,8 @@
    ===================================================================== */
 window.Cloud = (function(){
   'use strict';
-  const SUPABASE_URL = '';        // <-- Project URL  (https://xxxx.supabase.co)
-  const SUPABASE_ANON_KEY = '';   // <-- anon public key
+  const SUPABASE_URL = 'https://yimdhtajotgkvbkzgvoo.supabase.co';   // Project URL
+  const SUPABASE_ANON_KEY = 'sb_publishable_GnEICMFHq5Sgyxlboog0YA_9nw8mghW';   // publishable key (browser-safe with RLS)
   const EMAIL_DOMAIN = 'dua-xe.local';   // username is turned into a fake email for Auth
   const TABLE = 'game_data';
 
