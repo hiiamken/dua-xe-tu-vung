@@ -82,7 +82,13 @@ img{max-width:100%}
 .hero .art{font-size:88px;line-height:1}
 .sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .sec-h h2{font-size:22px}
-.sec-acts{display:flex;gap:8px;flex-wrap:wrap}
+.sec-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--ink)}
+.fld input{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-weight:600;background:var(--card);color:var(--ink)}
+.fld input:focus{outline:none;border-color:var(--blue)}
+.auth-msg{min-height:20px;margin:4px 0 0;font-weight:700;font-size:14px;color:var(--red)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
 .setcard{position:relative;text-align:left;background:var(--card);border-radius:var(--radius);padding:0;overflow:hidden;box-shadow:var(--shadow);border:0;display:flex;flex-direction:column;transition:transform .09s}
 .setcard:hover{transform:translateY(-3px)}

@@ -34,16 +34,34 @@ window.Store = (function(){
 
   function seedIfEmpty(){ let list = all(); if(!list){ list = SEED.map(hydrate); persist(list); } return list; }
 
+  // anyone (the cloud sync) can listen for local changes to push them up
+  let changeCb = null;
+  function fire(){ if(changeCb){ try{ changeCb(); }catch(e){} } }
+
   return {
     uid, COLORS,
     sets(){ return seedIfEmpty(); },
     get(id){ return seedIfEmpty().find(s => s.id === id) || null; },
-    create(name){ const list = seedIfEmpty(); const s = { id:uid(), name:name || 'Bộ từ mới', emoji:'📚', color:Store.COLORS[list.length % Store.COLORS.length], words:[], created:Date.now(), updated:Date.now() }; list.unshift(s); persist(list); return s; },
-    save(set){ const list = seedIfEmpty(); const i = list.findIndex(s => s.id === set.id); set.updated = Date.now(); if(i < 0) list.unshift(set); else list[i] = set; return persist(list); },
-    remove(id){ persist(seedIfEmpty().filter(s => s.id !== id)); },
+    create(name){ const list = seedIfEmpty(); const s = { id:uid(), name:name || 'Bộ từ mới', emoji:'📚', color:Store.COLORS[list.length % Store.COLORS.length], words:[], created:Date.now(), updated:Date.now() }; list.unshift(s); persist(list); fire(); return s; },
+    save(set){ const list = seedIfEmpty(); const i = list.findIndex(s => s.id === set.id); set.updated = Date.now(); if(i < 0) list.unshift(set); else list[i] = set; const ok = persist(list); fire(); return ok; },
+    remove(id){ persist(seedIfEmpty().filter(s => s.id !== id)); fire(); },
     newWord(en, vi){ return { id:uid(), en:(en||'').trim(), vi:(vi||'').trim(), img:null }; },
     cfg(){ return Object.assign({ turns:0, dist:'same', mode:'turn', peek:false, useTime:true, theme:'race', music:true, sfx:true, vol:0.6, blue:'Đội Xanh', red:'Đội Đỏ', lastSet:null }, read(K_CFG, {})); },
-    setCfg(patch){ const c = Object.assign(this.cfg(), patch); write(K_CFG, c); return c; },
+    setCfg(patch){ const c = Object.assign(this.cfg(), patch); write(K_CFG, c); fire(); return c; },
+
+    // ----- used by the cloud sync (js/cloud.js) -----
+    onChange(cb){ changeCb = cb; },
+    snapshot(){ return { sets:all() || [], cfg:read(K_CFG, {}) }; },
+    // write a snapshot from the cloud into this browser, without firing a
+    // push back up (silent = true). Returns true on success.
+    loadSnapshot(data, silent){
+      if(!data || !Array.isArray(data.sets)) return false;
+      const clean = data.sets.filter(s => s && s.id && Array.isArray(s.words));
+      const ok = persist(clean);
+      if(data.cfg && typeof data.cfg === 'object') write(K_CFG, data.cfg);
+      if(!silent) fire();
+      return ok;
+    },
 
     /* backup: everything to a JSON string the teacher can save as a file */
     exportAll(){ return JSON.stringify({ app:'dua-xe-tu-vung', v:1, at:Date.now(), sets:all() || [], cfg:read(K_CFG, {}) }); },

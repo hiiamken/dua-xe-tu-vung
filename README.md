@@ -44,6 +44,20 @@ Từ đó, mỗi lần **push lên GitHub là Vercel tự deploy lại** — kh�
 - **Trong game:** bấm **⚙️ Cấu hình** để đổi số lượt, lần lượt / đồng thời, kéo co / đua xe, nhạc, âm lượng…
 - Có thể trả lời bằng chuột hoặc phím **A B C** / **1 2 3**.
 
+## Đăng nhập & lưu trên mạng (tuỳ chọn, Supabase)
+
+Mặc định, dữ liệu chỉ nằm trong trình duyệt của **từng máy**. Nếu muốn **đăng nhập bằng tên đăng nhập** và dùng chung bộ từ trên **mọi máy** (sửa ở nhà, mở ở lớp vẫn thấy), bật Supabase — miễn phí:
+
+1. Tạo dự án ở https://supabase.com
+2. **Project → Settings → API**: chép **Project URL** và **anon key**.
+3. Mở `js/cloud.js`, dán hai giá trị đó vào `SUPABASE_URL` và `SUPABASE_ANON_KEY`, lưu lại.
+4. **Authentication → Providers → Email**: **tắt** *Confirm email* (tên đăng nhập không có hộp thư thật).
+5. **SQL Editor**: dán và chạy toàn bộ nội dung tệp [`supabase-schema.sql`](supabase-schema.sql).
+
+Xong, trang chủ sẽ hiện nút **Đăng nhập**. Tạo tài khoản (tên đăng nhập + mật khẩu ≥ 6 ký tự) → bộ từ và cấu hình tự lưu lên mạng, đăng nhập máy nào cũng thấy như nhau. Khi chưa dán khoá, app vẫn chạy bình thường (lưu trong máy).
+
+> Kỹ thuật: mỗi người một dòng trong bảng `game_data` (khoá theo tài khoản, có RLS nên không ai xem được dữ liệu của người khác). localStorage trở thành bộ nhớ đệm; mỗi lần sửa sẽ đẩy lên, đăng nhập sẽ kéo về.
+
 ## Ảnh ở đâu ra? (ưu tiên ảnh hoạt hình)
 
 Thứ tự tìm, lấy ảnh **hoạt hình/pictogram** trước, ảnh thật chỉ là phương án cuối:
@@ -64,10 +78,12 @@ Không có ảnh hợp thì cô tự chọn ảnh khác, hoặc để trống (g
 ## Cấu trúc
 
 ```
-index.html      khung trang
-css/style.css   giao diện (phong cách hoạt hình cho trẻ)
-js/store.js     lưu bộ từ + cấu hình (localStorage) + bộ từ mẫu
-js/images.js    tìm ảnh hoạt hình (Pixabay/ARASAAC/Openverse) + Wikipedia
+index.html         khung trang
+css/style.css      giao diện (phong cách hoạt hình cho trẻ)
+supabase-schema.sql bảng + bảo mật cho đăng nhập (chạy trong Supabase)
+js/store.js        lưu bộ từ + cấu hình (localStorage) + bộ từ mẫu
+js/cloud.js        đăng nhập + đồng bộ theo tên đăng nhập (Supabase, tuỳ chọn)
+js/images.js       tìm ảnh hoạt hình (ARASAAC/Pixabay/Openverse) + Wikipedia
 js/audio.js     nhạc nền + tiếng hiệu ứng (Web Audio, tự tạo)
 js/fx.js        pháo hoa / kim tuyến (canvas)
 js/editor.js    thư viện bộ từ + trình soạn từ

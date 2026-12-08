@@ -95,4 +95,12 @@ window.UI = (function(){
 
   addEventListener('hashchange', route);
   route();
+
+  // optional cloud login/sync (js/cloud.js). When auth state changes,
+  // re-draw the current screen so it shows the signed-in data.
+  if(window.Cloud && Cloud.enabled()){
+    let first = true;
+    Cloud.onAuth(() => { if(first){ first = false; return; } if(!inGame) route(); });
+    Cloud.init();
+  }
 })();

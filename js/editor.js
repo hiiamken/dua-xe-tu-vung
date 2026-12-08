@@ -15,6 +15,43 @@ window.Editor = (function(){
     return `<div class="bar"><a class="brand" href="#home"><span class="logo">🏎️</span><span><b>Đua Xe Từ Vựng</b><span>Trò chơi từ vựng cho lớp học</span></span></a><span class="sp"></span></div>`;
   }
 
+  /* ---------------- login (optional, js/cloud.js) ---------------- */
+  const cloudOn = () => !!(window.Cloud && Cloud.enabled());
+  function authHTML(){
+    if(!cloudOn()) return '';
+    const u = Cloud.username();
+    return u
+      ? `<span class="who" title="Đã đăng nhập">👤 <b>${esc(u)}</b></span><button class="btn ghost sm" data-logout>Đăng xuất</button>`
+      : `<button class="btn primary sm" data-login>${UI.icon('image', 15)} Đăng nhập</button>`;
+  }
+  function bindAuth(root){
+    const lo = $('[data-login]', root); if(lo) lo.onclick = openLogin;
+    const lx = $('[data-logout]', root); if(lx) lx.onclick = () => { Cloud.signOut().then(() => UI.toast('Đã đăng xuất.')); };
+  }
+  function openLogin(){
+    const m = UI.modal(`<div class="sheet-h"><h2>Đăng nhập</h2><button class="sheet-x" data-x>×</button></div>
+      <div class="sheet-b">
+        <p style="margin:0 0 14px;color:var(--ink-soft);font-weight:600">Đăng nhập để bộ từ và cấu hình được lưu trên mạng, dùng chung mọi máy. Chưa có tài khoản thì bấm <b>Tạo tài khoản</b>.</p>
+        <label class="fld"><span>Tên đăng nhập</span><input data-u autocomplete="username" placeholder="vd: cothao" maxlength="30"></label>
+        <label class="fld"><span>Mật khẩu</span><input data-p type="password" autocomplete="current-password" placeholder="ít nhất 6 ký tự"></label>
+        <p class="auth-msg" data-msg></p>
+      </div>
+      <div class="sheet-f"><button class="btn ghost" data-signup>Tạo tài khoản</button><button class="btn primary" data-signin>Đăng nhập</button></div>`);
+    const uEl = $('[data-u]', m), pEl = $('[data-p]', m), msg = $('[data-msg]', m);
+    const btns = $$('[data-signin],[data-signup]', m);
+    const run = fn => async () => {
+      const u = uEl.value.trim(), p = pEl.value;
+      if(!u || !p){ msg.textContent = 'Nhập tên đăng nhập và mật khẩu nhé.'; return; }
+      msg.textContent = 'Đang xử lý…'; btns.forEach(b => b.disabled = true);
+      try{ const name = await fn(u, p); UI.close(m); UI.toast('Xin chào, ' + name + '!'); }
+      catch(e){ msg.textContent = e.message || 'Có lỗi, thử lại nhé.'; btns.forEach(b => b.disabled = false); }
+    };
+    $('[data-signin]', m).onclick = run(Cloud.signIn);
+    $('[data-signup]', m).onclick = run(Cloud.signUp);
+    pEl.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('[data-signin]', m).click(); } });
+    setTimeout(() => uEl.focus(), 50);
+  }
+
   /* ---------------- library ---------------- */
   function renderHome(root){
     const sets = Store.sets();
@@ -26,6 +63,7 @@ window.Editor = (function(){
       <div class="hero"><div><h1>Chơi là nhớ! 🎉</h1><p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc — đội về đích trước sẽ thắng. Chọn một bộ từ bên dưới để bắt đầu.</p></div><div class="art">🏁🏎️💨</div></div>
       <div class="sec-h"><h2>Bộ từ của lớp</h2>
         <div class="sec-acts">
+          ${authHTML()}
           <button class="btn ghost sm" data-backup title="Lưu bộ từ ra một tệp để khỏi mất">${UI.icon('image', 15)} Sao lưu</button>
           <button class="btn ghost sm" data-restore title="Nạp lại bộ từ từ tệp đã lưu">${UI.icon('replay', 15)} Khôi phục</button>
           <input type="file" accept="application/json,.json" data-restore-file hidden>
@@ -39,6 +77,8 @@ window.Editor = (function(){
     $$('[data-play]', root).forEach(b => b.onclick = () => { location.hash = '#play/' + b.dataset.play; });
     $$('[data-edit]', root).forEach(b => b.onclick = () => { location.hash = '#edit/' + b.dataset.edit; });
     $('[data-new]', root).onclick = () => { const s = Store.create('Bộ từ mới'); location.hash = '#edit/' + s.id; };
+
+    bindAuth(root);
 
     $('[data-backup]', root).onclick = () => {
       const blob = new Blob([Store.exportAll()], { type:'application/json' });
@@ -193,7 +233,7 @@ window.Editor = (function(){
       const list = await Images.search(q.value.trim());
       if(!list.length){ grid.innerHTML = '<p class="pick-empty">Không tìm thấy hình. Thử từ khoá khác (tiếng Anh) nhé.</p>'; return; }
       grid.innerHTML = list.map((im, i) => `<button data-i="${i}"><img alt="" referrerpolicy="no-referrer" loading="lazy" src="${esc(im.u)}"></button>`).join('');
-      $$('button[data-i]', grid).forEach(b => b.onclick = () => { w.img = list[+b.dataset.i]; w._tried = true; Store.save(set); UI.close(m); draw(); });
+      $$('button[data-i]', grid).forEach(b => b.onclick = () => { w.img = list[+b.dataset.i]; w._tried = true; const ok = Store.save(set); UI.close(m); draw(); if(!ok) UI.toast('⚠️ Không lưu được hình (bộ nhớ đầy/bị chặn). Đăng nhập để lưu trên mạng.'); });
     };
     $('[data-search]', m).onclick = run;
     q.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); run(); } });
