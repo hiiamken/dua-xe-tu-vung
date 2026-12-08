@@ -37,7 +37,10 @@ Từ đó, mỗi lần **push lên GitHub là Vercel tự deploy lại** — kh�
 ## Dùng thế nào
 
 - **Trang chủ:** chọn một bộ từ rồi bấm **▶ Chơi**, hoặc **＋ Tạo bộ từ mới**.
-- **Soạn bộ từ:** gõ *từ tiếng Anh* + *nghĩa tiếng Việt* → **Thêm từ**. Hình được **gợi ý tự động**; bấm vào ô hình để **chọn hình khác** (tìm theo từ khoá tiếng Anh).
+- **Soạn bộ từ:** gõ *từ tiếng Anh* + *nghĩa tiếng Việt* → **Thêm từ**. Hình được **gợi ý tự động**; bấm vào ô hình để **chọn hình khác** (tìm theo từ khoá tiếng Anh) hoặc **＋ Chọn ảnh từ máy** để dùng ảnh trong điện thoại/máy tính (ảnh được thu nhỏ và lưu luôn trong máy, hiện được cả khi không có mạng).
+- **Sao lưu / Khôi phục** (ở trang chủ): bấm **Sao lưu** để tải toàn bộ bộ từ + cấu hình về một tệp `.json`, giữ cho chắc. Khi cần (hoặc đổi máy), bấm **Khôi phục** rồi chọn tệp đó — có thể *gộp thêm* hoặc *thay thế toàn bộ*.
+
+> Dữ liệu được lưu trong trình duyệt. Một số máy (nhất là iPhone) thỉnh thoảng tự xoá dữ liệu này, nên hãy **Sao lưu** sau khi soạn xong để không mất công. Nếu mở bằng tệp trên máy hoặc chế độ ẩn danh, app sẽ hiện băng cảnh báo vàng.
 - **Trong game:** bấm **⚙️ Cấu hình** để đổi số lượt, lần lượt / đồng thời, kéo co / đua xe, nhạc, âm lượng…
 - Có thể trả lời bằng chuột hoặc phím **A B C** / **1 2 3**.
 
