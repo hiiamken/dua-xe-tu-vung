@@ -31,7 +31,7 @@ window.UI = (function(){
   try{ pickVoice(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
   function speak(word){
     if(!('speechSynthesis' in window)) return;
-    try{ const u = new SpeechSynthesisUtterance(String(word || '')); u.lang = 'en-US'; if(voice) u.voice = voice; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+    try{ const u = new SpeechSynthesisUtterance(String(word || '')); u.lang = 'en-US'; if(voice) u.voice = voice; u.rate = .95; u.onend = u.onerror = () => { try{ window.Sound && Sound.unlock(); }catch(e){} }; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
   }
   function carSVG(col){
     const id = 'g' + col.replace(/[^a-z0-9]/gi, '');
