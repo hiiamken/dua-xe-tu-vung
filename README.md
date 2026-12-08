@@ -36,20 +36,21 @@ Từ đó, mỗi lần **push lên GitHub là Vercel tự deploy lại** — kh�
 
 ## Dùng thế nào
 
-- **Trang chủ:** chọn một bộ từ rồi bấm **▶ Chơi**, hoặc **＋ Tạo bộ từ mới**.
-- **Soạn bộ từ:** gõ *từ tiếng Anh* + *nghĩa tiếng Việt* → **Thêm từ**. Hình được **gợi ý tự động**; bấm vào ô hình để **chọn hình khác** (tìm theo từ khoá tiếng Anh) hoặc **＋ Chọn ảnh từ máy** để dùng ảnh trong điện thoại/máy tính (ảnh được thu nhỏ và lưu luôn trong máy, hiện được cả khi không có mạng).
+- **Đăng nhập:** khi đã bật Supabase, mở web là phải **đăng nhập** (hoặc tạo tài khoản) mới dùng được. Tài khoản mới có sẵn bộ **Furniture** nhưng **chưa có hình** — cô tự chọn hình cho từng từ.
+- **Trang chủ:** bấm **Chơi ngay**, chọn một bộ từ rồi **▶ Chơi**, hoặc **＋ Tạo bộ từ mới**.
+- **Soạn bộ từ:** gõ *từ tiếng Anh* + *nghĩa tiếng Việt* → **Thêm từ**. Ảnh **không tự thêm**; bấm vào **ô hình** bên trái mỗi từ để **chọn hình ưng ý** — tìm theo từ khoá tiếng Anh, hoặc **＋ Chọn ảnh từ máy** để dùng ảnh trong điện thoại/máy tính (ảnh được thu nhỏ và lưu lại, hiện được cả khi không có mạng). Từ nào không chọn hình thì trong game sẽ hỏi bằng **nghĩa tiếng Việt**.
 - **Sao lưu / Khôi phục** (ở trang chủ): bấm **Sao lưu** để tải toàn bộ bộ từ + cấu hình về một tệp `.json`, giữ cho chắc. Khi cần (hoặc đổi máy), bấm **Khôi phục** rồi chọn tệp đó — có thể *gộp thêm* hoặc *thay thế toàn bộ*.
 
 > Dữ liệu được lưu trong trình duyệt. Một số máy (nhất là iPhone) thỉnh thoảng tự xoá dữ liệu này, nên hãy **Sao lưu** sau khi soạn xong để không mất công. Nếu mở bằng tệp trên máy hoặc chế độ ẩn danh, app sẽ hiện băng cảnh báo vàng.
 - **Trong game:** bấm **⚙️ Cấu hình** để đổi số lượt, lần lượt / đồng thời, kéo co / đua xe, nhạc, âm lượng…
 - Có thể trả lời bằng chuột hoặc phím **A B C** / **1 2 3**.
 
-## Đăng nhập & lưu trên mạng (tuỳ chọn, Supabase)
+## Đăng nhập & lưu trên mạng (Supabase)
 
-Mặc định, dữ liệu chỉ nằm trong trình duyệt của **từng máy**. Nếu muốn **đăng nhập bằng tên đăng nhập** và dùng chung bộ từ trên **mọi máy** (sửa ở nhà, mở ở lớp vẫn thấy), bật Supabase — miễn phí:
+Bản này **đã bật sẵn** đăng nhập: bộ từ và cấu hình lưu theo **tên đăng nhập** trên Supabase, dùng chung mọi máy. Nếu muốn tự dựng lại trên dự án Supabase khác:
 
 1. Tạo dự án ở https://supabase.com
-2. **Project → Settings → API**: chép **Project URL** và **anon key**.
+2. **Project → Settings → API Keys**: chép **Project URL** và **Publishable key** (`sb_publishable_…`, an toàn để dùng trong trình duyệt khi đã bật RLS). *Không* dùng Secret key.
 3. Mở `js/cloud.js`, dán hai giá trị đó vào `SUPABASE_URL` và `SUPABASE_ANON_KEY`, lưu lại.
 4. **Authentication → Providers → Email**: **tắt** *Confirm email* (tên đăng nhập không có hộp thư thật).
 5. **SQL Editor**: dán và chạy toàn bộ nội dung tệp [`supabase-schema.sql`](supabase-schema.sql).
