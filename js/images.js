@@ -81,5 +81,32 @@ window.Images = (function(){
   // the first good picture for a word (auto-fill): search its main word, ignoring "/ ( ,"
   async function best(word){ const l = await search(term(word)); return l[0] || null; }
 
-  return { search, best, term };
+  // a picture chosen from the device: shrink it so it fits in the browser's
+  // storage, then keep it as data (no network needed to show it afterwards).
+  function fromFile(file, max){
+    max = max || 480;
+    return new Promise((resolve, reject) => {
+      if(!file || !/^image\//.test(file.type || '')){ reject(new Error('not-image')); return; }
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('read'));
+      fr.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('decode'));
+        img.onload = () => {
+          const scale = Math.min(1, max / Math.max(img.width, img.height) || 1);
+          const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);           // flatten transparency to white
+          cx.drawImage(img, 0, 0, w, h);
+          let u; try{ u = cv.toDataURL('image/jpeg', 0.85); }catch(e){ u = fr.result; }
+          resolve({ u, p:'', s:'Thiết bị' });
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  return { search, best, term, fromFile };
 })();

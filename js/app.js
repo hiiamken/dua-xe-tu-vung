@@ -56,6 +56,27 @@ window.UI = (function(){
   return { toast, modal, close, confirm, speak, carSVG, icon };
 })();
 
+/* ---------------- storage health ---------------- */
+(function(){
+  'use strict';
+  // Warn if the browser won't keep data between visits — the two usual
+  // reasons the teacher's settings/pictures vanish on restart.
+  function banner(msg){
+    const b = document.createElement('div'); b.className = 'warnbar';
+    b.innerHTML = `<span>${msg}</span><button aria-label="Đóng">×</button>`;
+    b.querySelector('button').onclick = () => b.remove();
+    document.body.insertBefore(b, document.body.firstChild);
+  }
+  let ok = true;
+  try{ const k = 'wd.probe'; localStorage.setItem(k, '1'); ok = localStorage.getItem(k) === '1'; localStorage.removeItem(k); }
+  catch(e){ ok = false; }
+  if(!ok){
+    banner('⚠️ Trình duyệt đang chặn lưu trữ nên bộ từ, hình ảnh và cấu hình sẽ mất khi tải lại. Hãy tắt chế độ ẩn danh (riêng tư) và mở lại.');
+  } else if(location.protocol === 'file:'){
+    banner('⚠️ Bạn đang mở bằng tệp trên máy (file://). Cấu hình/ảnh có thể không được lưu và phần tự tìm ảnh bị chặn. Hãy mở bằng <b>đường link trên mạng</b> (Vercel) để lưu đầy đủ.');
+  }
+})();
+
 /* ---------------- router ---------------- */
 (function(){
   'use strict';

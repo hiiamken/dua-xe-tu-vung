@@ -30,7 +30,7 @@ window.Store = (function(){
   }
 
   function all(){ return read(K_SETS, null); }
-  function persist(list){ write(K_SETS, list); }
+  function persist(list){ return write(K_SETS, list); }
 
   function seedIfEmpty(){ let list = all(); if(!list){ list = SEED.map(hydrate); persist(list); } return list; }
 
@@ -39,7 +39,7 @@ window.Store = (function(){
     sets(){ return seedIfEmpty(); },
     get(id){ return seedIfEmpty().find(s => s.id === id) || null; },
     create(name){ const list = seedIfEmpty(); const s = { id:uid(), name:name || 'Bộ từ mới', emoji:'📚', color:Store.COLORS[list.length % Store.COLORS.length], words:[], created:Date.now(), updated:Date.now() }; list.unshift(s); persist(list); return s; },
-    save(set){ const list = seedIfEmpty(); const i = list.findIndex(s => s.id === set.id); set.updated = Date.now(); if(i < 0) list.unshift(set); else list[i] = set; persist(list); return set; },
+    save(set){ const list = seedIfEmpty(); const i = list.findIndex(s => s.id === set.id); set.updated = Date.now(); if(i < 0) list.unshift(set); else list[i] = set; return persist(list); },
     remove(id){ persist(seedIfEmpty().filter(s => s.id !== id)); },
     newWord(en, vi){ return { id:uid(), en:(en||'').trim(), vi:(vi||'').trim(), img:null }; },
     cfg(){ return Object.assign({ turns:0, dist:'same', mode:'turn', peek:false, useTime:true, theme:'race', music:true, sfx:true, vol:0.6, blue:'Đội Xanh', red:'Đội Đỏ', lastSet:null }, read(K_CFG, {})); },

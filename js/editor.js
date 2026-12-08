@@ -134,9 +134,27 @@ window.Editor = (function(){
         <div class="pick-search"><input data-q value="${esc(Images.term(w.en))}" placeholder="Tìm hình theo từ khoá tiếng Anh"><button class="btn primary" data-search>${UI.icon('image', 16)} Tìm</button></div>
         <div class="pick-grid" data-grid><p class="pick-empty">Đang tìm hình…</p></div>
       </div>
-      <div class="sheet-f"><button class="btn ghost" data-none>Dùng chữ (bỏ hình)</button><button class="btn ghost" data-x>Đóng</button></div>`);
+      <div class="sheet-f">
+        <button class="btn green" data-up>${UI.icon('image', 16)} Chọn ảnh từ máy</button>
+        <button class="btn ghost" data-none>Dùng chữ (bỏ hình)</button>
+        <button class="btn ghost" data-x>Đóng</button>
+        <input type="file" accept="image/*" data-file hidden>
+      </div>`);
 
     const grid = $('[data-grid]', m), q = $('[data-q]', m);
+    const fileInput = $('[data-file]', m);
+    $('[data-up]', m).onclick = () => fileInput.click();
+    fileInput.onchange = async () => {
+      const f = fileInput.files && fileInput.files[0]; if(!f) return;
+      grid.innerHTML = '<p class="pick-empty">Đang xử lý ảnh…</p>';
+      try{
+        const img = await Images.fromFile(f);
+        w.img = img; w._tried = true;
+        if(!Store.save(set)){ UI.toast('Ảnh quá nặng để lưu — thử ảnh nhỏ hơn.'); return; }
+        UI.close(m); draw();
+      }catch(e){ UI.toast('Không đọc được ảnh này. Thử ảnh khác (JPG/PNG) nhé.'); }
+      finally{ fileInput.value = ''; }
+    };
     const run = async () => {
       grid.innerHTML = '<p class="pick-empty">Đang tìm hình…</p>';
       const list = await Images.search(q.value.trim());
