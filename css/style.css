@@ -80,8 +80,9 @@ img{max-width:100%}
 .hero h1{font-size:34px;line-height:1.08;margin-bottom:8px}
 .hero p{margin:0;color:var(--ink-soft);max-width:52ch}
 .hero .art{font-size:88px;line-height:1}
-.sec-h{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
 .sec-h h2{font-size:22px}
+.sec-acts{display:flex;gap:8px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
 .setcard{position:relative;text-align:left;background:var(--card);border-radius:var(--radius);padding:0;overflow:hidden;box-shadow:var(--shadow);border:0;display:flex;flex-direction:column;transition:transform .09s}
 .setcard:hover{transform:translateY(-3px)}

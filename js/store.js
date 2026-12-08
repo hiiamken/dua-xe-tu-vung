@@ -43,6 +43,23 @@ window.Store = (function(){
     remove(id){ persist(seedIfEmpty().filter(s => s.id !== id)); },
     newWord(en, vi){ return { id:uid(), en:(en||'').trim(), vi:(vi||'').trim(), img:null }; },
     cfg(){ return Object.assign({ turns:0, dist:'same', mode:'turn', peek:false, useTime:true, theme:'race', music:true, sfx:true, vol:0.6, blue:'Đội Xanh', red:'Đội Đỏ', lastSet:null }, read(K_CFG, {})); },
-    setCfg(patch){ const c = Object.assign(this.cfg(), patch); write(K_CFG, c); return c; }
+    setCfg(patch){ const c = Object.assign(this.cfg(), patch); write(K_CFG, c); return c; },
+
+    /* backup: everything to a JSON string the teacher can save as a file */
+    exportAll(){ return JSON.stringify({ app:'dua-xe-tu-vung', v:1, at:Date.now(), sets:all() || [], cfg:read(K_CFG, {}) }); },
+    /* restore: load a backup. mode 'merge' adds sets (skipping ids already
+       present); 'replace' overwrites everything. Returns how many sets came in. */
+    importAll(text, mode){
+      let data; try{ data = JSON.parse(text); }catch(e){ throw new Error('Tệp sao lưu không đọc được.'); }
+      const incoming = data && Array.isArray(data.sets) ? data.sets : null;
+      if(!incoming) throw new Error('Tệp này không phải bản sao lưu của trò chơi.');
+      const clean = incoming.filter(s => s && s.id && Array.isArray(s.words));
+      let list;
+      if(mode === 'replace'){ list = clean; }
+      else { list = all() || []; const have = new Set(list.map(s => s.id)); clean.forEach(s => { if(!have.has(s.id)) list.push(s); }); }
+      if(!persist(list)) throw new Error('Không lưu được (bộ nhớ đầy hoặc bị chặn).');
+      if(data.cfg && typeof data.cfg === 'object') write(K_CFG, Object.assign(read(K_CFG, {}), data.cfg));
+      return clean.length;
+    }
   };
 })();

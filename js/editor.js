@@ -24,7 +24,13 @@ window.Editor = (function(){
     root.innerHTML = `<div class="shell">
       ${barHTML()}
       <div class="hero"><div><h1>Chơi là nhớ! 🎉</h1><p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc — đội về đích trước sẽ thắng. Chọn một bộ từ bên dưới để bắt đầu.</p></div><div class="art">🏁🏎️💨</div></div>
-      <div class="sec-h"><h2>Bộ từ của lớp</h2></div>
+      <div class="sec-h"><h2>Bộ từ của lớp</h2>
+        <div class="sec-acts">
+          <button class="btn ghost sm" data-backup title="Lưu bộ từ ra một tệp để khỏi mất">${UI.icon('image', 15)} Sao lưu</button>
+          <button class="btn ghost sm" data-restore title="Nạp lại bộ từ từ tệp đã lưu">${UI.icon('replay', 15)} Khôi phục</button>
+          <input type="file" accept="application/json,.json" data-restore-file hidden>
+        </div>
+      </div>
       <div class="grid">
         ${sets.map(card).join('')}
         <button class="setcard new" data-new><span class="plus">＋</span><b>Tạo bộ từ mới</b><span style="font-size:13px;margin-top:4px">Thêm từ và hình ảnh</span></button>
@@ -33,6 +39,33 @@ window.Editor = (function(){
     $$('[data-play]', root).forEach(b => b.onclick = () => { location.hash = '#play/' + b.dataset.play; });
     $$('[data-edit]', root).forEach(b => b.onclick = () => { location.hash = '#edit/' + b.dataset.edit; });
     $('[data-new]', root).onclick = () => { const s = Store.create('Bộ từ mới'); location.hash = '#edit/' + s.id; };
+
+    $('[data-backup]', root).onclick = () => {
+      const blob = new Blob([Store.exportAll()], { type:'application/json' });
+      const d = new Date(), pad = n => String(n).padStart(2, '0');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `dua-xe-tu-vung-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      UI.toast('Đã tải tệp sao lưu về máy.');
+    };
+    const rf = $('[data-restore-file]', root);
+    $('[data-restore]', root).onclick = () => rf.click();
+    rf.onchange = () => {
+      const f = rf.files && rf.files[0]; if(!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        const go = mode => { try{ const n = Store.importAll(fr.result, mode); UI.toast(`Đã khôi phục ${n} bộ từ.`); renderHome(root); }catch(e){ UI.toast(e.message || 'Không khôi phục được.'); } };
+        const m = UI.modal(`<div class="sheet-h"><h2>Khôi phục bộ từ</h2><button class="sheet-x" data-x>×</button></div>
+          <div class="sheet-b"><p style="margin:0;color:var(--ink-soft);font-weight:600">Bạn muốn nạp bộ từ từ tệp này như thế nào?</p></div>
+          <div class="sheet-f"><button class="btn ghost" data-x>Huỷ</button><button class="btn ghost" data-merge>Gộp thêm vào</button><button class="btn danger" data-replace>Thay thế toàn bộ</button></div>`);
+        $('[data-merge]', m).onclick = () => { UI.close(m); go('merge'); };
+        $('[data-replace]', m).onclick = () => { UI.close(m); go('replace'); };
+      };
+      fr.onerror = () => UI.toast('Không đọc được tệp.');
+      fr.readAsText(f); rf.value = '';
+    };
   }
 
   /* ---------------- set editor ---------------- */
