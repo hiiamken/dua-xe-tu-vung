@@ -18,38 +18,23 @@ window.Editor = (function(){
     return '#' + f(0) + f(2) + f(4);
   }
 
-  function barHTML(){
-    return `<div class="bar"><a class="brand" href="#home">${raceLogo(44)}<span><b>Đua Xe Từ Vựng</b><span>Trò chơi từ vựng cho lớp học</span></span></a><span class="sp"></span></div>`;
+  function barHTML(extra){
+    return `<div class="bar"><a class="brand" href="#home">${brandLogo(44)}<span><b>${BRAND}</b><span>${TAGLINE}</span></span></a><span class="sp"></span>${extra || ''}</div>`;
   }
 
-  /* ---------------- brand + illustrations (custom SVG, not emoji) ---------------- */
-  function raceLogo(size){
+  /* ---------------- brand (custom SVG, not emoji) ---------------- */
+  const BRAND = 'Game Tiếng Anh', TAGLINE = 'Trò chơi tiếng Anh cho lớp học';
+  // a game controller whose buttons are letters
+  function brandLogo(size){
     const s = size || 44;
     return `<span class="racelogo" style="width:${s}px;height:${s}px"><svg viewBox="0 0 48 48" width="${s}" height="${s}" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#lg)"/>
-      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#6C5CE7"/></linearGradient></defs>
-      <path d="M11 30 C14 21 20 15 30 15 l6 0 -3 6 3 2 -4 5 -6 -2 c-5 1 -8 3 -11 6 z" fill="#fff"/>
-      <circle cx="17" cy="33" r="4.2" fill="#1E2340"/><circle cx="17" cy="33" r="1.6" fill="#fff"/>
-      <circle cx="31" cy="33" r="4.2" fill="#1E2340"/><circle cx="31" cy="33" r="1.6" fill="#fff"/>
-      <rect x="6" y="20" width="7" height="2.4" rx="1.2" fill="#FACC15"/><rect x="5" y="25" width="5" height="2.4" rx="1.2" fill="#38BDF8"/>
+      <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="#6C5CE7"/>
+      <path d="M15 13h18c6 0 9 5 10 12 1 6 0 11-4 11-3 0-5-4-8-7H17c-3 3-5 7-8 7-4 0-5-5-4-11 1-7 4-12 10-12Z" fill="#fff"/>
+      <path d="M15.5 17.5v8M11.5 21.5h8" stroke="#6C5CE7" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="28.5" cy="23" r="4.6" fill="#FB7185"/><circle cx="36.5" cy="19.5" r="4.6" fill="#FACC15"/>
+      <path d="m26.7 25.3 1.800-5 1.8 5m-3-1.5h2.4" stroke="#fff" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M35.2 17.2v4.6h1.600a1.2 1.2 0 0 0 0-2.4h-1.6 1.400a1.1 1.1 0 0 0 0-2.200Z" stroke="#1E2340" stroke-width="1.2" fill="none" stroke-linejoin="round"/>
     </svg></span>`;
-  }
-  function carGlyph(x, y, col){
-    return `<g transform="translate(${x},${y})">
-      <rect x="-26" y="-13" width="52" height="26" rx="12" fill="${col}"/>
-      <rect x="-10" y="-11" width="22" height="13" rx="6" fill="rgba(255,255,255,.85)"/>
-      <circle cx="-14" cy="14" r="6" fill="#1E2340"/><circle cx="16" cy="14" r="6" fill="#1E2340"/>
-      <circle cx="26" cy="-2" r="3" fill="#FACC15"/></g>`;
-  }
-  function trackIllo(){
-    return `<svg viewBox="0 0 320 150" width="100%" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-      <rect x="6" y="14" width="308" height="122" rx="20" fill="#2a2f55"/>
-      <rect x="292" y="14" width="22" height="122" fill="url(#chk)"/>
-      <defs><pattern id="chk" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="11" height="11" fill="#fff"/><rect width="5.5" height="5.5" fill="#1E2340"/><rect x="5.5" y="5.5" width="5.5" height="5.5" fill="#1E2340"/></pattern></defs>
-      <line x1="22" y1="75" x2="286" y2="75" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-dasharray="15 13"/>
-      ${carGlyph(170, 46, '#38BDF8')}
-      ${carGlyph(110, 104, '#FB7185')}
-    </svg>`;
   }
 
   /* ---------------- login (optional, js/cloud.js) ---------------- */
@@ -91,17 +76,17 @@ window.Editor = (function(){
 
   /* ---------------- splash while the session is checked ---------------- */
   function renderSplash(root){
-    root.innerHTML = `<div class="splash"><div class="splash-logo">${raceLogo(64)}</div><div class="spinner" aria-label="Đang tải"></div></div>`;
+    root.innerHTML = `<div class="splash"><div class="splash-logo">${brandLogo(64)}</div><div class="spinner" aria-label="Đang tải"></div></div>`;
   }
 
   /* ---------------- login (full page, required) ---------------- */
   function renderLogin(root){
     root.innerHTML = `<div class="authpage">
       <div class="authpage-art" aria-hidden="true">
-        <div class="brandmark">${raceLogo(56)}<div><b>Đua Xe Từ Vựng</b><span>Trò chơi từ vựng cho lớp học</span></div></div>
-        <h1>Học từ vựng<br>bằng cuộc đua vui!</h1>
-        <p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh, trả lời đúng để tăng tốc về đích. Đăng nhập để bộ từ của cô được lưu an toàn và dùng được ở mọi máy.</p>
-        <div class="auth-illo">${trackIllo()}</div>
+        <div class="brandmark">${brandLogo(56)}<div><b>${BRAND}</b><span>${TAGLINE}</span></div></div>
+        <h1>Cả lớp cùng chơi,<br>cùng nói tiếng Anh!</h1>
+        <p>Chọn trò chơi, chọn lớp, rồi chiếu lên màn hình. Bộ từ và danh sách lớp được lưu theo tài khoản, dùng được ở mọi máy.</p>
+        ${Games.showcase()}
       </div>
       <div class="authpage-form">
         <div class="authcard">
@@ -147,21 +132,13 @@ window.Editor = (function(){
     const card = s => `<div class="setcard"><button class="cover" style="background:linear-gradient(150deg,${esc(s.color)},${shade(s.color)})" data-play="${s.id}"><span class="cover-emoji">${esc(s.emoji)}</span><span class="cover-badge">${cnt(s.words.length)}</span></button>
       <div class="body"><h3>${esc(s.name)}</h3>
       <div class="row"><button class="btn go sm" data-play="${s.id}">${UI.icon('play', 15)} Chơi</button><button class="btn ghost sm" data-edit="${s.id}">${UI.icon('edit', 15)} Sửa</button></div></div></div>`;
-    const lastId = Store.cfg().lastSet;
-    const firstId = (sets.find(s => s.id === lastId) || sets[0] || {}).id;
     root.innerHTML = `<div class="shell">
-      ${barHTML()}
+      ${barHTML(`<div class="sec-acts">${authHTML()}</div>`)}
       <h1 class="home-h">Hôm nay chơi gì?</h1>
-      <div class="games">
-        <button class="game race" data-race><span class="game-art">${trackIllo()}</span>
-          <span class="game-txt"><h2>Đua xe</h2><p>Hai đội chọn từ đúng để xe về đích trước.</p><span class="btn go">${UI.icon('play', 18)} Chơi</span></span></button>
-        <a class="game pep-link" href="#pepper"><span class="game-art" aria-hidden="true">${Pepper.faces[0]}${Pepper.mascot}${Pepper.faces[1]}</span>
-          <span class="game-txt"><h2>Chuyền ớt</h2><p>Nói đúng thì chuyền. Ai giữ ớt lúc nổ là thua!</p><span class="btn go">${UI.icon('play', 18)} Chơi</span></span></a>
-      </div>
+      ${Games.menu()}
       ${Classes.section()}
       <div class="sec-h"><h2>Bộ từ</h2>
         <div class="sec-acts">
-          ${authHTML()}
           <button class="btn ghost sm" data-backup title="Lưu bộ từ ra một tệp để khỏi mất">${UI.icon('image', 15)} Sao lưu</button>
           <button class="btn ghost sm" data-restore title="Nạp lại bộ từ từ tệp đã lưu">${UI.icon('replay', 15)} Khôi phục</button>
           <input type="file" accept="application/json,.json" data-restore-file hidden>
@@ -172,11 +149,11 @@ window.Editor = (function(){
         <button class="setcard new" data-new><span class="plus">＋</span><b>Tạo bộ từ mới</b><span style="font-size:13px;margin-top:4px">Thêm từ và hình ảnh</span></button>
       </div>
     </div>`;
-    $$('[data-play]', root).forEach(b => b.onclick = () => { location.hash = '#play/' + b.dataset.play; });
+    $$('[data-play]', root).forEach(b => b.onclick = () => Games.pick(Store.get(b.dataset.play)));
     $$('[data-edit]', root).forEach(b => b.onclick = () => { location.hash = '#edit/' + b.dataset.edit; });
     const newSet = () => { const s = Store.create('Bộ từ mới'); location.hash = '#edit/' + s.id; };
     $('[data-new]', root).onclick = newSet;
-    $('[data-race]', root).onclick = () => { if(firstId) location.hash = '#play/' + firstId; else newSet(); };
+    Games.bind($('.games', root));
 
     bindAuth(root);
 
@@ -185,7 +162,7 @@ window.Editor = (function(){
       const d = new Date(), pad = n => String(n).padStart(2, '0');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `dua-xe-tu-vung-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
+      a.download = `game-tieng-anh-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.json`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       UI.toast('Đã tải tệp sao lưu về máy.');
@@ -234,7 +211,7 @@ window.Editor = (function(){
       </div>`;
 
       $('[data-back]', root).onclick = () => { location.hash = '#home'; };
-      $('[data-play]', root).onclick = () => { if(!set.words.length){ UI.toast('Thêm vài từ trước đã nhé!'); return; } location.hash = '#play/' + set.id; };
+      $('[data-play]', root).onclick = () => { if(!set.words.length){ UI.toast('Thêm vài từ trước đã nhé!'); return; } Games.pick(set); };
       $('[data-del]', root).onclick = () => { UI.confirm(`Xoá bộ “${set.name}”?`, 'Xoá bộ từ này? Không thể hoàn tác.', () => { Store.remove(set.id); location.hash = '#home'; }); };
       $('[data-emoji]', root).onclick = () => pickEmoji(set, draw);
       const nm = $('[data-name]', root); nm.onchange = () => { set.name = nm.value.trim() || 'Bộ từ mới'; Store.save(set); };

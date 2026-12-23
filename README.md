@@ -1,10 +1,14 @@
-# Đua Xe Từ Vựng 🏎️
+# Game Tiếng Anh 🎮
 
-Trò chơi từ vựng chia **hai đội** cho lớp học: nhìn hình, chọn từ tiếng Anh đúng.
-Trả lời đúng thì xe tăng tốc — đội về đích trước (hoặc nhanh hơn khi bằng điểm) sẽ thắng.
-Có nhạc nền, tiếng hiệu ứng và **pháo hoa mừng đội thắng**.
+Web trò chơi học tiếng Anh cho lớp học, chiếu lên một màn hình chung. Hiện có:
 
-App web tĩnh, không cần cài đặt, không cần tài khoản. Dữ liệu lưu trong trình duyệt.
+- **Đua xe:** hai đội nhìn hình, chọn từ đúng để xe về đích trước.
+- **Chuyền ớt:** nói đúng từ thì chuyền ớt, ai đang giữ lúc ớt nổ là thua. Đấu cặp, chia đội hoặc cả lớp.
+
+Cô soạn **bộ từ** và nhập **danh sách lớp** một lần, dùng lại cho mọi buổi.
+Web tĩnh, không cần build.
+
+**Thêm trò chơi mới:** viết `js/<ten>.js`, thêm đường dẫn trong `js/app.js` và một mục trong `js/games.js`. Trang chủ, trang đăng nhập và nút Chơi ở bộ từ tự hiện trò mới.
 
 ## Cách chạy
 
@@ -89,5 +93,8 @@ js/audio.js     nhạc nền + tiếng hiệu ứng (Web Audio, tự tạo)
 js/fx.js        pháo hoa / kim tuyến (canvas)
 js/editor.js    thư viện bộ từ + trình soạn từ
 js/game.js      trò chơi đua xe hai đội
+js/pepper.js    trò chơi Chuyền ớt (css/pepper.css, audio/chuyen-ot.mp3)
+js/classes.js   danh sách lớp (css/classes.css)
+js/games.js     danh sách trò chơi cho mọi menu
 js/app.js       helper dùng chung + điều hướng
 ```

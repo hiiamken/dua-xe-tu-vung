@@ -1,5 +1,5 @@
   /* =====================================================================
-   Đua Xe Từ Vựng — a polished classroom game for children (6–12).
+   Game Tiếng Anh — polished classroom games for children (6–12).
    One committed light theme. Rounded cards on an 8px grid, soft purposeful
    shadows, tactile buttons with a bottom edge. Baloo 2 for play headings,
    Nunito for reading (both support Vietnamese).
@@ -81,14 +81,14 @@ img{max-width:100%}
 
 /* ---------- login page ---------- */
 .authpage{min-height:100dvh;display:grid;grid-template-columns:1.08fr .92fr}
-.authpage-art{position:relative;overflow:hidden;color:#fff;padding:48px 52px;display:flex;flex-direction:column;justify-content:center;gap:16px;background:linear-gradient(150deg,#7d6eff,#6C5CE7 55%,#5a4fd0)}
+.authpage-art{position:relative;overflow:hidden;color:#fff;padding:48px clamp(32px,5vw,96px);display:flex;flex-direction:column;justify-content:center;gap:16px;background:linear-gradient(150deg,#7d6eff,#6C5CE7 55%,#5a4fd0)}
 .authpage-art::after{content:"";position:absolute;left:-80px;bottom:-120px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.08)}
 .brandmark{display:flex;align-items:center;gap:12px;position:relative}
 .brandmark .racelogo svg{filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
 .brandmark b{font-family:var(--display);font-size:20px;display:block;line-height:1}
 .brandmark span{font-size:12.5px;opacity:.85;font-weight:700}
-.authpage-art h1{font-family:var(--display);font-size:46px;line-height:1.04;margin:8px 0 0;position:relative}
-.authpage-art p{max-width:44ch;opacity:.94;font-weight:600;margin:0;position:relative}
+.authpage-art h1{font-family:var(--display);font-size:clamp(38px,3.6vw,64px);line-height:1.04;margin:8px 0 0;position:relative}
+.authpage-art p{font-size:clamp(16px,1.1vw,20px);max-width:52ch;opacity:.94;font-weight:600;margin:0;position:relative}
 .auth-illo{margin-top:12px;max-width:440px;position:relative}
 .authpage-form{display:grid;place-items:center;padding:40px 24px}
 .authcard{width:100%;max-width:380px}

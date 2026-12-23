@@ -183,16 +183,16 @@ window.Pepper = (function(){
     if(dispose){ dispose(); dispose = null; }
   }
 
-  function open(root){
+  function open(root, setId){
     leave();
     const sets = [{name:'Trái cây & đồ uống', words:fruit}, ...Store.sets()
       .filter(s=>Array.isArray(s.words))
-      .map(s=>({name:s.name,words:s.words.filter(w=>typeof w?.en==='string' && w.en.trim())}))
+      .map(s=>({id:s.id,name:s.name,words:s.words.filter(w=>typeof w?.en==='string' && w.en.trim())}))
       .filter(s=>s.words.length>0)];
     const cfg = Store.cfg();
     Sound.prepare();
     // count: 0 = duels, 1 = whole class, 2–3 = teams
-    let mode = 'picture', count = 0, size = 13, times = 3, speed = 2, speedSet = false, list = 0, muted = false;
+    let mode = 'picture', count = 0, size = 13, times = 3, speed = 2, speedSet = false, list = Math.max(0, sets.findIndex(s => setId && s.id===setId)), muted = false;
     let game, phase, revealed, last, timer, deadline, duration, remaining, nextTick, settled = 0, quitBox;
     // Pupils' names by number. Only in memory: gone as soon as she leaves the game.
     const typed = {};                    // for classes without a list

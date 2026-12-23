@@ -101,7 +101,7 @@ window.UI = (function(){
     if(inGame && !h.startsWith('play/')){ try{ Game.leave(); }catch(e){} inGame = false; }
     window.scrollTo(0, 0);
 
-    if(h === 'pepper'){ Pepper.open(app); return; }
+    if(h === 'pepper' || h.startsWith('pepper/')){ Pepper.open(app, h.slice(7)); return; }
     if(h.startsWith('class/')){ const [, id, from] = h.split('/'); Classes.renderEdit(app, id, from === 'pepper' ? from : ''); return; }
     if(h.startsWith('edit/')){ Editor.renderEdit(app, h.slice(5)); return; }
     if(h.startsWith('play/')){ inGame = true; Game.play(app, h.slice(5)); return; }
