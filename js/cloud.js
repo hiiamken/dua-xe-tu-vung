@@ -33,8 +33,10 @@ window.Cloud = (function(){
   function emit(){ const n = user ? nameOf() : null; listeners.forEach(f => { try{ f(n); }catch(e){} }); }
   function onAuth(cb){ listeners.push(cb); try{ cb(user ? nameOf() : null); }catch(e){} }
 
+  const OFFLINE = 'Không kết nối được database. Dữ liệu trên mạng vẫn giữ nguyên, hãy thử lại sau nhé.';
   function mapErr(e){
     const m = ((e && e.message) || '').toLowerCase();
+    if((e && e.name === 'AuthRetryableFetchError') || m.includes('fetch') || m.includes('network') || m.includes('load failed')) return OFFLINE;
     if(m.includes('invalid login')) return 'Sai tên đăng nhập hoặc mật khẩu.';
     if(m.includes('already') && m.includes('registered')) return 'Tên đăng nhập này đã có người dùng.';
     if(m.includes('confirm')) return 'Hãy tắt "Confirm email" trong Supabase rồi thử lại.';
@@ -42,10 +44,11 @@ window.Cloud = (function(){
     return (e && e.message) || 'Có lỗi, thử lại nhé.';
   }
 
-  async function pull(){
-    const c = client(); if(!c || !user) return null;
-    const { data, error } = await c.from(TABLE).select('data').eq('user_id', user.id).maybeSingle();
-    if(error) return null;
+  // null means "no row yet" (new account). A failed read must throw instead,
+  // or the caller would mistake it for a new account and overwrite her data.
+  async function pull(u){
+    const { data, error } = await client().from(TABLE).select('data').eq('user_id', u.id).maybeSingle();
+    if(error) throw new Error(OFFLINE);
     return data && data.data ? data.data : null;
   }
   async function pushNow(){
@@ -54,15 +57,21 @@ window.Cloud = (function(){
     const { error } = await c.from(TABLE).upsert(row, { onConflict:'user_id' });
     return !error;
   }
-  function pushSoon(){ if(!user) return; clearTimeout(pushT); pushT = setTimeout(() => { pushNow().catch(() => {}); }, 800); }
+  function pushSoon(){ if(!user) return; clearTimeout(pushT); pushT = setTimeout(async () => {
+    let ok = false; try{ ok = await pushNow(); }catch(e){}
+    if(!ok && user) UI.toast('⚠️ Chưa lưu được lên mạng. Hãy bấm Sao lưu để giữ bài.');
+  }, 800); }
 
   // on login: load this teacher's cloud data; a brand-new account gets the
   // starter Furniture set (no pictures) and that is pushed up as her first copy.
-  async function afterLogin(){
+  // `user` is only set once the read succeeded, so nothing can be pushed before.
+  async function afterLogin(u){
+    const remote = await pull(u);
+    clearTimeout(pushT);
+    user = u;
     Store.clearLocal();
-    const remote = await pull();
     if(remote && Array.isArray(remote.sets) && remote.sets.length) Store.loadSnapshot(remote, true);
-    else { Store.seedDefault(); await pushNow(); }
+    else { if(remote) Store.loadSnapshot({ sets:[], cfg:remote.cfg }, true); Store.seedDefault(); await pushNow(); }   // no word sets left: keep her settings and classes
     emit();
   }
 
@@ -70,7 +79,7 @@ window.Cloud = (function(){
     const c = client(); if(!c) throw new Error('Chưa bật đăng nhập.');
     const { data, error } = await c.auth.signInWithPassword({ email:emailFor(username), password });
     if(error) throw new Error(mapErr(error));
-    user = data.user; await afterLogin(); return nameOf();
+    await afterLogin(data.user); return nameOf();
   }
   async function signUp(username, password){
     const c = client(); if(!c) throw new Error('Chưa bật đăng nhập.');
@@ -79,13 +88,13 @@ window.Cloud = (function(){
     if(String(password || '').length < 6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
     const { data, error } = await c.auth.signUp({ email:emailFor(u), password, options:{ data:{ username:u } } });
     if(error) throw new Error(mapErr(error));
-    if(data.session){ user = data.user; }
-    else {                              // "Confirm email" still on → try to sign in anyway
+    let u2 = data.user;
+    if(!data.session){                  // "Confirm email" still on → try to sign in anyway
       const r = await c.auth.signInWithPassword({ email:emailFor(u), password });
       if(r.error) throw new Error('Đã tạo tài khoản. Hãy tắt "Confirm email" trong Supabase rồi đăng nhập.');
-      user = r.data.user;
+      u2 = r.data.user;
     }
-    await afterLogin(); return nameOf();
+    await afterLogin(u2); return nameOf();
   }
   async function signOut(){ const c = client(); if(c){ try{ await c.auth.signOut({ scope:'local' }); }catch(e){} } user = null; Store.clearLocal(); emit(); }
 
@@ -93,9 +102,11 @@ window.Cloud = (function(){
     if(!ready()){ booted = true; emit(); return; }
     const c = client();
     Store.onChange(pushSoon);                                   // local edits flow up
-    try{ const { data } = await c.auth.getSession(); if(data && data.session) user = data.session.user; }catch(e){}
-    booted = true;
-    if(user){ try{ await afterLogin(); }catch(e){ emit(); } } else emit();
+    let u = null, failed = false;
+    try{ const { data } = await c.auth.getSession(); if(data && data.session) u = data.session.user; }catch(e){}
+    if(u){ try{ await afterLogin(u); }catch(e){ failed = true; } }
+    booted = true; emit();
+    if(failed) UI.toast(OFFLINE);
     try{ c.auth.onAuthStateChange((ev) => { if(ev === 'SIGNED_OUT'){ user = null; Store.clearLocal(); emit(); } }); }catch(e){}
   }
 
