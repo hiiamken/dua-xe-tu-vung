@@ -155,11 +155,16 @@ window.Editor = (function(){
         <div class="hero-txt">
           <span class="eyebrow">Trò chơi từ vựng cho lớp học</span>
           <h1>Chơi là nhớ!</h1>
-          <p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc — đội về đích trước sẽ thắng.</p>
+          <p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc. Đội về đích trước sẽ thắng!</p>
           <div class="hero-cta">${firstId ? `<button class="btn go lg" data-playfirst="${firstId}">${UI.icon('play', 20)} Chơi ngay</button>` : ''}<button class="btn primary lg" data-new2>${UI.icon('plus', 18)} Tạo bộ từ</button></div>
         </div>
         <div class="hero-art">${trackIllo()}</div>
       </div>
+      <a class="pep-link" href="#pepper">
+        ${window.Pepper?.mascot || "🌶️"}
+        <div><h2>Chuyền ớt</h2><span>Nhìn hình, nói từ rồi chuyền trước khi ớt nổ!</span></div>
+        <b>Trái cây · 16 từ</b><span class="btn primary">Chơi ngay ${UI.icon('play', 17)}</span>
+      </a>
       <div class="sec-h"><h2>Bộ từ của lớp</h2>
         <div class="sec-acts">
           ${authHTML()}
