@@ -151,16 +151,15 @@ window.Editor = (function(){
     const firstId = (sets.find(s => s.id === lastId) || sets[0] || {}).id;
     root.innerHTML = `<div class="shell">
       ${barHTML()}
-      <div class="hero">
-        <div class="hero-txt">
-          <span class="eyebrow">Trò chơi từ vựng cho lớp học</span>
-          <h1>Chơi là nhớ!</h1>
-          <p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc — đội về đích trước sẽ thắng.</p>
-          <div class="hero-cta">${firstId ? `<button class="btn go lg" data-playfirst="${firstId}">${UI.icon('play', 20)} Chơi ngay</button>` : ''}<button class="btn primary lg" data-new2>${UI.icon('plus', 18)} Tạo bộ từ</button></div>
-        </div>
-        <div class="hero-art">${trackIllo()}</div>
+      <h1 class="home-h">Hôm nay chơi gì?</h1>
+      <div class="games">
+        <button class="game race" data-race><span class="game-art">${trackIllo()}</span>
+          <span class="game-txt"><h2>Đua xe</h2><p>Hai đội chọn từ đúng để xe về đích trước.</p><span class="btn go">${UI.icon('play', 18)} Chơi</span></span></button>
+        <a class="game pep-link" href="#pepper"><span class="game-art" aria-hidden="true">${Pepper.faces[0]}${Pepper.mascot}${Pepper.faces[1]}</span>
+          <span class="game-txt"><h2>Chuyền ớt</h2><p>Nói đúng thì chuyền. Ai giữ ớt lúc nổ là thua!</p><span class="btn go">${UI.icon('play', 18)} Chơi</span></span></a>
       </div>
-      <div class="sec-h"><h2>Bộ từ của lớp</h2>
+      ${Classes.section()}
+      <div class="sec-h"><h2>Bộ từ</h2>
         <div class="sec-acts">
           ${authHTML()}
           <button class="btn ghost sm" data-backup title="Lưu bộ từ ra một tệp để khỏi mất">${UI.icon('image', 15)} Sao lưu</button>
@@ -177,8 +176,7 @@ window.Editor = (function(){
     $$('[data-edit]', root).forEach(b => b.onclick = () => { location.hash = '#edit/' + b.dataset.edit; });
     const newSet = () => { const s = Store.create('Bộ từ mới'); location.hash = '#edit/' + s.id; };
     $('[data-new]', root).onclick = newSet;
-    const n2 = $('[data-new2]', root); if(n2) n2.onclick = newSet;
-    const pf = $('[data-playfirst]', root); if(pf) pf.onclick = () => { location.hash = '#play/' + pf.dataset.playfirst; };
+    $('[data-race]', root).onclick = () => { if(firstId) location.hash = '#play/' + firstId; else newSet(); };
 
     bindAuth(root);
 

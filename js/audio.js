@@ -1,6 +1,8 @@
 /* =====================================================================
    Sound — a cheerful backing loop and game effects, synthesised in the
-   browser with the Web Audio API. No audio files, works offline.
+   browser with the Web Audio API. The one audio file is the Chuyền ớt tune
+   (audio/chuyen-ot.mp3, "Happy Kids" by the_mountain, Pixabay); if it cannot
+   be played, a synthesised chase tune takes over.
    Volume and on/off come from Store.cfg().
    ===================================================================== */
 window.Sound = (function(){
@@ -34,11 +36,62 @@ window.Sound = (function(){
     g.gain.exponentialRampToValueAtTime(.0005, t + dur);
     o.connect(g); g.connect(dest || sfxG); o.start(t); o.stop(t + dur + .05);
   }
+  /* "chase": a sneaky A-minor tune for Chuyền ớt. heat 0 → 1 → 2 adds drums
+     and a running arpeggio, speeds up, and finally lifts the key. */
+  const ROOTS = [45, 41, 38, 40], CHORDS = [[69,72,76],[65,69,72],[62,65,69],[64,68,71]];
+  const SNEAK = [69,0,72,71,69,0,64,0, 65,0,69,67,65,0,60,0, 62,0,65,64,62,0,69,0, 68,0,71,68,64,0,76,0];
+  const WALK = [0, 0, 12, 0, 0, 7, 12, 7];
+  let theme = 'race', heat = 0, step = 0, noiseBuf = null;
+  function noise(t, dur, gain, freq, dest, type){
+    if(!noiseBuf){ noiseBuf = AC.createBuffer(1, AC.sampleRate * 1.5, AC.sampleRate); const d = noiseBuf.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = noiseBuf; f.type = type || 'highpass'; f.frequency.value = freq;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + dur);
+  }
+  function thump(t, from, to, dur, gain, dest){
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .02);
+  }
+  // The recorded tune. It speeds up with the heat (same pitch) and carries on
+  // from where it stopped, so every round does not start with the same bars.
+  const RATE = [1, 1.15, 1.32], TRACK_GAIN = .6;
+  let track = null;
+  function prepare(){
+    if(track) return;
+    track = new Audio('audio/chuyen-ot.mp3'); track.loop = true; track.preload = 'auto';
+  }
+  function playTrack(){
+    prepare();
+    track.volume = Math.min(1, cfg().vol * TRACK_GAIN); track.playbackRate = RATE[heat];
+    track.play().catch(e => {
+      if(e.name === 'AbortError' || !playing || theme !== 'chase') return;   // paused again before it began
+      nextT = AC.currentTime + .1; clearTimeout(timer); schedule();
+    });
+  }
+  function halt(){ playing = false; clearTimeout(timer); if(track) track.pause(); }
+  function chaseStep(t){
+    const bar = step >> 4, up = heat > 1 ? 3 : 0, six = 60 / [122, 140, 164][heat] / 4;
+    if(step % 2 === 0){
+      const e = step / 2, m = SNEAK[e];
+      note(hz(ROOTS[bar] + WALK[e % 8] + up), t, six * 1.7, 'sawtooth', .13, musicG);
+      if(m) note(hz(m + up), t, six * 1.8, 'triangle', .26, musicG);
+      noise(t, .03, .05, 8000, musicG);
+    }
+    if(heat) note(hz(CHORDS[bar][step % 3] + 12 + up), t, six * .8, 'square', .035, musicG);
+    if(step % (heat > 1 ? 2 : 4) === 0) thump(t, 150, 45, .14, .42, musicG);
+    if(heat && step % 8 === 4) noise(t, .13, .16, 1500, musicG);
+    step = (step + 1) % 64;
+    return six;
+  }
   function schedule(){
     if(!AC) return;
     if(AC.state !== 'running'){ try{ AC.resume(); }catch(e){} } // speech / lost focus can suspend us — bring music back
     const now = AC.currentTime;
     if(nextT < now - .2) nextT = now + .05;                      // context was frozen (e.g. during a spoken word): resync, don't dump a burst of catch-up notes
+    if(theme === 'chase'){ while(nextT < AC.currentTime + .2) nextT += chaseStep(nextT); timer = setTimeout(schedule, 50); return; }
     while(nextT < AC.currentTime + .25){
       if(pos + 1e-6 >= leadBeat){ const [lm, lb] = LEAD[leadI]; if(lm) note(hz(lm), nextT, lb * SPB * .9, 'triangle', .2, musicG); leadBeat += lb; leadI = (leadI + 1) % LEAD.length; }
       if(pos + 1e-6 >= bassBeat){ const [bm, bb] = BASS[bassI]; if(bm) note(hz(bm), nextT, bb * SPB * .8, 'sawtooth', .09, musicG); bassBeat += bb; bassI = (bassI + 1) % BASS.length; }
@@ -51,14 +104,18 @@ window.Sound = (function(){
   return {
     unlock(){ resume(); },
     setVol(v){ if(master) master.gain.setTargetAtTime(v, (AC || {}).currentTime || 0, .02); },
-    music(on){
+    music(on, tune){
       if(on && !cfg().music) on = false;
-      if(on){ if(playing || !ctx()) return; resume(); playing = true; leadI = bassI = 0; leadBeat = bassBeat = pos = 0; nextT = AC.currentTime + .1; schedule(); }
-      else { playing = false; clearTimeout(timer); }
+      if(on){ if(playing || !ctx()) return; resume(); playing = true; theme = tune || 'race'; heat = step = 0; leadI = bassI = 0; leadBeat = bassBeat = pos = 0; nextT = AC.currentTime + .1; if(theme === 'chase') playTrack(); else schedule(); }
+      else halt();
     },
-    stop(){ playing = false; clearTimeout(timer); },
+    stop(){ halt(); },
+    prepare,
     ok(){ if(!cfg().sfx || !ctx()) return; resume(); const t = AC.currentTime; [60, 64, 67, 72].forEach((m, i) => note(hz(m), t + i * .07, .25, 'triangle', .28)); },
     no(){ if(!cfg().sfx || !ctx()) return; resume(); const t = AC.currentTime; note(196, t, .18, 'sawtooth', .2); note(146, t + .12, .3, 'sawtooth', .2); },
+    // how hot the pepper is, 0–2: drives the chase tune
+    heat(level){ if(level === heat) return; heat = level; if(track) track.playbackRate = RATE[level]; },
+    boom(){ if(!cfg().sfx || !ctx()) return; resume(); const t = AC.currentTime; noise(t, 1.1, .5, 900, sfxG, 'lowpass'); thump(t, 170, 28, .8, .6, sfxG); [72, 68, 65, 60].forEach((m, i) => note(hz(m), t + .35 + i * .13, .2, 'triangle', .22)); },
     tick(){ if(!cfg().sfx || !ctx()) return; resume(); note(880, AC.currentTime, .05, 'square', .1); },
     fanfare(){ if(!ctx()) return; resume(); const t = AC.currentTime; let o = 0; [[72,.18],[72,.18],[72,.18],[76,.5],[74,.18],[76,.18],[79,.75]].forEach(([m, d]) => { note(hz(m), t + o, d, 'triangle', .3); note(hz(m - 12), t + o, d, 'sawtooth', .12); o += d; }); }
   };

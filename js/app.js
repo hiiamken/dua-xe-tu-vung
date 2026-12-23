@@ -1,6 +1,6 @@
 /* =====================================================================
    App — shared UI helpers (toast, modal, confirm, speak, car) and the
-   hash router: #home (library), #edit/:id (set editor), #play/:id (game).
+   hash router: #home, #edit/:id (word set), #class/:id, #play/:id (race), #pepper.
    ===================================================================== */
 window.UI = (function(){
   'use strict';
@@ -88,6 +88,7 @@ window.UI = (function(){
 
   function route(){
     const h = location.hash.replace(/^#/, '');
+    window.Pepper?.leave();
 
     // login is required whenever the cloud is turned on
     if(gated()){
@@ -100,6 +101,8 @@ window.UI = (function(){
     if(inGame && !h.startsWith('play/')){ try{ Game.leave(); }catch(e){} inGame = false; }
     window.scrollTo(0, 0);
 
+    if(h === 'pepper'){ Pepper.open(app); return; }
+    if(h.startsWith('class/')){ const [, id, from] = h.split('/'); Classes.renderEdit(app, id, from === 'pepper' ? from : ''); return; }
     if(h.startsWith('edit/')){ Editor.renderEdit(app, h.slice(5)); return; }
     if(h.startsWith('play/')){ inGame = true; Game.play(app, h.slice(5)); return; }
     Editor.renderHome(app);

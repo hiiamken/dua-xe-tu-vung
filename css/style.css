@@ -326,4 +326,4 @@ img{max-width:100%}
   .wrow .thumb{grid-area:t}.wrow .en{grid-area:en}.wrow .vicell{grid-area:vi}.wrow .acts{grid-area:acts}
 }
 @media (max-width:520px){ .gtop .btn .lbl{display:none} }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){:not(.pep-motion,.pep-motion *){animation:none!important;transition:none!important}}

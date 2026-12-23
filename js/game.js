@@ -82,7 +82,7 @@ window.Game = (function(){
     updateTrack(); updateScores(); renderStage();
   }
 
-  function leave(){ stopTick(); Sound.stop(); FX.clear(); }
+  function leave(){ stopTick(); if(G) G.phase = 'left'; Sound.stop(); FX.clear(); $$('.winner').forEach(w => w.remove()); }
   function toggleFull(){
     try{
       if(!document.fullscreenElement){ (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); }
@@ -154,15 +154,16 @@ window.Game = (function(){
   }
 
   function answer(t, idx, stageEl){
-    const s = G[t]; if(s.answered || G.phase !== 'answering') return;
+    const g = G, s = G[t]; if(s.answered || G.phase !== 'answering') return;
+    const live = () => G === g && g.phase === 'answering'; // she may leave during the feedback pause
     s.time += Date.now() - G.tStart; s.answered = true;
     const q = s.q[s.i], correct = idx === q.ci;
     $$('.opt-btn', stageEl).forEach((b, i) => { b.disabled = true; if(i === q.ci) b.classList.add('right'); else if(i === idx) b.classList.add('wrong'); else b.classList.add('dim'); });
     if(correct){ s.score++; Sound.ok(); burst(t); } else Sound.no();
     UI.speak(q.x.en);
     updateScores(); updateTime(); updateTrack();
-    if(G.cfg.mode === 'turn') setTimeout(() => { s.i++; updateTrack(); afterTurn(t); }, DELAY);
-    else if(G.blue.answered && G.red.answered) setTimeout(() => { G.blue.i++; G.red.i++; updateTrack(); afterRound(); }, DELAY);
+    if(G.cfg.mode === 'turn') setTimeout(() => { if(!live()) return; s.i++; updateTrack(); afterTurn(t); }, DELAY);
+    else if(G.blue.answered && G.red.answered) setTimeout(() => { if(!live()) return; G.blue.i++; G.red.i++; updateTrack(); afterRound(); }, DELAY);
   }
 
   function burst(t){

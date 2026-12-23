@@ -51,6 +51,18 @@ window.Store = (function(){
     cfg(){ return Object.assign({ turns:0, dist:'same', mode:'turn', peek:false, useTime:true, theme:'race', music:true, sfx:true, vol:0.6, blue:'Đội Xanh', red:'Đội Đỏ', lastSet:null }, read(K_CFG, {})); },
     setCfg(patch){ const c = Object.assign(this.cfg(), patch); write(K_CFG, c); fire(); return c; },
 
+    // ----- class lists -----
+    // { id, name, pupils:[{ id, name }] }, kept inside the settings object so they
+    // sync and back up with it, and survive a visit from an older copy of the app.
+    classes(){
+      const list = this.cfg().classes;
+      return (Array.isArray(list) ? list : []).filter(c => c && c.id && Array.isArray(c.pupils))
+        .map(c => ({ id:String(c.id), name:String(c.name || 'Lớp'), pupils:c.pupils.filter(p => p && p.id && p.name).map(p => ({ id:String(p.id), name:String(p.name) })) }));
+    },
+    saveClass(k){ const list = this.classes(), i = list.findIndex(c => c.id === k.id); if(i < 0) list.push(k); else list[i] = k; return this.setClasses(list); },
+    removeClass(id){ return this.setClasses(this.classes().filter(c => c.id !== id)); },
+    setClasses(list){ const ok = write(K_CFG, Object.assign(read(K_CFG, {}), { classes:list })); fire(); return ok; },
+
     // the starter set a brand-new teacher gets: Furniture, no pictures yet
     // (she picks each one herself). Written silently; caller decides to push.
     seedDefault(){ const list = SEED.map(hydrate); persist(list); return list; },
@@ -85,7 +97,11 @@ window.Store = (function(){
       if(mode === 'replace'){ list = clean; }
       else { list = all() || []; const have = new Set(list.map(s => s.id)); clean.forEach(s => { if(!have.has(s.id)) list.push(s); }); }
       if(!persist(list)) throw new Error('Không lưu được (bộ nhớ đầy hoặc bị chặn).');
-      if(data.cfg && typeof data.cfg === 'object') write(K_CFG, Object.assign(read(K_CFG, {}), data.cfg));
+      if(data.cfg && typeof data.cfg === 'object'){
+        const mine = this.classes(), theirs = Array.isArray(data.cfg.classes) ? data.cfg.classes : null;
+        const merged = !theirs ? mine : mode === 'replace' ? theirs : mine.concat(theirs.filter(c => c && !mine.some(m => m.id === c.id)));
+        write(K_CFG, Object.assign(read(K_CFG, {}), data.cfg, { classes:merged }));
+      }
       return clean.length;
     }
   };
