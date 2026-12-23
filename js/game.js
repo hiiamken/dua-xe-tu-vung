@@ -37,14 +37,34 @@ window.Game = (function(){
     const makeQ = x => {
       const distract = shuffle(words.filter(y => y.id !== x.id && y.en.toLowerCase() !== x.en.toLowerCase())).slice(0, 2);
       const opts = shuffle(distract.concat(x));
-      return { x, img:x.img && x.img.u ? x.img : null, options:opts, ci:opts.indexOf(x) };
+      const img = Words.show(x).img;                    // a word with several pictures: a different one each time
+      return { x, img:img && img.u ? img : null, options:opts, ci:opts.indexOf(x) };
     };
-    const deck = (pool, n) => { const out = []; let bag = []; while(out.length < n){ if(!bag.length) bag = shuffle(pool); out.push(bag.shift()); } return out.map(makeQ); };
+    const deck = (pool, n) => { const draw = Words.deck(pool); return Array.from({ length:n }, draw); };
+    // Both teams get the same words, but red never has to answer the one blue
+    // has just answered, nor blue the one red has just answered.
+    const other = (pool, blue) => {
+      let best, least = Infinity;
+      for(let k = 0; k < 300 && least; k++){
+        const out = []; let bag = [], bad = 0;
+        blue.forEach((b, i) => {
+          if(!bag.length) bag = shuffle(pool);
+          const near = [b, blue[i + 1], out[i - 1]].filter(Boolean).map(Words.key);
+          let j = bag.findIndex(w => !near.includes(Words.key(w)));
+          if(j < 0){ j = 0; bad++; }
+          out.push(bag.splice(j, 1)[0]);
+        });
+        if(bad < least){ best = out; least = bad; }
+      }
+      return best;
+    };
     let blueQ, redQ;
     if(c.dist === 'diff' && words.length >= 6){
       const sh = shuffle(words), a = sh.filter((_, i) => i % 2 === 0), b = sh.filter((_, i) => i % 2 === 1);
       blueQ = deck(a, turns); redQ = deck(b, turns);
-    } else { blueQ = deck(words, turns); redQ = deck(words, turns); }
+    } else { blueQ = deck(words, turns); redQ = other(words, blueQ); }
+    Words.preload(words);
+    blueQ = blueQ.map(makeQ); redQ = redQ.map(makeQ);
 
     G = { set, cfg:c, turns, blue:{ q:blueQ, i:0, score:0, time:0, answered:false }, red:{ q:redQ, i:0, score:0, time:0, answered:false },
       active:'blue', phase:'start', tStart:0, tick:0 };
@@ -114,6 +134,7 @@ window.Game = (function(){
   function mediaHTML(q){
     return q.img
       ? `<div class="q-media"><img alt="" referrerpolicy="no-referrer" decoding="async" src="${esc(q.img.u)}"></div>`
+      : q.x.pic ? `<div class="q-media art">${Pepper.prompt(Object.assign({}, q.x, { img:null }), 'picture')}</div>`
       : `<div class="q-media vi"><small>Nghĩa tiếng Việt</small><b>${esc(q.x.vi)}</b></div>`;
   }
   function optsHTML(q, active){

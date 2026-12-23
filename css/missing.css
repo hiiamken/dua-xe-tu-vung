@@ -1,0 +1,73 @@
+/* What is missing? — builds on the .pep-* game screens */
+.game.missing{background:#0b5f43}
+.game.missing .game-art{background:#2bb981}
+.game.missing .game-art svg{height:88%}
+.mis::before{background:repeating-conic-gradient(from 0deg at 50% 118%,#ffffff0b 0 6deg,transparent 6deg 12deg),linear-gradient(#0b4f45,#14806a)}
+.mis .pep-steps{margin:0;max-width:none}
+.mis .pep-steps i{background:#0f7a5a}
+.mis .pep-hint{color:#e2fff4}
+.pep.mis .mis-court{background:linear-gradient(100deg,#ff8f3f 50%,#38a9f2 50.2%)}
+.mis .pep-player{width:19%;color:#1e2340;opacity:1}
+.mis .pep-player .pep-face{opacity:1!important;transform:none!important}
+.mis .pep-player strong{opacity:1}
+.mis .pep-player .btn{font-size:20px;padding:10px 16px}
+.mis .pep-player .btn[disabled]{visibility:hidden}
+.mis .pep-player .pep-hold{width:min(64%,130px)}
+.mis .won .pep-hold{animation:mis-hop .45s ease-out 2}
+.pep-player>.mis-score{background:#1e2340;border-radius:12px;padding:2px 10px;font-size:24px;line-height:1.25;white-space:nowrap}
+.mis-score i{font-style:normal;color:#5b6388}
+.mis-score .on{color:#ffd45e}
+.mis-table{flex:1;min-width:0;background:white;border-radius:22px;margin:16px 0;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:clamp(300px,calc(100dvh - 300px),700px)}
+.mis-head{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 14px;min-height:52px;font:800 clamp(24px,3vw,42px)/1.15 var(--display);text-align:center;overflow-wrap:anywhere}
+.mis-head.reveal{color:#0b6b49}
+.mis-head small{font-size:.6em;color:var(--ink-soft)}
+.mis-bar{height:12px;border-radius:9px;background:#e3e6f4;overflow:hidden}
+.mis-bar[hidden]{display:block;visibility:hidden}
+.mis-bar i{display:block;height:100%;background:#2bb981;transform-origin:left}
+.mis-grid{flex:1;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.mis-grid.n4{grid-template-columns:1fr 1fr}
+.mis-grid.n7,.mis-grid.n8{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mis-card{container-type:size;min-height:92px;border:3px solid #dfe3f3;border-radius:18px;background:#f8f9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center}
+.mis-card .pep-art{font-size:72px;font-size:min(72cqh,58cqw)}
+.mis-card .pep-art.group{font-size:34px;font-size:min(46cqh,25cqw)}
+.mis-card .pep-art:has(.pep-juice){font-size:50px;font-size:min(62cqh,40cqw)}
+.mis-card .pep-general{font-size:20px;font-size:clamp(14px,17cqh,28px);line-height:1.1}
+.mis-card .pep-clue{font-size:22px;font-size:clamp(16px,min(26cqh,13cqw),44px);padding:4px}
+.mis-card .pep-photo{max-height:100%;max-width:100%;width:100%;height:100%;object-fit:contain}
+.mis-card>b{font:800 64px/1 var(--display);line-height:.9;font-size:min(62cqh,60cqw)}
+.mis-card.down{background:#0f7a5a;border-color:#0b5f43;color:#ffffff59;animation:mis-flip .3s ease-out}
+.mis-card.hole{background:#fff3c9;border:4px dashed #d99a00;color:#b87800;animation:mis-hop .5s ease-out 2}
+.mis-card.found{border:5px solid #1ea56f;background:#e3f9ee;animation:mis-pop .4s ease-out}
+.mis .pep-names>div{display:grid;justify-items:center;gap:6px;padding:16px;border-radius:20px;background:var(--tint);color:#1e2340}
+@keyframes mis-flip{from{transform:scaleX(0)}}
+@keyframes mis-hop{50%{transform:translateY(-9px) scale(1.05)}}
+@keyframes mis-pop{0%{transform:scale(.4)}70%{transform:scale(1.08)}}
+@media(max-width:740px){
+  .mis .pep-header h1{font-size:clamp(17px,4.9vw,23px)}
+  .mis .pep-player{width:auto;padding:8px 6px 10px}
+  .mis .pep-player .pep-hold{width:46px}
+  .mis .pep-player .btn{font-size:18px;padding:9px 14px}
+  .pep-player>.mis-score{font-size:18px}
+  .mis-table{grid-column:1/-1;grid-row:2;margin:0 8px 10px;padding:10px;min-height:clamp(270px,46dvh,440px)}
+  .mis-grid,.mis-grid.n4,.mis-grid.n7,.mis-grid.n8{grid-template-columns:1fr 1fr;gap:8px}
+  .mis-grid.n5,.mis-grid.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mis-card{min-height:66px}
+}
+@media(max-height:600px) and (orientation:landscape){
+  .mis-table{margin:6px 0;padding:6px 8px;gap:5px;min-height:58vh}
+  .mis-head{font-size:20px;min-height:30px}
+  .mis-bar{height:6px}
+  .mis-card{min-height:44px}
+  .mis-grid{gap:6px}
+  .mis .pep-player .pep-hold{width:12vh}
+  .mis .pep-player .btn{font-size:15px;padding:6px 10px}
+  .pep-player>.mis-score{font-size:15px}
+}
+.mis .pep-count{white-space:nowrap}
+@media(max-width:480px){.mis .pep-count{font-size:14px;padding:6px 8px}}
+/* the race shows the built-in emoji pictures too */
+.q-media.art{container-type:size;align-content:center;color:var(--ink)}
+.q-media.art .pep-art{font-size:90px;font-size:min(68cqh,60cqw)}
+.q-media.art .pep-art.group{font-size:50px;font-size:min(42cqh,24cqw)}
+.q-media.art .pep-art:has(.pep-juice){font-size:min(56cqh,40cqw)}
+.q-media.art .pep-general{font-size:clamp(14px,13cqh,30px)}

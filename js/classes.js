@@ -31,7 +31,7 @@ window.Classes = (function(){
     // A new class exists only once something has been typed.
     const save = () => {
       const ok = Store.saveClass(Object.assign({}, klass, { name:klass.name || 'Lớp mới' }));
-      if(!saved){ saved = true; if(from) Pepper.useClass(klass.id); history.replaceState(null, '', '#class/' + klass.id + (from ? '/' + from : '')); }
+      if(!saved){ saved = true; if(from) Lobby.useClass(klass.id); history.replaceState(null, '', '#class/' + klass.id + (from ? '/' + from : '')); }
       if(!ok) UI.toast('⚠️ Không lưu được danh sách (bộ nhớ đầy hoặc bị chặn).');
       $('[data-del]').hidden = false;
     };
@@ -44,7 +44,7 @@ window.Classes = (function(){
         <p class="hint">Có sẵn danh sách trong Excel, Word hay Zalo? Chép rồi dán vào ô này, mỗi dòng một tên hoặc một cặp “An - Bình”.</p></div>
       <p class="class-dupe" data-dupe role="status"></p>
       <ol class="pupils" data-list></ol>
-      <div class="class-done"><button class="btn go lg" data-done>${from ? 'Xong, về trò chơi' : `${UI.icon('play', 19)} Chơi Chuyền ớt với lớp này`}</button></div>
+      <div class="class-done"><button class="btn go lg" data-done>${from ? 'Xong, về trò chơi' : `${UI.icon('play', 19)} Chơi với lớp này`}</button></div>
     </div>`;
 
     const count = () => {
@@ -85,7 +85,10 @@ window.Classes = (function(){
     rows.onkeydown = e => { if(e.key === 'Enter' && !e.isComposing && e.target.dataset.pupil){ e.preventDefault(); const n = e.target.closest('li').nextElementSibling; (n ? n.querySelector('input') : fresh).focus(); } };
     rows.onclick = e => { const b = e.target.closest('[data-rm]'); if(!b) return; klass.pupils = klass.pupils.filter(p => p.id !== b.dataset.rm); save(); list(); };
     $('[data-back]').onclick = () => { location.hash = from ? '#' + from : '#home'; };
-    $('[data-done]').onclick = () => { Pepper.useClass(klass.id); location.hash = '#pepper'; };
+    $('[data-done]').onclick = () => {
+      Lobby.useClass(klass.id);
+      if(from) location.hash = '#' + from; else Games.pick(`${klass.name || 'Lớp mới'} chơi trò nào?`, '', g => g.byName);
+    };
     $('[data-del]').onclick = () => UI.confirm(`Xoá ${esc(klass.name || 'lớp này')}?`, 'Danh sách tên các em trong lớp sẽ mất. Không thể hoàn tác.', () => { Store.removeClass(klass.id); location.hash = from ? '#' + from : '#home'; });
     list();
     (klass.name ? fresh : name).focus({ preventScroll:true });

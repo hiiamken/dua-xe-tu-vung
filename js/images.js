@@ -21,7 +21,7 @@ window.Images = (function(){
 
   // a few ambiguous words search better under a clearer keyword
   const ALIAS = { flat:'apartment', picture:'painting', mat:'rug', bookcase:'bookshelf' };
-  const MEM = {}, CK = 'wd.imgc.v5.', DAY = 864e5;
+  const MEM = {}, CK = 'wd.imgc.v6.', DAY = 864e5;
   const term = s => {
     const base = String(s || '').split(/[\/,(]/)[0].replace(/[^a-zA-Z\s-]/g, '').trim();
     return ALIAS[base.toLowerCase()] || base || String(s || '').trim();
@@ -32,10 +32,12 @@ window.Images = (function(){
   async function getJSON(url, ms){ const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 7000); try{ const r = await fetch(url, { signal:c.signal }); return r.ok ? await r.json() : null; }catch(e){ return null; } finally{ clearTimeout(t); } }
 
   // 1) Pixabay — rich clipart (needs a key)
+  // webformatURL stops working after a day; the preview's address stays, and has a 640px twin
+  const lasting = h => /_150\.\w+$/.test(h.previewURL || '') ? h.previewURL.replace(/_150(\.\w+)$/, '_640$1') : h.previewURL || h.webformatURL;
   async function pixabay(q){
     if(!PIXABAY_KEY) return [];
     const j = await getJSON(`https://pixabay.com/api/?key=${PIXABAY_KEY}&q=${encodeURIComponent(q)}&image_type=illustration&safesearch=true&per_page=30`);
-    return (j && j.hits || []).map(h => ({ u:h.webformatURL || h.largeImageURL || h.previewURL, p:h.pageURL, s:'Pixabay' }));
+    return (j && j.hits || []).map(h => ({ u:lasting(h), p:h.pageURL, s:'Pixabay' }));
   }
 
   // 2) ARASAAC — clear pictograms made for teaching kids (no key, CC BY-NC-SA)

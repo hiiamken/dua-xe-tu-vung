@@ -1,7 +1,7 @@
 /* =====================================================================
    Store — word sets and settings, kept in this browser (localStorage).
    A set:  { id, name, emoji, color, words:[word], created, updated }
-   A word: { id, en, vi, img:{u,p,s}|null }
+   A word: { id, en, vi, img:{u,p,s}|null, more?:[{u,p,s}] }  (js/words.js)
    Nothing leaves the device except the picture searches in images.js.
    ===================================================================== */
 window.Store = (function(){
@@ -43,7 +43,9 @@ window.Store = (function(){
   return {
     uid, COLORS,
     sets(){ return seedIfEmpty(); },
-    get(id){ return seedIfEmpty().find(s => s.id === id) || null; },
+    // the ready-made fruit set is there until she saves her own version of it
+    get(id){ return seedIfEmpty().find(s => s.id === id) || (id === 'fruit' ? Words.starter() : null); },
+    library(){ const l = seedIfEmpty(); return l.some(s => s.id === 'fruit') ? l : l.concat(Words.starter()); },
     create(name){ const list = seedIfEmpty(); const s = { id:uid(), name:name || 'Bộ từ mới', emoji:'📚', color:Store.COLORS[list.length % Store.COLORS.length], words:[], created:Date.now(), updated:Date.now() }; list.unshift(s); persist(list); fire(); return s; },
     save(set){ const list = seedIfEmpty(); const i = list.findIndex(s => s.id === set.id); set.updated = Date.now(); if(i < 0) list.unshift(set); else list[i] = set; const ok = persist(list); fire(); return ok; },
     remove(id){ persist(seedIfEmpty().filter(s => s.id !== id)); fire(); },

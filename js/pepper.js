@@ -16,16 +16,6 @@ window.Pepper = (function(){
       <path d="M40 43L27 32m18-6-4-12M32 59l-15-2" stroke="#ffa623" stroke-width="7"/>
     </g></svg>`;
 
-  const fruit = [
-    ['fruit','trái cây','🍎🍌🍇'], ['apple','quả táo','🍎'],
-    ['pineapple','quả dứa','🍍'], ['banana','quả chuối','🍌'],
-    ['coconut','quả dừa','🥥'], ['grape','quả nho','🍇'],
-    ['kiwi','quả kiwi','🥝'], ['mango','quả xoài','🥭'],
-    ['orange','quả cam','🍊'], ['pear','quả lê','🍐'],
-    ['watermelon','dưa hấu','🍉'], ['lime','chanh xanh','🍋'],
-    ['lemon','chanh vàng','🍋'], ['lemonade','nước chanh pha đường','🍋'],
-    ['orange juice','nước cam','🍊'], ['thing','đồ vật','🎒⚽🧸']
-  ].map(([en,vi,pic]) => ({en,vi,pic}));
   const labels = [['🐯','Hổ','#ac4609','#ffedd3'],['🐳','Cá voi','#175bb3','#dff2ff'],['🐸','Ếch','#107559','#dff9e8']];
   const foxy = `<svg class="pep-face" viewBox="0 0 120 112" aria-hidden="true"><g stroke="#4a1f0c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
     <path d="M18 52 12 8q0-6 6-3l28 20M102 52l6-44q0-6-6-3L74 25" fill="#f2701d"/><path d="M22 34 20 16l14 11M98 34l2-18-14 11" fill="#ffd9b8" stroke="none"/>
@@ -43,26 +33,8 @@ window.Pepper = (function(){
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[c]));
 
-  // Each shuffle covers every card once. Avoid a repeat at the boundary.
-  function deck(words){
-    let pile = [], last;
-    return function draw(){
-      if(!pile.length){
-        pile = words.slice();
-        for(let i=pile.length-1;i>0;i--){
-          const j = Math.floor(Math.random()*(i+1));
-          [pile[i],pile[j]] = [pile[j],pile[i]];
-        }
-        const end = pile.length-1;
-        if(end && last === pile[end]) [pile[0],pile[end]] = [pile[end],pile[0]];
-      }
-      last = pile.pop();
-      return last;
-    };
-  }
-
   function match(words, count, size){
-    const draw = deck(words);
+    const pile = Words.deck(words), draw = () => Words.show(pile());
     const teams = labels.slice(0,count).map(([icon,name,ink,bg],i) => ({
       icon, name:count === 1 ? 'Cả lớp' : name, ink, bg, score:0, burns:0,
       seat:1, size:Math.floor(size/count) + Number(i < size%count)
@@ -71,7 +43,7 @@ window.Pepper = (function(){
     function resolve(burned){
       if(finished) return;
       const t = teams[current];
-      if(burned){ t.burns++; round++; } else t.score++;
+      if(burned){ t.burns++; round++; if(count>1) pile.fresh(); } else t.score++;
       t.seat = t.seat % t.size + 1;
       finished = count === 1 ? turn === words.length : teams.filter(x=>x.burns<3).length === 1;
       if(finished) return;
@@ -86,49 +58,9 @@ window.Pepper = (function(){
     };
   }
 
-  // Random pairs where everybody plays `times` times. Everyone gets a first go
-  // before anyone gets a second. An odd total gives one pupil an extra go.
-  // Keep the best of many shuffles: never yourself, and as far as the class size
-  // allows no repeated pair and nobody up twice in a row.
-  // `listed`: the first round follows the class list (1–2, 3–4, …) instead.
-  function pairUp(size, times, listed){
-    const mix = a => { for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
-    const cost = line => {
-      const met = new Set();
-      let bad = 0, prev = [];
-      for(let i=0;i+1<line.length;i+=2){
-        const [a,b] = [line[i],line[i+1]], key = Math.min(a,b)+'-'+Math.max(a,b);
-        if(a===b) bad += 1000;
-        if(met.has(key)) bad += 10;
-        if(prev.includes(a) || prev.includes(b)) bad++;
-        met.add(key); prev = [a,b];
-      }
-      return bad;
-    };
-    // the best of many ways to add the next round to what is already drawn
-    const extend = (line, next) => {
-      let best, least = Infinity;
-      for(let n=0; n<300 && least; n++){
-        const now = line.concat(next()), bad = cost(now);
-        if(bad<least){ least = bad; best = now; }
-      }
-      return best;
-    };
-    const all = () => Array.from({length:size},(_,i)=>i+1);
-    let best, least = Infinity;
-    for(let n=0; n<8 && least; n++){
-      let line = listed ? all() : mix(all());
-      for(let k=1;k<times;k++) line = extend(line, () => mix(all()));
-      if(line.length%2) line = extend(line, () => [1+Math.floor(Math.random()*size)]);
-      const bad = cost(line);
-      if(bad<least){ least = bad; best = line; }
-    }
-    return Array.from({length:best.length/2},(_,i)=>[best[i*2],best[i*2+1]]);
-  }
-
   // Two pupils at a time. Whoever holds the pepper when it blows loses.
   function duel(words, list){
-    const draw = deck(words), pairs = list.length, results = [];
+    const pile = Words.deck(words), draw = () => Words.show(pile()), pairs = list.length, results = [];
     const seat = p => list[p].map((n,i) => ({
       icon:duo[i][0], ink:duo[i][1], bg:duo[i][2], name:'Bạn số '+n, seat:n, score:0, burns:0
     }));
@@ -140,7 +72,7 @@ window.Pepper = (function(){
         if(!burned){ teams[current].score++; current = 1-current; card = draw(); return; }
         results.push({win:teams[1-current], lose:teams[current]});
         if(++done === pairs) return;
-        teams = seat(done); current = 0; card = draw();
+        pile.fresh(); teams = seat(done); current = 0; card = draw();
       },
       get teams(){return teams;}, get active(){return teams[current];}, get card(){return card;},
       get finished(){return done === pairs;}, get turn(){return 0;}, get round(){return done+1;}
@@ -173,11 +105,6 @@ window.Pepper = (function(){
   try{ motion = localStorage.getItem(MOTION); }catch(e){}
   const moving = () => motion ? motion==='on' : !reduced();
 
-  // Who is away is remembered until the page is reloaded; which class was used
-  // last is remembered on this screen. The lists themselves are only read.
-  const LAST = 'wd.pep.class', away = new Set();
-  const useClass = id => { try{ localStorage.setItem(LAST,id); }catch(e){} };
-
   let dispose;
   function leave(){
     if(dispose){ dispose(); dispose = null; }
@@ -185,23 +112,16 @@ window.Pepper = (function(){
 
   function open(root, setId){
     leave();
-    const sets = [{name:'Trái cây & đồ uống', words:fruit}, ...Store.sets()
-      .filter(s=>Array.isArray(s.words))
-      .map(s=>({id:s.id,name:s.name,words:s.words.filter(w=>typeof w?.en==='string' && w.en.trim())}))
-      .filter(s=>s.words.length>0)];
+    const sets = Words.choices(1);
     const cfg = Store.cfg();
     Sound.prepare();
     // count: 0 = duels, 1 = whole class, 2–3 = teams
-    let mode = 'picture', count = 0, size = 13, times = 3, speed = 2, speedSet = false, list = Math.max(0, sets.findIndex(s => setId && s.id===setId)), muted = false;
+    let mode = 'picture', count = 0, times = 3, speed = 2, speedSet = false, list = Math.max(0, sets.findIndex(s => setId && s.id===setId)), muted = false;
     let game, phase, revealed, last, timer, deadline, duration, remaining, nextTick, settled = 0, quitBox;
     // Pupils' names by number. Only in memory: gone as soon as she leaves the game.
     const typed = {};                    // for classes without a list
     let names = typed, squads = null;
-    const classes = Store.classes();
-    let lastClass = ''; try{ lastClass = localStorage.getItem(LAST) || ''; }catch(e){}
-    let klass = classes.find(c => c.id===lastClass) || (lastClass==='none' ? null : classes[0]) || null;
-    const here = () => klass.pupils.filter(p => !away.has(p.id));
-    const total = () => klass ? here().length : size;
+    const lobby = Lobby.open('pepper'), total = lobby.total;
     const least = () => pairs() ? 2 : solo() ? 1 : count;
     let shown = 0, editing = false;      // which finished duel is on screen, and whether its names are being typed
     const called = t => esc(names[t.seat] || t.name);
@@ -231,9 +151,9 @@ window.Pepper = (function(){
       const look = 'Ai giữ ớt thì nhìn thẻ và <b>nói to từ tiếng Anh</b>.';
       if(pairs()) return [['Bốc thăm <b>ghép cặp</b>. Hai bạn lên bảng, đứng hai bên.'],[look],
         ['Nói đúng thì <b>chuyền ớt</b> sang bạn kia.'],['Ớt nổ bất ngờ. Ai <b>đang giữ ớt là thua</b>, rồi đến cặp tiếp theo.']];
-      if(solo()) return [[klass ? 'Trò chơi gọi tên lần lượt từng bạn.' : 'Các bạn lần lượt theo số, từ bạn số 1.'],[look],
+      if(solo()) return [[lobby.klass ? 'Trò chơi gọi tên lần lượt từng bạn.' : 'Các bạn lần lượt theo số, từ bạn số 1.'],[look],
         ['Nói đúng thì <b>cả lớp được 1 điểm</b>, chuyền cho bạn sau.'],[`Ớt nổ thì thẻ đó không có điểm. Chơi hết ${words().length} thẻ, không ai bị loại.`]];
-      return [[klass ? 'Bốc thăm <b>chia đội</b>. Trò chơi gọi tên từng bạn.' : 'Đánh số các bạn trong <b>từng đội</b> từ 1.'],[look],
+      return [[lobby.klass ? 'Bốc thăm <b>chia đội</b>. Trò chơi gọi tên từng bạn.' : 'Đánh số các bạn trong <b>từng đội</b> từ 1.'],[look],
         ['Nói đúng: được 1 điểm, <b>chuyền ớt</b> sang đội kế tiếp.'],['Ớt nổ: đội đang giữ mất 1 ❤️. Hết 3 ❤️ thì dừng. <b>Đội còn lại cuối cùng thắng.</b>']];
     }
     function who(){
@@ -255,32 +175,9 @@ window.Pepper = (function(){
         <div class="sheet-f"><button class="btn primary" data-x>Đã hiểu</button></div>`);
       quitBox.querySelector('.sheet-f [data-x]').focus();
     }
-    const attendance = () => {
-      const n = here().length, off = klass.pupils.length-n;
-      return !klass.pupils.length ? 'Lớp này chưa có em nào. Bấm “Sửa danh sách” để thêm tên.' :
-        off ? `<b>${n} em có mặt</b>, ${off} em vắng` : `<b>${n} em có mặt.</b> Em nào vắng thì chạm vào tên.`;
-    };
-    // Refresh the numbers in place, so the names do not jump under the finger.
     function recount(){
-      find('.pep-split').innerHTML = who();
+      lobby.refresh(root,who());
       find('.pep-go').disabled = total()<least();
-      if(!klass) return;
-      find('.pep-att').innerHTML = attendance();
-      find('[data-act="allhere"]').hidden = here().length===klass.pupils.length;
-      root.querySelectorAll('[data-act="away"]').forEach(b => b.setAttribute('aria-pressed', !away.has(b.dataset.id)));
-    }
-    function roster(){
-      const tab = (id,label,on) => `<button data-act="class" data-id="${esc(id)}" aria-pressed="${on}">${esc(label)}</button>`;
-      return `<div class="pep-who"><h2>Hôm nay ai chơi?</h2>
-        <div class="pep-tabs" role="group" aria-label="Chọn lớp">${classes.map(c=>tab(c.id,c.name,c===klass)).join('')}${classes.length ? tab('none','Không dùng tên',!klass) : ''}
-          <a href="#class/new/pepper">＋ Thêm lớp</a></div>
-        ${klass ? `<p class="pep-att" role="status">${attendance()}</p>
-          <div class="pep-chips">${klass.pupils.map(p=>`<button data-act="away" data-id="${esc(p.id)}" aria-pressed="${!away.has(p.id)}">${esc(p.name)}</button>`).join('')}</div>
-          <div class="pep-tools"><a class="btn ghost sm" href="#class/${esc(klass.id)}/pepper">${UI.icon('edit',15)} Sửa danh sách</a>
-            <button class="btn ghost sm" data-act="allhere" ${here().length===klass.pupils.length?'hidden':''}>Cả lớp có mặt</button></div>` :
-          `<label class="pep-size">Số học sinh<input type="number" min="3" max="60" value="${size}" data-option="size"></label>
-          <p class="pep-att">${classes.length ? 'Các em được gọi theo số thứ tự.' : 'Các em được gọi theo số. Muốn gọi bằng tên thì bấm <b>Thêm lớp</b>, chỉ phải nhập một lần.'}</p>`}
-        <div class="pep-split">${who()}</div></div>`;
     }
     // The draw: everybody sees who meets whom before the first pair comes up.
     function drawPairs(){
@@ -299,13 +196,14 @@ window.Pepper = (function(){
     let listed = false;                  // first round as the class list has it
     function shuffle(){
       const n = total();
-      names = klass ? Object.fromEntries(here().map((p,i) => [i+1,p.name])) : typed;
+      names = lobby.names() || typed;
       squads = null;
-      if(pairs()) game = duel(words(), pairUp(n,times,listed));
+      Words.preload(words());
+      if(pairs()) game = duel(words(), Lobby.pairUp(n,times,listed));
       else {
         game = match(words(),count,n);
-        if(klass && !solo()){
-          const mix = here().map((_,i) => [Math.random(),i+1]).sort((a,b) => a[0]-b[0]);
+        if(lobby.klass && !solo()){
+          const mix = lobby.here().map((_,i) => [Math.random(),i+1]).sort((a,b) => a[0]-b[0]);
           squads = game.teams.map((_,t) => mix.filter((_,i) => i%count===t).map(x => x[1]));
         }
       }
@@ -319,7 +217,7 @@ window.Pepper = (function(){
       const kinds = [[0,'🤜🤛','Đấu cặp','2 bạn lên bảng'],[3,'🐯','3 đội','Hổ, Cá voi, Ếch'],[2,'🐳','2 đội','Hổ, Cá voi'],[1,'🙌','Cả lớp','Cùng ghi điểm']];
       const gist = pairs() ? 'Hai em đấu nhau. Ai đang giữ ớt lúc nổ là thua.' : solo() ? 'Cả lớp cùng ghi điểm, không ai bị loại.' : 'Mỗi đội có 3 ❤️, ớt nổ thì mất 1. Đội còn lại cuối cùng thắng.';
       render(`<section class="pep-setup">
-        ${roster()}
+        ${lobby.panel(who())}
         <div class="pep-config"><h2>Chơi thế nào?</h2>
           <div class="pep-kinds" role="group" aria-label="Cách chơi">${kinds.map(([n,icon,title,sub])=>
             `<button data-act="kind" data-count="${n}" aria-pressed="${n===count}"><i aria-hidden="true">${icon}</i><b>${title}</b><span>${sub}</span></button>`).join('')}</div>
@@ -459,7 +357,7 @@ window.Pepper = (function(){
       const row = find('.pep-sheet .now, .pep-sheet .open'), box = find('.pep-scroll');
       if(row) box.scrollTop = row.offsetTop - box.clientHeight/2;
       const photo = find('.pep-photo');
-      if(photo) photo.onerror = () => { photo.parentElement.innerHTML = prompt(w,'vi'); };
+      if(photo) photo.onerror = () => { photo.parentElement.innerHTML = prompt({...w,img:null}, w.pic ? 'picture' : 'vi'); };
       if(phase==='live') heat();
     }
 
@@ -611,8 +509,7 @@ window.Pepper = (function(){
       if(!key) return;
       if(key==='list') list = value;
       if(key==='size'){
-        size = Math.min(60,Math.max(3,Math.round(value)||13));
-        e.target.value = size;
+        e.target.value = lobby.setSize(value);
         // A blur may be followed by a click on Start. Preserve that button.
         recount();
         return;
@@ -637,10 +534,10 @@ window.Pepper = (function(){
       const button = e.target.closest('[data-act]');
       if(!button) return;
       if(phase==='setup'){
-        const {act:a, id} = button.dataset;
-        if(a==='away'){ if(!away.delete(id)) away.add(id); recount(); return; }
-        if(a==='allhere'){ klass.pupils.forEach(p => away.delete(p.id)); recount(); return; }
-        if(a==='class'){ klass = classes.find(c => c.id===id) || null; useClass(id); setup(); if(!e.detail) find(`.pep-tabs [data-id="${CSS.escape(id)}"]`).focus({preventScroll:true}); return; }
+        const did = lobby.press(button.dataset);
+        if(did==='refresh') recount();
+        if(did==='redraw'){ setup(); if(!e.detail) find(`.pep-tabs [data-id="${CSS.escape(button.dataset.id)}"]`).focus({preventScroll:true}); }
+        if(did) return;
       }
       if(button.dataset.act==='edit'){ shown = Number(button.dataset.pair); editing = true; draw(); find('.pep-names input').focus(); return; }
       if(button.dataset.act==='kind'){
@@ -683,5 +580,5 @@ window.Pepper = (function(){
     };
     setup();
   }
-  return {open,leave,mascot,faces:[foxy,panda],useClass};
+  return {open,leave,mascot,faces:[foxy,panda],prompt,moving};
 })();
