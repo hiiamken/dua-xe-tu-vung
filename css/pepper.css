@@ -81,6 +81,7 @@
 .pep-general,.pep-vi{font:800 clamp(24px,4.2vh,46px) var(--display);color:var(--ink-soft);overflow-wrap:anywhere}
 .pep-photo{object-fit:contain;max-height:clamp(170px,calc(100dvh - 410px),510px)}
 .pep-juice{width:.68em;height:.94em;position:relative;display:inline-block;background:linear-gradient(#e4f6ff 20%,#ffc440 20%,#ff981b);border:solid .038em #4186ae;border-radius:.04em .04em .14em .14em;box-shadow:inset .07em 0 #ffffff60;transform:rotate(-6deg);margin-right:-.16em}
+.lemonade .pep-juice{background:linear-gradient(#e4f6ff 20%,#fff5b4 20%,#ffe25a)}
 .pep-juice:before{content:'';position:absolute;left:22%;bottom:77%;width:.22em;height:.36em;border-top:.055em solid #f04e69;border-right:.055em solid #f04e69;transform:skewX(14deg);border-radius:.04em}
 .pep-card strong,.pep-clue,.pep-answer strong{font:800 clamp(38px,min(7.5vw,12vh),105px)/1.1 var(--display);overflow-wrap:anywhere;max-width:100%}
 .pep-mask{letter-spacing:.08em;text-transform:uppercase;font-size:clamp(26px,min(6vw,10vh),76px)}

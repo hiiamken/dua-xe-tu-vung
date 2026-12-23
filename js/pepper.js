@@ -79,7 +79,7 @@ window.Pepper = (function(){
     if(mode === 'picture' && word.pic){
       const group = word.en === 'fruit' || word.en === 'thing';
       const glass = word.en === 'lemonade' || word.en === 'orange juice';
-      const style = word.en === 'lime' ? 'lime' : group ? 'group' : '';
+      const style = group ? 'group' : word.en === 'lime' ? 'lime' : word.en === 'lemonade' ? 'lemonade' : '';
       return `<span aria-hidden="true" class="pep-art ${style}">${glass ? '<i class="pep-juice"></i>' : ''}${word.pic}</span>` +
         (group ? `<span class="pep-general">${vi}</span>` : '');
     }
@@ -133,7 +133,7 @@ window.Pepper = (function(){
           <div class="pep-sun">${mascot}</div>
           <h2>Nói nhanh, chuyền lẹ!</h2>
           <p>${solo() ? `Lần lượt từng bạn nói từ tiếng Anh. Cùng ghi điểm qua ${words().length} thẻ, không ai bị loại.` :
-            'Đánh số các bạn trong từng đội từ 1. Bạn được gọi nói từ tiếng Anh. Đội nào bị nổ 3 lần sẽ dừng chơi.'}</p>
+            'Đánh số các bạn trong từng đội từ 1. Bạn được gọi nói từ tiếng Anh. Đội bị nổ 3 lần sẽ dừng chơi. Đội còn lại cuối cùng thắng!'}</p>
           <div class="pep-split">${split.map((n,i)=>`<strong>${solo()?'🙌 Cả lớp':labels[i][0]+' '+labels[i][1]} · ${n} bạn</strong>`).join('')}</div>
         </div>
         <div class="pep-config">
@@ -145,7 +145,7 @@ window.Pepper = (function(){
           <label>Gợi ý<select data-option="mode">${options(['Nhìn hình đoán từ','Điền chữ còn thiếu','Dịch từ tiếng Việt'],['picture','blank','vi'].indexOf(mode))}</select></label>
           <label>Thời gian ngẫu nhiên mỗi vòng<select data-option="speed">${options(['Chậm · 25–40 giây','Vừa · 15–25 giây','Nhanh · 8–15 giây'],speed)}</select></label>
           <button class="btn primary lg block" data-act="start">${UI.icon('play')} Bắt đầu chơi</button>
-          <small>Đúng thì nhấn <kbd>Space</kbd> để cộng điểm và chuyền ớt.</small>
+          <small>Đúng thì nhấn <kbd>Space</kbd> để cộng điểm và chuyền ớt.<br><kbd>A</kbd> Đáp án · <kbd>P</kbd> Tạm dừng / tiếp tục</small>
         </div>
       </section>
       <details class="pep-list"><summary>Xem trước ${words().length} thẻ</summary>
@@ -237,6 +237,7 @@ window.Pepper = (function(){
         duration = remaining = (min + Math.random()*(max-min))*1000;
         revealed = false;
       }
+      if(!resume) window.scrollTo(0,0);
       phase = 'live';
       deadline = performance.now()+remaining;
       nextTick = 0;
@@ -309,7 +310,16 @@ window.Pepper = (function(){
       const key = e.target.dataset.option, value = Number(e.target.value);
       if(!key) return;
       if(key==='list') list = value;
-      if(key==='size') size = Math.min(60,Math.max(3,Math.round(value)||13));
+      if(key==='size'){
+        size = Math.min(60,Math.max(3,Math.round(value)||13));
+        e.target.value = size;
+        // A blur may be followed by a click on Start. Preserve that button.
+        root.querySelectorAll('.pep-split strong').forEach((tag,i)=>{
+          const n = Math.floor(size/count)+Number(i<size%count);
+          tag.textContent = (solo()?'🙌 Cả lớp':labels[i][0]+' '+labels[i][1])+' · '+n+' bạn';
+        });
+        return;
+      }
       if(key==='count') count = value+1;
       if(key==='speed') speed = value;
       if(key==='mode') mode = ['picture','blank','vi'][value];

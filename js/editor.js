@@ -155,7 +155,7 @@ window.Editor = (function(){
         <div class="hero-txt">
           <span class="eyebrow">Trò chơi từ vựng cho lớp học</span>
           <h1>Chơi là nhớ!</h1>
-          <p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc. Đội về đích trước sẽ thắng!</p>
+          <p>Chia lớp thành hai đội, nhìn hình đoán từ tiếng Anh. Trả lời đúng thì xe tăng tốc — đội về đích trước sẽ thắng.</p>
           <div class="hero-cta">${firstId ? `<button class="btn go lg" data-playfirst="${firstId}">${UI.icon('play', 20)} Chơi ngay</button>` : ''}<button class="btn primary lg" data-new2>${UI.icon('plus', 18)} Tạo bộ từ</button></div>
         </div>
         <div class="hero-art">${trackIllo()}</div>
