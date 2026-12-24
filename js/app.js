@@ -1,6 +1,6 @@
 /* =====================================================================
    App — shared UI helpers (toast, modal, confirm, speak, car) and the
-   hash router: #home, #edit/:id (word set), #class/:id, #play/:id (race), #pepper, #missing.
+   hash router: #home, #edit/:id (word set), #class/:id, #play/:id (race), #pepper, #missing, #slap.
    ===================================================================== */
 window.UI = (function(){
   'use strict';
@@ -40,6 +40,7 @@ window.UI = (function(){
   let voice = null;
   function pickVoice(){ try{ const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; }catch(e){} }
   try{ pickVoice(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
+  const canSpeak = () => { if(!voice) pickVoice(); return !!voice; };      // is there an English voice?
   function speak(word){
     if(!('speechSynthesis' in window)) return;
     try{ const u = new SpeechSynthesisUtterance(String(word || '')); u.lang = 'en-US'; if(voice) u.voice = voice; u.rate = .95; u.onend = u.onerror = () => { try{ window.Sound && Sound.unlock(); }catch(e){} }; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
@@ -66,7 +67,7 @@ window.UI = (function(){
     logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'
   };
   function icon(name, size){ const s = size || 22; return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
-  return { toast, modal, close, confirm, speak, carSVG, icon };
+  return { toast, modal, close, confirm, speak, canSpeak, carSVG, icon };
 })();
 
 /* ---------------- storage health ---------------- */
@@ -99,7 +100,7 @@ window.UI = (function(){
 
   function route(){
     const h = location.hash.replace(/^#/, '');
-    window.Pepper?.leave(); window.Missing?.leave();
+    window.Pepper?.leave(); window.Duel?.leave();
 
     // login is required whenever the cloud is turned on
     if(gated()){
@@ -114,7 +115,8 @@ window.UI = (function(){
 
     if(h === 'pepper' || h.startsWith('pepper/')){ Pepper.open(app, h.slice(7)); return; }
     if(h === 'missing' || h.startsWith('missing/')){ Missing.open(app, h.slice(8)); return; }
-    if(h.startsWith('class/')){ const [, id, from] = h.split('/'); Classes.renderEdit(app, id, ['pepper', 'missing'].includes(from) ? from : ''); return; }
+    if(h === 'slap' || h.startsWith('slap/')){ Slap.open(app, h.slice(5)); return; }
+    if(h.startsWith('class/')){ const [, id, from] = h.split('/'); Classes.renderEdit(app, id, Games.list.some(g => g.byName && g.id === from) ? from : ''); return; }
     if(h.startsWith('edit/')){ Editor.renderEdit(app, h.slice(5)); return; }
     if(h.startsWith('play/')){ inGame = true; Game.play(app, h.slice(5)); return; }
     Editor.renderHome(app);

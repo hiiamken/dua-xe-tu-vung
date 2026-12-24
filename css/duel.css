@@ -1,4 +1,4 @@
-/* What is missing? — builds on the .pep-* game screens */
+/* The pair games (js/duel.js): What is missing? and Đập từ. Builds on the .pep-* game screens */
 .game.missing{background:#0b5f43}
 .game.missing .game-art{background:#2bb981}
 .game.missing .game-art svg{height:88%}
@@ -71,3 +71,17 @@
 .q-media.art .pep-art.group{font-size:50px;font-size:min(42cqh,24cqw)}
 .q-media.art .pep-art:has(.pep-juice){font-size:min(56cqh,40cqw)}
 .q-media.art .pep-general{font-size:clamp(14px,13cqh,30px)}
+
+/* Đập từ */
+.game.slap{background:#8f1549}
+.game.slap .game-art{background:#ff7eae}
+.game.slap .game-art svg{height:92%}
+.mis.slap::before{background:radial-gradient(130% 62% at 50% 112%,#ffffff14 99.7%,transparent 100%),linear-gradient(#6b1039,#a81c5b)}
+.mis.slap .pep-hint{color:#ffe6f0}
+.slap .mis-bar i{background:#e0437f}
+.slap .mis-head svg{flex:none}
+.slap .mis-head.ask{color:#a81c5b}
+.slap .mis-card .pep-clue{font-size:clamp(18px,min(34cqh,17cqw),60px);color:var(--ink)}
+.slap .mis-card.dim{opacity:.38}
+.how-art .slap-hand{flex:0 1 92px;transform:rotate(-14deg)}
+.how-art em:has(+.slap-hand){font-size:min(26cqw,48cqh,70px);padding:8px}

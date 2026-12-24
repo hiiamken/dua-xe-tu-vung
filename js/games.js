@@ -20,6 +20,13 @@ window.Games = (function(){
   const face = (x, y, r, inner, fill) => `<g transform="translate(${x},${y}) rotate(${r})"><rect x="-40" y="-52" width="80" height="104" rx="13" fill="${fill || '#fff'}" stroke="#0b5f43" stroke-width="5"/>${inner}</g>`;
   const cards = `<svg viewBox="0 0 320 150" aria-hidden="true">${face(66, 80, -8, '<path d="M-24 10q24 30 48 0Z" fill="#ff5d5d" stroke="#7a1230" stroke-width="4" stroke-linejoin="round"/><path d="M-9 17v3M2 21v3M12 16v3" stroke="#7a1230" stroke-width="4" stroke-linecap="round"/><circle cy="-18" r="15" fill="#ffc93d"/>')}${face(254, 80, 8, '<path d="M0-26l8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2Z" fill="#6C5CE7" stroke="#3b319c" stroke-width="4" stroke-linejoin="round"/>')}${face(160, 72, 0, '<path d="M-14-14c0-20 29-20 29-1 0 13-15 13-15 27M0 27v1" fill="none" stroke="#a86b00" stroke-width="12" stroke-linecap="round"/>', '#ffe08a')}</svg>`;
 
+  const slapArt = `<svg viewBox="0 0 320 150" aria-hidden="true"><g stroke="#7d1240" stroke-width="5" stroke-linejoin="round">
+      <rect x="116" y="26" width="104" height="108" rx="16" fill="#fff" transform="rotate(-5 168 80)"/></g>
+      <path d="M137 62c5 38 34 50 62 40-3-3-4-6-3-10-22 4-38-9-46-33Z" fill="#ffd23d" stroke="#7a4a00" stroke-width="4.500" stroke-linejoin="round"/>
+      <g fill="none" stroke="#7d1240" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 64h14l20-17v56L44 86H30Z" fill="#fff"/><path d="M78 60q11 15 0 30M91 49q20 26 0 52"/></g>
+      <g transform="translate(196 34) rotate(-14 50 56)"><path d="M30 62V22a7.500 7.500 0 0 1 15 0V13a7.500 7.500 0 0 1 15 0v9a7.500 7.500 0 0 1 15 0v12a7 7 0 0 1 14 0v36c0 24-13 37-33 37-16 0-25-7-33-20L9 65c-6-10 6-17 13-9Z" fill="#ffd0a1" stroke="#5a2410" stroke-width="5" stroke-linejoin="round"/><path d="M45 22v28M60 22v28M75 34v18" fill="none" stroke="#5a2410" stroke-width="5" stroke-linecap="round"/></g>
+      <path d="M226 22l-5-14M250 16l3-14M274 24l11-10" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
+
   const list = [
     { id:'race', cls:'race', title:'Đua xe', text:'Hai đội chọn từ đúng để xe về đích trước.',
       art:() => track,
@@ -33,7 +40,10 @@ window.Games = (function(){
       play(setId){ location.hash = '#pepper' + (setId ? '/' + setId : ''); } },
     { id:'missing', byName:true, cls:'missing', title:'What is missing?', text:'Nhớ các hình. Hình nào vừa biến mất?',
       art:() => cards,
-      play(setId){ location.hash = '#missing' + (setId ? '/' + setId : ''); } }
+      play(setId){ location.hash = '#missing' + (setId ? '/' + setId : ''); } },
+    { id:'slap', byName:true, cls:'slap', title:'Đập từ', text:'Nghe từ tiếng Anh, đập đúng hình thật nhanh!',
+      art:() => slapArt,
+      play(setId){ location.hash = '#slap' + (setId ? '/' + setId : ''); } }
   ];
 
   const tile = (g, extra) => `<span class="game-art" aria-hidden="true">${g.art()}</span><span class="game-txt"><h2>${g.title}</h2>${extra || ''}</span>`;

@@ -4,6 +4,7 @@ Web trò chơi học tiếng Anh cho lớp học, chiếu lên một màn hình 
 
 - **Đua xe:** hai đội nhìn hình, chọn từ đúng để xe về đích trước.
 - **Chuyền ớt:** nói đúng từ thì chuyền ớt, ai đang giữ lúc ớt nổ là thua. Đấu cặp, chia đội hoặc cả lớp.
+- **Đập từ:** máy đọc một từ tiếng Anh, hai em thi đập vào đúng hình trên bảng.
 - **What is missing?:** nhớ các hình, một hình biến mất, ai nói đúng từ còn thiếu trước thì được điểm.
 
 Cô soạn **bộ từ** và nhập **danh sách lớp** một lần, dùng lại cho mọi buổi.
@@ -95,7 +96,9 @@ js/fx.js        pháo hoa / kim tuyến (canvas)
 js/editor.js    thư viện bộ từ + trình soạn từ
 js/game.js      trò chơi đua xe hai đội
 js/pepper.js    trò chơi Chuyền ớt (css/pepper.css, audio/chuyen-ot.mp3)
-js/missing.js   trò chơi What is missing? (css/missing.css)
+js/duel.js      khung chung cho các trò đấu cặp: bốc thăm, vòng chơi, tính điểm (css/duel.css)
+js/missing.js   trò chơi What is missing?
+js/slap.js      trò chơi Đập từ
 js/words.js     rút từ không lặp trong một lượt, đổi hình cho từ có nhiều hình
 js/lobby.js     chọn lớp, điểm danh, bốc thăm cặp (dùng chung cho các trò)
 js/classes.js   danh sách lớp (css/classes.css)
