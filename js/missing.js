@@ -9,6 +9,7 @@ window.Missing = (function(){
   const game = {
     id:'missing', title:'What is missing?', lang:'en',
     gist:'Hai em nhìn các hình. Hình úp xuống, một hình biến mất. Ai nói đúng từ còn thiếu trước thì được điểm.',
+    counts:[3,4,6,8], count:0,           // three pictures: enough to remember for the little ones
     looks:[3,5,8,12], look:1, lookLabel:'Thời gian nhìn', skip:'Úp hình ngay',
     extra:{ label:'Khi mở lại', items:['Dễ · để ô trống','Khó · đổi chỗ các hình'] },
     cover:1100, music:true,

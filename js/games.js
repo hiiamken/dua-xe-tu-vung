@@ -3,6 +3,7 @@
    "play this word set" picker). To add a game:
      1. write js/<game>.js and give it a route in js/app.js
      2. add an entry here
+   A two-team game for the TV needs only a description in js/tvgames.js.
    art():       the picture on its tile (inline SVG)
    play(setId): open the game, with that word set when one is given
    ===================================================================== */
@@ -38,17 +39,19 @@ window.Games = (function(){
     { id:'pepper', byName:true, cls:'pep-link', title:'Chuyền ớt', text:'Nói đúng thì chuyền. Ai giữ ớt lúc nổ là thua!',
       art:() => Pepper.faces[0] + Pepper.mascot + Pepper.faces[1],
       play(setId){ location.hash = '#pepper' + (setId ? '/' + setId : ''); } },
+    ...TvGames.list,
     { id:'missing', byName:true, cls:'missing', title:'What is missing?', text:'Nhớ các hình. Hình nào vừa biến mất?',
       art:() => cards,
       play(setId){ location.hash = '#missing' + (setId ? '/' + setId : ''); } },
-    { id:'slap', byName:true, cls:'slap', title:'Đập từ', text:'Nghe từ tiếng Anh, đập đúng hình thật nhanh!',
+    { id:'slap', byName:true, cls:'slap', title:'Đập từ', text:'Nghe từ, đập đúng hình. Cần bảng hoặc màn chiếu chạm tới được.',
       art:() => slapArt,
       play(setId){ location.hash = '#slap' + (setId ? '/' + setId : ''); } }
   ];
 
+  const tint = g => g.dark ? `style="--dark:${g.dark};--light:${g.light}"` : '';
   const tile = (g, extra) => `<span class="game-art" aria-hidden="true">${g.art()}</span><span class="game-txt"><h2>${g.title}</h2>${extra || ''}</span>`;
-  const menu = (some) => `<div class="games">${(some || list).map(g => `<button class="game ${g.cls}" data-game="${g.id}">${tile(g, `<p>${g.text}</p><span class="btn go">${UI.icon('play', 18)} Chơi</span>`)}</button>`).join('')}</div>`;
-  const showcase = () => `<div class="games show" aria-hidden="true">${list.slice(0, 4).map(g => `<div class="game ${g.cls}">${tile(g)}</div>`).join('')}</div>`;
+  const menu = (some) => `<div class="games">${(some || list).map(g => `<button class="game ${g.cls}" ${tint(g)} data-game="${g.id}">${tile(g, `<p>${g.text}</p><span class="btn go">${UI.icon('play', 18)} Chơi</span>`)}</button>`).join('')}</div>`;
+  const showcase = () => `<div class="games show" aria-hidden="true">${list.slice(0, 4).map(g => `<div class="game ${g.cls}" ${tint(g)}>${tile(g)}</div>`).join('')}</div>`;
   function bind(root, setId, before){
     root.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { if(before) before(); list.find(g => g.id === b.dataset.game).play(setId); });
   }

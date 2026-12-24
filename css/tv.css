@@ -1,0 +1,135 @@
+/* The TV games (js/party.js, js/tvgames.js). Builds on css/pepper.css and css/duel.css:
+   everything has to be readable from the back row. */
+.mis.tv::before{background:radial-gradient(130% 62% at 50% 112%,#ffffff14 99.7%,transparent 100%),linear-gradient(#26215f,#4b3fae)}
+.tv .pep-hint{color:#ebe8ff}
+.tv .mis-head{min-height:60px;font-size:clamp(24px,3.3vw,50px)}
+.tv .mis-head svg{flex:none}
+.tv .mis-table{min-height:clamp(320px,calc(100dvh - 235px),900px)}
+/* grids, not flex columns: in a flex column Chrome gives cqh units the height 0 */
+.tv-body{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);gap:10px;position:relative}
+.pep-player>.tv-score{background:#1e2340;color:#ffd45e;border-radius:16px;padding:0 18px;font:800 clamp(36px,4.4vw,66px)/1.2 var(--display);font-variant-numeric:tabular-nums}
+.pep-player .tv-who{background:#ffffffd9;border-radius:12px;padding:3px 12px;font-size:clamp(16px,1.6vw,24px);line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.tv-who:empty{visibility:hidden}
+.mis.tv .pep-player.rest{opacity:.42}
+.tv [hidden]{display:none!important}
+/* one big picture */
+.tv-frame{position:relative;min-height:0;overflow:hidden;border-radius:16px;container-type:size}
+.tv-pic{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tv-pic .pep-photo{width:100%;height:100%;max-height:100%;object-fit:contain}
+.tv-pic .pep-art{font-size:min(74cqh,50cqw)}
+.tv-pic .pep-art.group{font-size:min(44cqh,24cqw)}
+.tv-pic .pep-art:has(.pep-juice){font-size:min(62cqh,36cqw)}
+.tv-pic .pep-general{font-size:clamp(18px,11cqh,46px)}
+.tv-pic .pep-clue{font-size:clamp(30px,min(24cqh,12cqw),110px)}
+.tv-zoom{position:absolute;inset:0;will-change:transform}
+.tv-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.tv-tiles i{display:grid;place-items:center;background:#6c5ce7;box-shadow:inset 0 0 0 2px #fff;color:#ffffffb0;font:800 min(16cqh,64px)/1 var(--display);transition:opacity .25s,transform .25s}
+.tv-tiles i:nth-child(8n+1),.tv-tiles i:nth-child(8n+3),.tv-tiles i:nth-child(8n+6),.tv-tiles i:nth-child(8n){background:#564fd0}
+.tv-tiles .off{opacity:0;transform:scale(.6)}
+.tv-flash .tv-pic{visibility:hidden}
+.tv-flash>b{position:absolute;inset:0;display:grid;place-items:center;font-size:min(56cqh,40cqw);line-height:1}
+.tv-flash.on .tv-pic{visibility:visible}
+.tv-flash.on>b{visibility:hidden}
+/* numbered cards */
+.tv .mis-card{position:relative}
+.tv-num{position:absolute;left:8px;top:8px;z-index:1;min-width:1.5em;height:1.5em;padding:0 .2em;display:grid;place-items:center;border-radius:.75em;background:#1e2340;color:#fff;font:800 clamp(20px,3vw,44px)/1 var(--display)}
+.tv .mis-card.dim{opacity:.35}
+.tv .mis-card .pep-clue{font-size:clamp(18px,min(34cqh,17cqw),64px);color:var(--ink)}
+.tv .mis-grid.n5{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tv .mis-grid.n5>*{grid-column:span 2}
+.tv .mis-grid.n5>:nth-child(4){grid-column:2/span 2}
+.tv-yes{color:#14703b}.tv-yes.no{color:#b3173f}
+/* letters */
+.tv-abc{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:clamp(8px,1.8vh,22px);container-type:size}
+.tv-abc:has(>.tv-pic){grid-template-rows:minmax(0,1fr)}
+.tv-abc .tv-pic{position:relative;inset:auto;width:100%;min-height:0;container-type:size}
+.abc-row,.abc-pile{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4cqw;width:100%}
+.abc-row span{display:flex;gap:5px}
+.abc-row u,.abc-pile u{--s:min(calc(84cqw / max(var(--n),5)),18cqh,92px);width:var(--s);height:calc(var(--s)*1.12);display:grid;place-items:center;border-radius:12px;font:800 calc(var(--s)*.72)/1 var(--display);text-decoration:none;color:var(--ink)}
+.abc-row u{background:#eef0fb;border-bottom:5px solid #1e2340}
+.abc-row em{align-self:center;font:800 40px/1 var(--display)}
+.abc-row .in{background:#e3f9ee;border-color:#1ea56f}
+.abc-row .miss{background:#ffe4ea;border-color:#b3173f;color:#b3173f}
+.abc-pile{gap:8px}
+.abc-pile u{background:#ffd45e;box-shadow:0 5px 0 #d99a00}
+.abc-pile u:nth-child(3n+1){rotate:-5deg}.abc-pile u:nth-child(3n){rotate:4deg}
+.abc-pile .used{opacity:.22;box-shadow:none}
+.abc-keys{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:5px;width:min(100%,860px)}
+.abc-keys button{border:0;border-radius:10px;background:var(--purple-soft);color:var(--ink);font:800 clamp(17px,2vw,28px)/1.5 var(--display);padding:2px 0;min-height:40px}
+.abc-keys .yes{background:#1b8a50;color:#fff}
+.abc-keys .no{background:#d9dcec;color:#6a7094;text-decoration:line-through}
+.tv-lives{display:flex;gap:4px;font-size:clamp(26px,3.4vw,50px)}
+.tv-lives i{font-style:normal}.tv-lives .pop{opacity:.35}
+/* boards */
+.tv-board{min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:10px}
+.tv-board .mis-card{min-height:0;padding:0;font:inherit;color:inherit}
+.tv-board .mis-card:hover:enabled,.tv-boxes button:hover:enabled{border-color:var(--purple)}
+.tv-board .own{border-color:#1e2340;background:#ffb37a}
+.tv-board .own.o1{background:#8fd0fa}
+.tv-board .own .pep-face{height:86cqh;width:auto;max-width:90%}
+.tv-board .found{border:6px solid #1b8a50}
+.tv-boxes{min-height:0;display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.tv-boxes button{border:4px solid #b3173f;border-radius:18px;background:#ff6f88;color:#fff;font:800 clamp(34px,5.6vh,84px)/1 var(--display);text-shadow:0 3px 0 #b3173f;padding:0;min-height:52px}
+.tv-boxes button:nth-child(3n+2){background:#8f7bf0;border-color:#4a3fc4;text-shadow:0 3px 0 #4a3fc4}
+.tv-boxes button:nth-child(3n){background:#22a7a0;border-color:#0f5f63;text-shadow:0 3px 0 #0f5f63}
+.tv-boxes .open{background:#eef0fb!important;border:4px dashed #c3c8e2!important;font-size:clamp(20px,3.4vh,44px);opacity:.75}
+.tv-gift{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.tv-gift i{font-style:normal;font-size:clamp(48px,min(22vh,13vw),210px);line-height:1.1}
+.tv-gift strong{font:800 clamp(28px,4.4vw,64px)/1.15 var(--display)}
+.pep-motion .tv-gift i{animation:mis-pop .4s ease-out}
+/* turned away */
+.tv-word{text-align:center;font:800 clamp(38px,min(6.4vw,12vh),110px)/1.1 var(--display);overflow-wrap:anywhere}
+.mis-head .tv-clock{background:#1e2340;color:#fff;border-radius:16px;padding:0 22px;min-width:2.4em;font-size:1.25em;font-variant-numeric:tabular-nums}
+.mis-head .tv-clock.low{background:#b3173f}
+.tv-got{list-style:none;margin:auto;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-height:100%;overflow:auto}
+.tv-got li{background:#eef0fb;border-radius:14px;padding:8px 16px;font-size:clamp(17px,1.8vw,26px);color:var(--ink-soft);text-decoration:line-through}
+.tv-got .ok{background:#e3f9ee;color:var(--ink);text-decoration:none}
+/* pictures on the rules page */
+.how-art .how-tiles{position:relative;display:grid;grid-template:1fr 1fr/1fr 1fr;width:110px;height:100px;border-radius:12px;overflow:hidden;background:#fff}
+.how-tiles u{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;text-decoration:none}
+.how-tiles s{position:relative;background:#6c5ce7;box-shadow:inset 0 0 0 2px #fff}
+.how-tiles s:nth-of-type(2){opacity:0}
+.how-art .how-zoom{width:110px;height:100px;border-radius:50%;background:#fff;border:7px solid #1e2340;overflow:hidden;display:grid;place-content:center;font-size:230px;line-height:1}
+.how-art .how-abc{display:flex;gap:5px}
+.how-abc u{width:42px;height:48px;display:grid;place-items:center;border-radius:10px;background:#fff;border-bottom:4px solid #1e2340;font:800 30px/1 var(--display);text-decoration:none;color:var(--ink)}
+.how-art .how-num{position:relative;padding:8px 12px}
+.how-num b{position:absolute;left:-10px;top:-10px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#1e2340;color:#fff;font:800 20px/1 var(--display)}
+.how-art .how-three{display:flex;gap:4px;width:100%;justify-content:center}
+.how-three .pep-face{width:30%;max-width:64px}
+
+/* home: many games, so smaller tiles; the whole tile is the button */
+.game.tvg{background:var(--dark)}
+.game.tvg .game-art{background:var(--light)}
+.games:not(.show):has(>:nth-child(9)) .btn{display:none}
+.games:not(.show):has(>:nth-child(9)){grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.games:not(.show):has(>:nth-child(9)) .game-art{height:112px;padding:10px}
+.games:not(.show):has(>:nth-child(9)) .game-txt{display:block;padding:11px 15px 14px}
+.games:not(.show):has(>:nth-child(9)) .game-txt h2{font-size:19.5px}
+.games:not(.show):has(>:nth-child(9)) .game-txt p{font-size:14px;line-height:1.35;margin-top:2px}
+.pick-game .games:not(.show):has(>:nth-child(9)){grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important;gap:10px}
+.pick-game .games:not(.show):has(>:nth-child(9)) .game-art{height:78px!important}
+.pick-game .games:not(.show):has(>:nth-child(9)) .game-txt{padding:7px 10px 9px}
+.pick-game .games:not(.show):has(>:nth-child(9)) .game-txt h2{font-size:17px}
+.pick-game .games .game-txt p{display:none}
+
+@media(max-width:740px){
+  .games:not(.show):has(>:nth-child(9)){grid-template-columns:1fr 1fr;gap:10px}
+  .games:not(.show):has(>:nth-child(9)) .game-art{height:84px}
+  .games:not(.show):has(>:nth-child(9)) .game-txt{padding:9px 12px 11px}
+  .games:not(.show):has(>:nth-child(9)) .game-txt h2{font-size:18px}
+  .games:not(.show):has(>:nth-child(9)) .game-txt p{font-size:13px}
+  .tv .mis-table{min-height:clamp(300px,52dvh,560px)}
+  .pep-player>.tv-score{font-size:28px;padding:0 12px}
+  .pep-player .tv-who{font-size:14px;padding:2px 8px}
+  .tv .mis-head{font-size:23px;min-height:44px}
+  .abc-keys{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .tv .mis-grid.n4{grid-template-columns:1fr 1fr}
+}
+@media(max-height:600px) and (orientation:landscape){
+  .tv .mis-table{min-height:calc(100dvh - 152px)}
+  .tv .mis-head{font-size:21px;min-height:32px}
+  .pep-player>.tv-score{font-size:24px;padding:0 10px}
+  .pep-player .tv-who{font-size:13px;padding:1px 7px}
+  .abc-keys button{min-height:26px;font-size:15px;line-height:1.3}
+  .tv-boxes{gap:6px}.tv-boxes button{min-height:34px;font-size:24px}
+}

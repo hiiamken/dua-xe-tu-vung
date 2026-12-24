@@ -9,6 +9,8 @@ Web trò chơi học tiếng Anh cho lớp học, chiếu lên một màn hình 
 
 **Học từ (flashcard):** bấm vào một bộ từ để xem từng thẻ gồm từ, hình lớn, nghĩa và phát âm.
 
+**Mười trò nhìn tivi:** Hình bí ẩn, Phóng to, Nhanh như chớp, Xếp chữ, Nghe giơ ngón tay, Đúng hay sai?, Cờ ca-rô, Ô quà may mắn, Quay lưng đoán từ, Bong bóng chữ. Hai đội, các em không chạm màn hình, cô bấm bàn phím.
+
 Cô soạn **bộ từ** và nhập **danh sách lớp** một lần, dùng lại cho mọi buổi.
 Web tĩnh, không cần build.
 
@@ -94,6 +96,8 @@ js/store.js        lưu bộ từ + cấu hình (localStorage) + bộ từ mẫu
 js/cloud.js        đăng nhập + đồng bộ theo tên đăng nhập (Supabase, tuỳ chọn)
 js/images.js       tìm ảnh hoạt hình (ARASAAC/Pixabay/Openverse) + Wikipedia
 js/image-rank.js   bảng nghĩa của từ, lọc và xếp hạng ảnh tìm được (không dùng mạng)
+js/party.js        khung chung cho các trò hai đội nhìn tivi (css/tv.css)
+js/tvgames.js      mười trò nhìn tivi
 js/learn.js        flashcard học từ (css/learn.css)
 js/audio.js     nhạc nền + tiếng hiệu ứng (Web Audio, tự tạo)
 js/fx.js        pháo hoa / kim tuyến (canvas)

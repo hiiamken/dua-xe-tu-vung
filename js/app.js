@@ -1,6 +1,7 @@
 /* =====================================================================
    App — shared UI helpers (toast, modal, confirm, speak, car) and the
-   hash router: #home, #learn/:id (flashcards), #edit/:id (word set), #class/:id, #play/:id (race), #pepper, #missing, #slap.
+   hash router: #home, #learn/:id (flashcards), #edit/:id (word set), #class/:id, #play/:id (race), #pepper, #missing, #slap,
+   and #<game> for each game in js/tvgames.js.
    ===================================================================== */
 window.UI = (function(){
   'use strict';
@@ -100,7 +101,7 @@ window.UI = (function(){
 
   function route(){
     const h = location.hash.replace(/^#/, '');
-    window.Pepper?.leave(); window.Duel?.leave(); window.Learn?.leave();
+    window.Pepper?.leave(); window.Duel?.leave(); window.Learn?.leave(); window.Party?.leave();
 
     // login is required whenever the cloud is turned on
     if(gated()){
@@ -116,6 +117,8 @@ window.UI = (function(){
     if(h === 'pepper' || h.startsWith('pepper/')){ Pepper.open(app, h.slice(7)); return; }
     if(h === 'missing' || h.startsWith('missing/')){ Missing.open(app, h.slice(8)); return; }
     if(h === 'slap' || h.startsWith('slap/')){ Slap.open(app, h.slice(5)); return; }
+    const [game, setId] = h.split('/');
+    if(TvGames.has(game)){ TvGames.open(app, game, setId); return; }
     if(h.startsWith('class/')){ const [, id, from] = h.split('/'); Classes.renderEdit(app, id, Games.list.some(g => g.byName && g.id === from) ? from : ''); return; }
     if(h.startsWith('learn/')){ Learn.open(app, h.slice(6)); return; }
     if(h.startsWith('edit/')){ Editor.renderEdit(app, h.slice(5)); return; }

@@ -6,7 +6,7 @@
    js/slap.js). The teacher gives the points; nothing is saved.
 
    A round: look → (cover) → ask → reveal
-   A game: { id, title, lang, cls, gist, how(v), looks, look, lookLabel,
+   A game: { id, title, lang, cls, gist, how(v), counts, count, looks, look, lookLabel,
      skip, heads, wait, hint, extra:{label, items}, cover, music, listen,
      ask(word), card(w, v), after(cards, word, v) }
    v = { phase, word, secs, goal, extra }
@@ -40,8 +40,8 @@ window.Duel = (function(){
     leave();
     const lobby = Lobby.open(game.id), cfg = Store.cfg();
     const sets = Words.choices(3, distinct);
-    const COUNTS = [4,6,8], LOOKS = game.looks, GOALS = [1,2,3,5];
-    let list = Math.max(0, sets.findIndex(s => setId && s.id===setId)), count = 1, look = game.look, goal = 2, times = 2, extra = 0, muted = false;
+    const COUNTS = game.counts || [4,6,8], LOOKS = game.looks, GOALS = [1,2,3,5];
+    let list = Math.max(0, sets.findIndex(s => setId && s.id===setId)), count = game.count ?? 1, look = game.look, goal = 2, times = 2, extra = 0, muted = false;
     let phase, listed, pairs, names, pair, score, results, table, left, until, timer, winner, box, deal, settled = 0;
     const find = q => root.querySelector(q);
     const words = () => sets[list].words;
