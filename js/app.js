@@ -13,15 +13,26 @@ window.UI = (function(){
   function modal(inner){
     const wrap = document.createElement('div'); wrap.className = 'modal';
     const sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.innerHTML = inner;
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', sheet.querySelector('h2')?.textContent || '');
+    sheet.opener = document.activeElement;
     wrap.appendChild(sheet); document.body.appendChild(wrap);
     wrap.addEventListener('click', e => { if(e.target === wrap) close(sheet); });
     sheet.querySelectorAll('[data-x]').forEach(b => b.onclick = () => close(sheet));
-    document.addEventListener('keydown', function esc(e){ if(e.key === 'Escape'){ close(sheet); document.removeEventListener('keydown', esc); } });
+    document.addEventListener('keydown', function keys(e){
+      if(!wrap.isConnected){ document.removeEventListener('keydown', keys); return; }
+      if(wrap !== [...document.querySelectorAll('.modal')].pop()) return;       // only the window on top
+      if(e.key === 'Escape'){ close(sheet); return; }
+      if(e.key !== 'Tab') return;                                               // Tab stays inside it
+      const all = [...sheet.querySelectorAll('button,a[href],input,select,textarea')].filter(x => !x.disabled && x.offsetParent);
+      const end = e.shiftKey ? all[0] : all[all.length - 1];
+      if(all.length && (document.activeElement === end || !sheet.contains(document.activeElement))){ e.preventDefault(); (e.shiftKey ? all[all.length - 1] : all[0]).focus(); }
+    });
     return sheet;
   }
-  function close(sheet){ const w = sheet && sheet.closest ? sheet.closest('.modal') : null; if(w) w.remove(); }
+  function close(sheet){ const w = sheet && sheet.closest ? sheet.closest('.modal') : null; if(!w || !w.isConnected) return; w.remove(); if(sheet.opener?.isConnected) sheet.opener.focus({ preventScroll:true }); }
   function confirm(title, msg, onYes){
-    const m = modal(`<div class="sheet-h"><h2>${title}</h2><button class="sheet-x" data-x>×</button></div>
+    const m = modal(`<div class="sheet-h"><h2>${title}</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
       <div class="sheet-b"><p style="margin:0;color:var(--ink-soft);font-weight:600">${msg}</p></div>
       <div class="sheet-f"><button class="btn ghost" data-x>Huỷ</button><button class="btn danger" data-yes>Xoá</button></div>`);
     m.querySelector('[data-yes]').onclick = () => { close(m); onYes && onYes(); };

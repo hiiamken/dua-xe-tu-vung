@@ -77,7 +77,7 @@ window.Game = (function(){
   /* ---------------- board shell (scorebar stays; only the stage re-renders) ---------------- */
   function renderBoard(){
     const c = G.cfg;
-    const pills = [`${G.turns} lượt/đội`, c.theme === 'tug' ? 'Kéo co' : 'Đua xe', c.dist === 'diff' ? 'Khác bộ' : 'Cùng bộ', c.mode === 'sim' ? 'Đồng thời' : 'Lần lượt', c.useTime ? 'Tính giờ' : ''].filter(Boolean).map(p => `<span class="pill">${p}</span>`).join('');
+    const pills = [`${G.turns} lượt/đội`, c.theme === 'tug' ? 'Kéo co' : 'Đua xe', c.dist === 'diff' ? 'Hai đội khác từ' : 'Hai đội cùng từ', c.mode === 'sim' ? 'Cùng lúc' : 'Lần lượt', c.useTime ? 'Tính giờ' : ''].filter(Boolean).map(p => `<span class="pill">${p}</span>`).join('');
     const tcard = t => `<div class="tcard ${t[0]}" data-tc="${t}"><div class="nm">${esc(name(t))}</div><div class="pt" data-pt="${t}">0</div><div class="tm">⏱ <span data-tm="${t}">00:00</span></div></div>`;
     const mini = c.theme === 'tug'
       ? `<div class="racemini tug"><div class="rope"></div><div class="knot" data-knot>🚩</div></div>`
@@ -140,7 +140,7 @@ window.Game = (function(){
   function optsHTML(q, active){
     return `<div class="opts">${q.options.map((o, i) => `<button class="opt-btn o${i}" data-opt="${i}" ${active ? '' : 'disabled'}><span class="k">${K[i]}</span><span class="w">${esc(o.en)}</span></button>`).join('')}</div>`;
   }
-  function banner(t){ return `<div class="turn-banner ${t[0]}"><span class="dot"></span>Lượt của <b>${esc(name(t))}</b></div>`; }
+  function banner(t){ return `<div class="turn-banner ${t[0]}">Lượt của <b>${esc(name(t))}</b></div>`; }
 
   // shown before the race starts, for the teacher to explain
   function howTo(){
@@ -237,22 +237,22 @@ window.Game = (function(){
   /* ---------------- config ---------------- */
   function openConfig(){
     const c = Store.cfg();
-    const seg = (n, val, opts) => `<div class="seg" data-seg="${n}">${opts.map(([v, l]) => `<button data-v="${v}" class="${val === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-    const sw = (n, on) => `<button class="sw ${on ? 'on' : ''}" data-sw="${n}" role="switch" aria-checked="${on}" aria-label="${n}"></button>`;
+    const seg = (n, val, opts) => `<div class="seg" data-seg="${n}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${val === v}" class="${val === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    const sw = (n, on, label) => `<button class="sw ${on ? 'on' : ''}" data-sw="${n}" role="switch" aria-checked="${on}" aria-label="${label}"></button>`;
     const m = UI.modal(`<div class="sheet-h"><h2>Cấu hình</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
       <div class="sheet-b">
-        <div class="opt"><div class="rh"><div><h4>Số lượt mỗi đội</h4><p>Để trống hoặc 0 = bằng số từ của bộ.</p></div><input class="num" data-turns type="number" min="0" max="99" value="${c.turns || ''}" placeholder="auto" aria-label="Số lượt mỗi đội"></div></div>
-        <div class="opt"><div class="rh"><div><h4>Kiểu chơi</h4><p>Lần lượt: thay phiên. Đồng thời: cả hai cùng lúc.</p></div>${seg('mode', c.mode, [['turn', 'Lần lượt'], ['sim', 'Đồng thời']])}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Phân phối câu hỏi</h4><p>Khác bộ = chia từ để ít trùng.</p></div>${seg('dist', c.dist, [['same', 'Cùng bộ'], ['diff', 'Khác bộ']])}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Số lượt mỗi đội</h4><p>Để trống thì chơi hết các từ trong bộ.</p></div><input class="num" data-turns type="number" min="0" max="99" value="${c.turns || ''}" placeholder="hết" aria-label="Số lượt mỗi đội"></div></div>
+        <div class="opt"><div class="rh"><div><h4>Kiểu chơi</h4><p>Thay phiên nhau, hoặc hai đội trả lời cùng lúc.</p></div>${seg('mode', c.mode, [['turn', 'Lần lượt'], ['sim', 'Cùng lúc']])}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Từ của hai đội</h4><p>Khác nhau: mỗi đội được chia một nửa số từ.</p></div>${seg('dist', c.dist, [['same', 'Giống nhau'], ['diff', 'Khác nhau']])}</div></div>
         <div class="opt"><div class="rh"><div><h4>Chủ đề</h4><p>Chỉ đổi hình, không đổi luật.</p></div>${seg('theme', c.theme, [['race', 'Đua xe'], ['tug', 'Kéo co']])}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Tính giờ phân thắng thua</h4><p>Bằng điểm thì đội nhanh hơn thắng.</p></div>${sw('useTime', c.useTime)}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Nhạc nền</h4><p>Nhạc vui tự tạo khi chơi.</p></div>${sw('music', c.music)}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Tiếng hiệu ứng</h4><p>Đúng, sai, chiến thắng.</p></div>${sw('sfx', c.sfx)}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Tính giờ</h4><p>Bằng điểm thì đội nhanh hơn thắng.</p></div>${sw('useTime', c.useTime, 'Tính giờ')}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Nhạc nền</h4><p>Nhạc phát trong lúc chơi.</p></div>${sw('music', c.music, 'Nhạc nền')}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Tiếng hiệu ứng</h4><p>Đúng, sai, chiến thắng.</p></div>${sw('sfx', c.sfx, 'Tiếng hiệu ứng')}</div></div>
         <div class="opt"><div class="rh"><div><h4>Âm lượng</h4><p>Dùng chung nhạc và hiệu ứng.</p></div><input class="range" data-vol type="range" min="0" max="100" value="${Math.round(c.vol * 100)}" aria-label="Âm lượng"></div></div>
       </div>
       <div class="sheet-f"><button class="btn ghost" data-x>Đóng</button><button class="btn primary" data-apply>Áp dụng &amp; chơi lại</button></div>`);
     const draft = {};
-    $$('[data-seg]', m).forEach(g => g.onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return; $$('button', g).forEach(x => x.classList.toggle('on', x === b)); draft[g.dataset.seg] = b.dataset.v; });
+    $$('[data-seg]', m).forEach(g => g.onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return; $$('button', g).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draft[g.dataset.seg] = b.dataset.v; });
     $$('[data-sw]', m).forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); draft[b.dataset.sw] = on; });
     $('[data-vol]', m).oninput = e => { draft.vol = e.target.value / 100; Sound.setVol(draft.vol); };
     $('[data-apply]', m).onclick = () => {

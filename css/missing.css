@@ -2,7 +2,7 @@
 .game.missing{background:#0b5f43}
 .game.missing .game-art{background:#2bb981}
 .game.missing .game-art svg{height:88%}
-.mis::before{background:repeating-conic-gradient(from 0deg at 50% 118%,#ffffff0b 0 6deg,transparent 6deg 12deg),linear-gradient(#0b4f45,#14806a)}
+.mis::before{background:radial-gradient(130% 62% at 50% 112%,#ffffff14 99.7%,transparent 100%),linear-gradient(#0b4f45,#14806a)}
 .mis .pep-steps{margin:0;max-width:none}
 .mis .pep-steps i{background:#0f7a5a}
 .mis .pep-hint{color:#e2fff4}

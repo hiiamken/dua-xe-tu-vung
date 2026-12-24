@@ -23,6 +23,8 @@
 }
 .pep-config small{text-align:center;color:var(--ink-soft);font-weight:700;font-size:15px}
 .pep kbd{font:800 .85em var(--font);border:1px solid currentColor;border-bottom-width:3px;border-radius:7px;padding:1px 6px}
+/* the word set needs the room: its name is the longest */
+.pep-fields:has(label+label):has([data-option=list]){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .pep-list{margin-top:20px;padding:16px 24px}
 .pep-list summary{cursor:pointer;color:var(--purple-d);font-weight:900}
 .pep-list div{margin-top:12px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
@@ -106,7 +108,7 @@
 .pep-answer .iconbtn{flex:none}
 .pep::before{ /* gameshow backdrop, only while the game is open */
   content:'';position:fixed;inset:0;z-index:-1;
-  background:repeating-conic-gradient(from 0deg at 50% 118%,#ffffff0b 0 6deg,transparent 6deg 12deg),linear-gradient(#32297f,#5a48c9);
+  background:radial-gradient(130% 62% at 50% 112%,#ffffff14 99.7%,transparent 100%),linear-gradient(#32297f,#5a48c9);
 }
 .pep{isolation:isolate}
 .pep-wide{max-width:1340px}
@@ -314,7 +316,7 @@
 
 /* "Cách chơi": big enough to explain from the front of the class */
 .how{text-align:center}
-.startbox.how{max-width:1100px;width:100%}
+.startbox.how{max-width:1160px;width:100%;margin:auto}
 .how-steps{list-style:none;margin:18px 0 24px;padding:0;display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));color:var(--ink)}
 .how-steps.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .how-steps li{display:flex;flex-direction:column;background:#f4f5fd;border-radius:22px;overflow:hidden}

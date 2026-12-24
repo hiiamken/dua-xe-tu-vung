@@ -63,11 +63,11 @@
 /* brand */
 .brand b{color:var(--ink)}
 .brandmark .racelogo rect{fill:#3b319c}
-@media(max-width:520px){.brand>span>span{display:none}.bar{gap:8px}.brand b{font-size:19px}}
+@media(max-width:520px){.brand>span>span{display:none}.bar{gap:8px}.bar .sec-acts{flex-wrap:nowrap}.brand b{font-size:19px}}
 
 /* several pictures for one word */
 .wrow .thumb{position:relative}
-.pic-n{position:absolute;inset:auto 0 0;background:#1e2340d9;color:#fff;font:800 11px/18px var(--font);text-align:center}
+.pic-n{position:absolute;inset:auto 0 0;background:#1e2340d9;color:#fff;font:800 12px/18px var(--font);text-align:center}
 .pick-mine{margin-bottom:12px}
 .pick-mine p{margin:0 0 8px;color:var(--ink-soft)}
 .pick-mine div{display:flex;flex-wrap:wrap;gap:8px}
@@ -77,5 +77,11 @@
 .pick-grid button{position:relative}
 .pick-grid button[aria-pressed=true]{border-color:#28a765;background:#e3f9ee}
 .pick-grid button[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#1b8a50;color:#fff;font:800 18px/28px var(--font);text-align:center}
-@media(max-width:1300px){.games.show .pep-face{display:none}}
+@media(max-width:1500px){.games.show .pep-face{display:none}}
 .pic-emoji{white-space:nowrap;font-size:30px;line-height:1.1;letter-spacing:-.1em;display:block;overflow:hidden;max-width:100%}
+@media(max-width:520px){
+  .brand b{white-space:nowrap}
+  .bar .sec-acts [data-logout]{font-size:0;gap:0;padding:8px 12px}
+  .bar .btn.sm{padding:8px 11px}
+  .opt .rh:has(.seg){flex-wrap:wrap;gap:10px}
+}

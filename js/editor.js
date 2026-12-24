@@ -193,7 +193,7 @@ window.Editor = (function(){
     const draw = () => {
       root.innerHTML = `<div class="shell">
         ${barHTML()}
-        <div class="bar" style="margin-top:-12px"><button class="btn ghost sm" data-back>${UI.icon('back', 15)} Thư viện</button><span class="sp"></span><button class="btn green sm" data-play>${UI.icon('play', 15)} Chơi thử</button>${id !== 'fruit' ? `<button class="btn danger sm" data-del>${UI.icon('trash', 15)} Xoá bộ</button>` : Store.sets().some(s => s.id === id) ? `<button class="btn ghost sm" data-del>${UI.icon('replay', 15)} Về bộ gốc</button>` : ''}</div>
+        <div class="bar" style="margin-top:-12px"><button class="btn ghost sm" data-back>${UI.icon('back', 15)} Trang chủ</button><span class="sp"></span><button class="btn green sm" data-play>${UI.icon('play', 15)} Chơi thử</button>${id !== 'fruit' ? `<button class="btn danger sm" data-del>${UI.icon('trash', 15)} Xoá bộ</button>` : Store.sets().some(s => s.id === id) ? `<button class="btn ghost sm" data-del>${UI.icon('replay', 15)} Về bộ gốc</button>` : ''}</div>
         <div class="edit-head">
           <button class="emoji-pick" data-emoji title="Đổi biểu tượng">${esc(set.emoji)}</button>
           <input class="name" data-name value="${esc(set.name)}" maxlength="40" placeholder="Tên bộ từ">
@@ -205,7 +205,7 @@ window.Editor = (function(){
             <input data-vi placeholder="Nghĩa tiếng Việt (vd: quả táo)" autocomplete="off">
             <button class="btn primary" data-add>＋ Thêm từ</button>
           </div>
-          <p class="hint">Mẹo: thêm từ xong, bấm vào <b>ô hình</b> bên trái mỗi từ để chọn hình (tìm trên mạng hoặc lấy ảnh từ máy). Mỗi từ chọn được <b>nhiều hình</b>, trò chơi sẽ đổi hình cho đỡ chán.</p>
+          <p class="hint">Có sẵn danh sách trong Excel, Word hay Zalo? Chép rồi dán vào ô tiếng Anh, mỗi dòng một từ, ví dụ “apple - quả táo”. Sau đó bấm <b>ô hình</b> bên trái mỗi từ để chọn hình (tìm trên mạng hoặc lấy ảnh từ máy). Mỗi từ chọn được <b>nhiều hình</b>, trò chơi sẽ đổi hình cho đỡ chán.</p>
         </div>
         <div class="wlist">${set.words.map(rowHTML).join('') || '<p class="pick-empty">Chưa có từ nào. Thêm từ đầu tiên ở trên nhé!</p>'}</div>
       </div>`;
@@ -226,6 +226,22 @@ window.Editor = (function(){
         // no auto-picture: the teacher taps the image box to choose one herself
       };
       $('[data-add]', root).onclick = add;
+      // a list pasted from Excel, Word or Zalo: "apple - quả táo" on every line
+      en.onpaste = e => {
+        const lines = (e.clipboardData || window.clipboardData).getData('text').split(/\r?\n/).map(l => l.replace(/^\s*\d+\s*[.)]\s*/, '').trim()).filter(Boolean);
+        if(lines.length < 2) return;
+        e.preventDefault();
+        const have = new Set(set.words.map(Words.key));
+        let n = 0;
+        lines.forEach(l => {
+          const m = l.match(/^(.+?)(?:\s*\t\s*|\s+[-–—]\s+|\s*[:=]\s*)(.+)$/);
+          const w = Store.newWord((m ? m[1] : l).slice(0, 60), (m ? m[2] : '').slice(0, 80));
+          if(have.has(Words.key(w))) return;
+          have.add(Words.key(w)); set.words.push(w); n++;
+        });
+        const ok = Store.save(set); draw();
+        UI.toast(!ok ? 'Không lưu được vì bộ nhớ đầy.' : n < lines.length ? `Đã thêm ${n} từ, bỏ qua ${lines.length - n} từ đã có.` : `Đã thêm ${n} từ.`);
+      };
       [en, vi].forEach(inp => inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); add(); } }));
 
       bindRows(set, draw);
@@ -243,9 +259,9 @@ window.Editor = (function(){
       <div class="en"><input class="cell" data-cell="en" data-id="${w.id}" value="${esc(w.en)}" placeholder="từ tiếng Anh"></div>
       <div class="vicell"><input class="cell" data-cell="vi" data-id="${w.id}" value="${esc(w.vi)}" placeholder="nghĩa tiếng Việt"></div>
       <div class="acts">
-        <button class="iconbtn" data-up="${w.id}" title="Lên" ${i === 0 ? 'disabled' : ''}>↑</button>
-        <button class="iconbtn" data-down="${w.id}" title="Xuống">↓</button>
-        <button class="iconbtn" data-rm="${w.id}" title="Xoá">✕</button>
+        <button class="iconbtn" data-up="${w.id}" title="Lên" aria-label="Đưa ${esc(w.en)} lên" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="iconbtn" data-down="${w.id}" title="Xuống" aria-label="Đưa ${esc(w.en)} xuống">↓</button>
+        <button class="iconbtn" data-rm="${w.id}" title="Xoá" aria-label="Xoá ${esc(w.en)}">✕</button>
       </div></div>`;
   }
 
