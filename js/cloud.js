@@ -11,7 +11,9 @@
        3. Paste them below and save.
        4. Supabase → Authentication → Providers → Email: turn OFF
           "Confirm email" (there is no real inbox for usernames).
-       5. Supabase → SQL Editor: run the commands in supabase-schema.sql.
+       5. Same place: turn OFF "Allow new users to sign up". The app has no
+          sign-up; add a teacher by hand (see README).
+       6. Supabase → SQL Editor: run the commands in supabase-schema.sql.
    ===================================================================== */
 window.Cloud = (function(){
   'use strict';
@@ -38,7 +40,6 @@ window.Cloud = (function(){
     const m = ((e && e.message) || '').toLowerCase();
     if((e && e.name === 'AuthRetryableFetchError') || m.includes('fetch') || m.includes('network') || m.includes('load failed')) return OFFLINE;
     if(m.includes('invalid login')) return 'Sai tên đăng nhập hoặc mật khẩu.';
-    if(m.includes('already') && m.includes('registered')) return 'Tên đăng nhập này đã có người dùng.';
     if(m.includes('confirm')) return 'Hãy tắt "Confirm email" trong Supabase rồi thử lại.';
     if(m.includes('password')) return 'Mật khẩu chưa hợp lệ (tối thiểu 6 ký tự).';
     return (e && e.message) || 'Có lỗi, thử lại nhé.';
@@ -81,21 +82,6 @@ window.Cloud = (function(){
     if(error) throw new Error(mapErr(error));
     await afterLogin(data.user); return nameOf();
   }
-  async function signUp(username, password){
-    const c = client(); if(!c) throw new Error('Chưa bật đăng nhập.');
-    const u = String(username || '').trim();
-    if(u.length < 3) throw new Error('Tên đăng nhập cần ít nhất 3 ký tự.');
-    if(String(password || '').length < 6) throw new Error('Mật khẩu cần ít nhất 6 ký tự.');
-    const { data, error } = await c.auth.signUp({ email:emailFor(u), password, options:{ data:{ username:u } } });
-    if(error) throw new Error(mapErr(error));
-    let u2 = data.user;
-    if(!data.session){                  // "Confirm email" still on → try to sign in anyway
-      const r = await c.auth.signInWithPassword({ email:emailFor(u), password });
-      if(r.error) throw new Error('Đã tạo tài khoản. Hãy tắt "Confirm email" trong Supabase rồi đăng nhập.');
-      u2 = r.data.user;
-    }
-    await afterLogin(u2); return nameOf();
-  }
   async function signOut(){ const c = client(); if(c){ try{ await c.auth.signOut({ scope:'local' }); }catch(e){} } user = null; Store.clearLocal(); emit(); }
 
   async function init(){
@@ -110,6 +96,6 @@ window.Cloud = (function(){
     try{ c.auth.onAuthStateChange((ev) => { if(ev === 'SIGNED_OUT'){ user = null; Store.clearLocal(); emit(); } }); }catch(e){}
   }
 
-  return { enabled:configured, ready, init, onAuth, signIn, signUp, signOut,
+  return { enabled:configured, ready, init, onAuth, signIn, signOut,
            username:nameOf, loggedIn:() => !!user, booted:() => booted };
 })();

@@ -36,7 +36,7 @@ Nối repo vào Vercel một lần:
 1. Vào https://vercel.com → **Add New… → Project**.
 2. **Import Git Repository** → chọn `hiiamken/dua-xe-tu-vung` (lần đầu bấm **Install/Authorize** cho Vercel truy cập GitHub).
 3. Framework Preset: **Other**; Build Command, Output Directory: **để trống**. Bấm **Deploy**.
-4. Có link `https://dua-xe-tu-vung.vercel.app` (đổi tên ở Project → Settings → Domains nếu muốn).
+4. Có link `https://thuthaoenglish.vercel.app` (đổi tên ở Project → Settings → Domains nếu muốn).
 
 Từ đó, mỗi lần **push lên GitHub là Vercel tự deploy lại** — không phải làm gì thêm.
 
@@ -44,7 +44,7 @@ Từ đó, mỗi lần **push lên GitHub là Vercel tự deploy lại** — kh�
 
 ## Dùng thế nào
 
-- **Đăng nhập:** khi đã bật Supabase, mở web là phải **đăng nhập** (hoặc tạo tài khoản) mới dùng được. Tài khoản mới có sẵn bộ **Furniture** nhưng **chưa có hình** — cô tự chọn hình cho từng từ.
+- **Đăng nhập:** khi đã bật Supabase, mở web là phải **đăng nhập** mới dùng được, web không có phần đăng ký. Tài khoản mới có sẵn bộ **Furniture** nhưng **chưa có hình** — cô tự chọn hình cho từng từ.
 - **Trang chủ:** bấm **Chơi ngay**, chọn một bộ từ rồi **▶ Chơi**, hoặc **＋ Tạo bộ từ mới**.
 - **Soạn bộ từ:** gõ *từ tiếng Anh* + *nghĩa tiếng Việt* → **Thêm từ**. Ảnh **không tự thêm**; bấm vào **ô hình** bên trái mỗi từ để **chọn hình ưng ý** — tìm theo từ khoá tiếng Anh, hoặc **＋ Chọn ảnh từ máy** để dùng ảnh trong điện thoại/máy tính (ảnh được thu nhỏ và lưu lại, hiện được cả khi không có mạng). Từ nào không chọn hình thì trong game sẽ hỏi bằng **nghĩa tiếng Việt**.
 - **Sao lưu / Khôi phục** (ở trang chủ): bấm **Sao lưu** để tải toàn bộ bộ từ + cấu hình về một tệp `.json`, giữ cho chắc. Khi cần (hoặc đổi máy), bấm **Khôi phục** rồi chọn tệp đó — có thể *gộp thêm* hoặc *thay thế toàn bộ*.
@@ -63,7 +63,7 @@ Bản này **đã bật sẵn** đăng nhập: bộ từ và cấu hình lưu th
 4. **Authentication → Providers → Email**: **tắt** *Confirm email* (tên đăng nhập không có hộp thư thật).
 5. **SQL Editor**: dán và chạy toàn bộ nội dung tệp [`supabase-schema.sql`](supabase-schema.sql).
 
-Xong, trang chủ sẽ hiện nút **Đăng nhập**. Tạo tài khoản (tên đăng nhập + mật khẩu ≥ 6 ký tự) → bộ từ và cấu hình tự lưu lên mạng, đăng nhập máy nào cũng thấy như nhau. Khi chưa dán khoá, app vẫn chạy bình thường (lưu trong máy).
+Xong, trang chủ sẽ hiện nút **Đăng nhập**. Tạo tài khoản cho cô trong Supabase: **Authentication → Users → Add user**, email là `tendangnhap@dua-xe.local`, bật *Auto Confirm User*; ở web cô chỉ nhập `tendangnhap`. Sau đó tắt **Allow new users to sign up** để không ai tự đăng ký được. Bộ từ và cấu hình tự lưu lên mạng, đăng nhập máy nào cũng thấy như nhau. Khi chưa dán khoá, app vẫn chạy bình thường (lưu trong máy).
 
 > Kỹ thuật: mỗi người một dòng trong bảng `game_data` (khoá theo tài khoản, có RLS nên không ai xem được dữ liệu của người khác). localStorage trở thành bộ nhớ đệm; mỗi lần sửa sẽ đẩy lên, đăng nhập sẽ kéo về.
 

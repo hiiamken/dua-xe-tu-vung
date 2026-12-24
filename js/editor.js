@@ -53,14 +53,14 @@ window.Editor = (function(){
   function openLogin(){
     const m = UI.modal(`<div class="sheet-h"><h2>Đăng nhập</h2><button class="sheet-x" data-x>×</button></div>
       <div class="sheet-b">
-        <p style="margin:0 0 14px;color:var(--ink-soft);font-weight:600">Đăng nhập để bộ từ và cấu hình được lưu trên mạng, dùng chung mọi máy. Chưa có tài khoản thì bấm <b>Tạo tài khoản</b>.</p>
+        <p style="margin:0 0 14px;color:var(--ink-soft);font-weight:600">Đăng nhập để bộ từ và cấu hình được lưu trên mạng, dùng chung mọi máy.</p>
         <label class="fld"><span>Tên đăng nhập</span><input data-u autocomplete="username" placeholder="vd: thuthaomuoi" maxlength="30"></label>
         <label class="fld"><span>Mật khẩu</span><input data-p type="password" autocomplete="current-password" placeholder="ít nhất 6 ký tự"></label>
         <p class="auth-msg" data-msg></p>
       </div>
-      <div class="sheet-f"><button class="btn ghost" data-signup>Tạo tài khoản</button><button class="btn primary" data-signin>Đăng nhập</button></div>`);
+      <div class="sheet-f"><button class="btn primary" data-signin>Đăng nhập</button></div>`);
     const uEl = $('[data-u]', m), pEl = $('[data-p]', m), msg = $('[data-msg]', m);
-    const btns = $$('[data-signin],[data-signup]', m);
+    const btns = $$('[data-signin]', m);
     const run = fn => async () => {
       const u = uEl.value.trim(), p = pEl.value;
       if(!u || !p){ msg.textContent = 'Nhập tên đăng nhập và mật khẩu nhé.'; return; }
@@ -69,7 +69,6 @@ window.Editor = (function(){
       catch(e){ msg.textContent = e.message || 'Có lỗi, thử lại nhé.'; btns.forEach(b => b.disabled = false); }
     };
     $('[data-signin]', m).onclick = run(Cloud.signIn);
-    $('[data-signup]', m).onclick = run(Cloud.signUp);
     pEl.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('[data-signin]', m).click(); } });
     setTimeout(() => uEl.focus(), 50);
   }
@@ -90,34 +89,21 @@ window.Editor = (function(){
       </div>
       <div class="authpage-form">
         <div class="authcard">
-          <h2 data-title>Đăng nhập</h2>
-          <p class="authcard-sub" data-sub>Nhập tên đăng nhập và mật khẩu của cô.</p>
+          <h2>Đăng nhập</h2>
+          <p class="authcard-sub">Nhập tên đăng nhập và mật khẩu của cô.</p>
           <label class="fld"><span>Tên đăng nhập</span><input data-u autocomplete="username" placeholder="vd: thuthaomuoi" maxlength="30"></label>
           <label class="fld"><span>Mật khẩu</span><input data-p type="password" autocomplete="current-password" placeholder="ít nhất 6 ký tự"></label>
           <p class="auth-msg" data-msg></p>
           <button class="btn primary lg block" data-go>Đăng nhập</button>
-          <p class="auth-switch">Chưa có tài khoản? <button class="linkbtn" data-toggle>Tạo tài khoản mới</button></p>
         </div>
       </div>
     </div>`;
-    let mode = 'in';
     const uEl = $('[data-u]', root), pEl = $('[data-p]', root), msg = $('[data-msg]', root), go = $('[data-go]', root);
-    const setMode = m => {
-      mode = m;
-      $('[data-title]', root).textContent = m === 'in' ? 'Đăng nhập' : 'Tạo tài khoản';
-      $('[data-sub]', root).textContent = m === 'in' ? 'Nhập tên đăng nhập và mật khẩu của cô.' : 'Chọn một tên đăng nhập và mật khẩu (từ 6 ký tự) để bắt đầu.';
-      go.textContent = m === 'in' ? 'Đăng nhập' : 'Tạo tài khoản';
-      pEl.autocomplete = m === 'in' ? 'current-password' : 'new-password';
-      $('[data-toggle]', root).textContent = m === 'in' ? 'Tạo tài khoản mới' : 'Đã có tài khoản? Đăng nhập';
-      $('.auth-switch', root).firstChild.textContent = m === 'in' ? 'Chưa có tài khoản? ' : 'Quay lại ';
-      msg.textContent = '';
-    };
-    $('[data-toggle]', root).onclick = () => setMode(mode === 'in' ? 'up' : 'in');
     const submit = async () => {
       const u = uEl.value.trim(), p = pEl.value;
       if(!u || !p){ msg.textContent = 'Nhập tên đăng nhập và mật khẩu nhé.'; return; }
       msg.textContent = 'Đang xử lý…'; go.disabled = true;
-      try{ await (mode === 'in' ? Cloud.signIn(u, p) : Cloud.signUp(u, p)); /* onAuth re-renders */ }
+      try{ await Cloud.signIn(u, p); /* onAuth re-renders */ }
       catch(e){ msg.textContent = e.message || 'Có lỗi, thử lại nhé.'; go.disabled = false; }
     };
     go.onclick = submit;
