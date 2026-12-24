@@ -142,10 +142,21 @@ window.Game = (function(){
   }
   function banner(t){ return `<div class="turn-banner ${t[0]}"><span class="dot"></span>Lượt của <b>${esc(name(t))}</b></div>`; }
 
+  // shown before the race starts, for the teacher to explain
+  function howTo(){
+    const tug = G.cfg.theme === 'tug', car = `<span class="how-car">${UI.carSVG('#4aa3ff')}</span>`;
+    return Lobby.steps([
+      ['<em>🍎</em>', G.cfg.mode === 'sim' ? 'Hai đội cùng chơi, mỗi đội <b>nhìn hình</b> của mình.' : 'Hai đội thay phiên nhau. Đến lượt thì <b>nhìn hình</b>.'],
+      ['<span class="how-opts"><s>banana</s><s class="on">apple ✓</s><s>pear</s></span>', 'Chọn <b>từ tiếng Anh đúng</b>.'],
+      tug ? ['<i>💪</i><i>🚩</i>', 'Đúng thì <b>kéo cờ về phía mình</b>. Đội nào kéo được nhiều hơn là thắng!']
+        : [car + '<i>🏁</i>', 'Đúng thì <b>xe chạy tới</b>. Đội nào chạy xa hơn là thắng!']
+    ]);
+  }
+
   function renderStage(){
     const wrap = $('[data-stage]'); if(!wrap) return;
     if(G.phase === 'start'){
-      wrap.innerHTML = `<div class="stage start"><div class="startbox"><div class="big">🏁</div><h2>Sẵn sàng?</h2><p>Nhìn hình rồi chọn từ tiếng Anh đúng. Trả lời đúng là xe chạy nhanh hơn!</p><button class="btn go lg" data-start>${UI.icon('play', 20)} Bắt đầu</button></div></div>`;
+      wrap.innerHTML = `<div class="stage start"><div class="startbox how"><h2>Cách chơi</h2>${howTo()}<button class="btn go lg" data-start>${UI.icon('play', 20)} Bắt đầu</button></div></div>`;
       $('[data-start]', wrap).onclick = begin;
       return;
     }

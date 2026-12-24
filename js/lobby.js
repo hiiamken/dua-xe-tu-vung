@@ -101,5 +101,11 @@ window.Lobby = (function(){
       get klass(){ return klass; }
     };
   }
-  return { open, useClass, pairUp, esc };
+  // The page the teacher explains the game with, before anything starts:
+  // a few big pictures, [art, text] each.
+  const say = word => `<q lang="en">${word}</q>`;
+  const steps = list => `<ol class="how-steps n${list.length}">${list.map(([art, text], i) => `<li><div class="how-art" aria-hidden="true">${art}</div><p><b>${i+1}</b><span>${text}</span></p></li>`).join('')}</ol>`;
+  const explain = list => `<section class="pep-result how"><h2>Cách chơi</h2>${steps(list)}
+    <div class="pep-actions"><button class="btn go lg" data-act="go">${UI.icon('play')} Bắt đầu <kbd>Space</kbd></button></div></section>`;
+  return { open, useClass, pairUp, esc, say, steps, explain };
 })();

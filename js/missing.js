@@ -60,7 +60,7 @@ window.Missing = (function(){
       phase = 'setup'; quiet(); FX.clear();
       render(`<section class="pep-setup">${lobby.panel(sum())}
         <div class="pep-config"><h2>Chơi thế nào?</h2>
-          <ol class="pep-steps">${['Hai bạn lên bảng, <b>nhìn và nhớ</b> các hình.','Hình úp xuống, rồi <b>một hình biến mất</b>.','Ai <b>nói đúng từ tiếng Anh</b> trước thì được 1 điểm.'].map((x,i)=>`<li><i aria-hidden="true">${i+1}</i><span>${x}</span></li>`).join('')}</ol>
+          <p class="pep-gist">Hai em nhìn các hình. Hình úp xuống, một hình biến mất. Ai nói đúng từ còn thiếu trước thì được điểm.</p>
           <div class="pep-fields"><label>Bộ từ<select data-option="list">${options(sets.map(s=>s.name+' · '+s.words.length+' từ'),list)}</select></label>
             <label>Mỗi bạn chơi<select data-option="times">${options(['1 lần','2 lần','3 lần','4 lần'],times-1)}</select></label></div>
           <div class="pep-fields"><label>Số hình<select data-option="count">${options(COUNTS.map(n=>n+' hình'),count)}</select></label>
@@ -69,8 +69,18 @@ window.Missing = (function(){
             <label>Khi mở lại<select data-option="hard">${options(['Dễ · để ô trống','Khó · đổi chỗ các hình'],hard)}</select></label></div>
           <button class="btn go lg block pep-go" data-act="start" ${lobby.total()<2?'disabled':''}>${UI.icon('play')} Bắt đầu chơi</button></div></section>`);
     }
+    function how(){
+      const tile = x => `<em>${x}</em>`, pics = ['🍎','🍌','🍇'].map(tile).join('');
+      return Lobby.explain([
+        [pics, `Hai bạn lên bảng, <b>nhìn và nhớ</b> các hình trong ${LOOKS[look]} giây.`],
+        [tile('🍎')+'<em class="gone">?</em>'+tile('🍇'), 'Hình úp xuống, rồi <b>một hình biến mất</b>.'],
+        [Pepper.faces[0]+Lobby.say('banana!'), 'Ai <b>nói đúng từ tiếng Anh</b> trước thì được 1 điểm.'],
+        [Pepper.faces[0]+'<i>🏆</i>', `Được <b>${GOALS[goal]} điểm</b> trước là thắng, rồi đến cặp tiếp theo.`]
+      ]);
+    }
     function draw(){
       if(phase==='setup'){ setup(); return; }
+      if(phase==='how'){ render(how()); return; }
       if(phase==='draw'){
         render(`<section class="pep-result pep-draw"><h2>${listed?'Cặp đấu theo danh sách':'Bốc thăm cặp đấu'}</h2>
           <ol class="pep-pairs">${pairs.map(([a,b],i)=>`<li style="--i:${Math.min(i,20)}"><b>${i+1}</b><span>${called(a)}</span><i>gặp</i><span>${called(b)}</span></li>`).join('')}</ol>
@@ -181,7 +191,7 @@ window.Missing = (function(){
     function act(a, side){
       if(a==='back'){
         if(phase==='setup') location.hash = '#home';
-        else if(phase==='draw' || phase==='end') setup();
+        else if(phase==='how' || phase==='draw' || phase==='end') setup();
         else { pause(); askQuit(); }
       } else if(a==='full'){
         (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>UI.toast('Không thể mở toàn màn hình trên thiết bị này.'));
@@ -189,7 +199,11 @@ window.Missing = (function(){
         muted = !muted; if(muted) hush();
         Sound.music(!muted && (phase==='look'||phase==='cover'||phase==='ask')); draw();
       } else if(a==='setup' && phase==='end') setup();
-      else if((a==='start' && (phase==='setup' || (phase==='end' && performance.now()>=settled))) || ((a==='shuffle' || a==='listed') && phase==='draw')){
+      else if(a==='start' && phase==='setup'){
+        if(lobby.total()<2){ UI.toast('Cần ít nhất 2 em có mặt.'); return; }
+        Sound.unlock(); Words.preload(words()); phase = 'how'; draw(); window.scrollTo(0,0);
+      }
+      else if((a==='go' && phase==='how') || (a==='start' && phase==='end' && performance.now()>=settled) || ((a==='shuffle' || a==='listed') && phase==='draw')){
         if(lobby.total()<2){ UI.toast('Cần ít nhất 2 em có mặt.'); return; }
         FX.clear(); Sound.unlock();
         names = lobby.names(); listed = a==='listed'; pairs = Lobby.pairUp(lobby.total(),times,listed); results = []; pair = 0; deal = dealer(words());
@@ -233,7 +247,7 @@ window.Missing = (function(){
       if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,select,textarea') || box?.isConnected) return;
       const k = e.key.toLowerCase();
       if(k===' ' && e.target.closest('button,a')) return;
-      const a = k===' ' ? {setup:'start',draw:'begin',look:'cover',paused:'resume',reveal:'next',won:'nextpair'}[phase] :
+      const a = k===' ' ? {setup:'start',how:'go',draw:'begin',look:'cover',paused:'resume',reveal:'next',won:'nextpair'}[phase] :
         k==='p' ? (phase==='paused'?'resume':'pause') : k==='a' ? 'nobody' : k==='arrowleft'||k==='arrowright' ? 'point' : '';
       if(!a && k!==' ') return;
       if(a==='point' && phase!=='ask') return;

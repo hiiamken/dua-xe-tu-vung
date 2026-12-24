@@ -142,7 +142,7 @@ window.Pepper = (function(){
       </header>`;
     }
     function render(body){
-      root.innerHTML = `<main class="pep ${moving()?'pep-motion':''} ${pairs()&&phase!=='setup'&&phase!=='draw'?'pep-wide':''}">${header()}${body}</main>`;
+      root.innerHTML = `<main class="pep ${moving()?'pep-motion':''} ${pairs()&&!['setup','how','draw'].includes(phase)?'pep-wide':''}">${header()}${body}</main>`;
     }
     function options(items,value){
       return items.map((item,i)=>`<option value="${i}" ${i===value?'selected':''}>${esc(item)}</option>`).join('');
@@ -155,6 +155,13 @@ window.Pepper = (function(){
         ['Nói đúng thì <b>cả lớp được 1 điểm</b>, chuyền cho bạn sau.'],[`Ớt nổ thì thẻ đó không có điểm. Chơi hết ${words().length} thẻ, không ai bị loại.`]];
       return [[lobby.klass ? 'Bốc thăm <b>chia đội</b>. Trò chơi gọi tên từng bạn.' : 'Đánh số các bạn trong <b>từng đội</b> từ 1.'],[look],
         ['Nói đúng: được 1 điểm, <b>chuyền ớt</b> sang đội kế tiếp.'],['Ớt nổ: đội đang giữ mất 1 ❤️. Hết 3 ❤️ thì dừng. <b>Đội còn lại cuối cùng thắng.</b>']];
+    }
+    // the same rules as pictures, for the teacher to explain on the big screen
+    function how(){
+      const people = pairs() ? foxy+panda : solo() ? '<i>🙌</i>' : labels.slice(0,count).map(x=>`<i>${x[0]}</i>`).join('');
+      const [a,b] = pairs() ? [foxy,panda] : solo() ? ['<i>🙋</i>','<i>🙋</i>'] : labels.slice(0,2).map(x=>`<i>${x[0]}</i>`);
+      const art = [people, `<em>🍎</em>${Lobby.say('apple!')}`, `${a}<u>${mascot}</u>${b}`, `<span class="how-bang">${mascot}</span>`];
+      return Lobby.explain(rules().map(([text],i) => [art[i],text]));
     }
     function who(){
       const tag = text => `<strong>${text}</strong>`;
@@ -313,6 +320,7 @@ window.Pepper = (function(){
     }
     function draw(){
       if(phase==='setup'){ setup(); return; }
+      if(phase==='how'){ render(how()); return; }
       if(phase==='draw'){ render(drawPairs()); return; }
       const t = game.active, w = game.card;
       const name = solo() ? person(t) : pairs() ? called(t) : t.icon+' '+t.name+' · '+person(t);
@@ -482,7 +490,9 @@ window.Pepper = (function(){
       if(action==='start' && (phase==='setup'||phase==='end')){
         FX.clear(); Sound.unlock();
         if(total()<least()){ UI.toast(`Cần ít nhất ${least()} em có mặt.`); return; }
-        shuffle();
+        if(phase==='end'){ shuffle(); return; }              // they know the rules by now
+        Words.preload(words()); phase = 'how'; draw(); window.scrollTo(0,0);
+      } else if(action==='go' && phase==='how'){ shuffle();
       } else if((action==='shuffle' || action==='listed') && phase==='draw'){ listed = action==='listed'; shuffle(); }
       else if(action==='begin' && phase==='draw') run(false);
       else if(action==='rules' && phase==='setup') showRules();
@@ -570,7 +580,7 @@ window.Pepper = (function(){
       if(key===' ' && phase!=='live' && e.target.closest('button,summary')) return;
       e.preventDefault();
       if(e.repeat) return;
-      if(key===' ') act(({setup:'start',draw:'begin',live:'pass',between:'next',paused:'resume'})[phase]);
+      if(key===' ') act(({setup:'start',how:'go',draw:'begin',live:'pass',between:'next',paused:'resume'})[phase]);
       if(key==='p') act(phase==='paused'?'resume':'pause');
       if(key==='a') act('reveal');
     },opts);
