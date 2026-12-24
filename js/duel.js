@@ -114,7 +114,7 @@ window.Duel = (function(){
         reveal:`<span lang="en">${esc(table.word.en)}</span><small>${esc(table.word.vi)}</small><button class="iconbtn" data-act="hear" aria-label="Nghe phát âm">${UI.icon('sound')}</button>` }[phase];
       const foot = {
         look:`<button class="btn" data-act="pause">Ⅱ Tạm dừng</button><button class="btn go lg" data-act="cover">${game.skip} <kbd>Space</kbd></button>`,
-        cover:'', paused:`<button class="btn go lg" data-act="resume">Nhìn lại từ đầu <kbd>Space</kbd></button>`,
+        cover:'', paused:`<button class="btn go lg" data-act="resume">Nhìn lại từ đầu <kbd>Space</kbd></button><button class="btn" data-act="again">${UI.icon('replay')} Chơi lại cặp này</button>`,
         ask:`${game.listen && !silent ? `<button class="btn go lg" data-act="hear">${UI.icon('sound')} Nghe lại <kbd>Space</kbd></button>` : ''}<button class="btn" data-act="nobody">Không ai đúng, xem đáp án <kbd>A</kbd></button>`,
         reveal:`<button class="btn" data-act="undo">Chấm lại</button><button class="btn go lg" data-act="next">${Math.max(...score)>=GOALS[goal]?'Xem kết quả':'Lượt tiếp theo'} <kbd>Space</kbd></button>` }[phase];
       const hint = { ask:game.hint, look:game.wait, reveal: winner<0 ? 'Chưa ai có điểm lượt này.' : `<b>${called(pairs[pair][winner])}</b> được 1 điểm!` }[phase] || '';
@@ -132,7 +132,7 @@ window.Duel = (function(){
         line = `Đấu xong! Thắng nhiều nhất (${most} lần): <b>${Object.keys(wins).filter(n=>wins[n]===most).map(called).join(', ')}</b>`;
       } else line = `Mời lên bảng: <b>${pairs[pair+1].map(called).join(' và ')}</b>`;
       return `<section class="pep-result pep-verdict"><h2>${called(r.win)} thắng!</h2><div class="pep-names">${who(r.win,true,r.a)}${who(r.lose,false,r.b)}</div><p class="pep-next">${line}</p>
-        <div class="pep-actions">${done ? `<button class="btn primary lg" data-act="start">${UI.icon('replay')} Chơi lại</button><button class="btn ghost" data-act="setup">Đổi cài đặt</button>` :
+        <div class="pep-actions"><button class="btn" data-act="again">${UI.icon('replay')} Chơi lại cặp này</button>${done ? `<button class="btn primary lg" data-act="start">Ván mới</button><button class="btn ghost" data-act="setup">Đổi cài đặt</button>` :
           '<button class="btn primary lg" data-act="nextpair">Cặp tiếp theo <kbd>Space</kbd></button>'}</div></section>`;
     }
     function sheet(){
@@ -192,10 +192,22 @@ window.Duel = (function(){
       if(phase==='end') FX.show();
     }
     function pause(){ if(phase!=='look' && phase!=='cover') return; quiet(); phase = 'paused'; draw(); }
+    // The same pair from 0 : 0, when something went wrong.
+    function replay(){ quiet(); FX.clear(); results.length = pair; score = [0,0]; deal.fresh(); round(); window.scrollTo(0,0); }
+    function again(){
+      const r = results[pair];
+      if(!r){ replay(); return; }
+      box = UI.modal(`<div class="sheet-h"><h2>Chơi lại cặp ${pair+1}?</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
+        <div class="sheet-b"><p class="pep-quit">Kết quả cũ (${called(r.win)} thắng ${called(r.lose)}) sẽ được xoá.</p></div>
+        <div class="sheet-f"><button class="btn ghost" data-x>Giữ kết quả</button><button class="btn primary" data-redo>Chơi lại</button></div>`);
+      box.querySelector('[data-redo]').onclick = () => { UI.close(box); replay(); };
+      box.querySelector('[data-redo]').focus();
+    }
     function askQuit(){
       box = UI.modal(`<div class="sheet-h"><h2>Kết thúc trò chơi?</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
         <div class="sheet-b"><p class="pep-quit">Bảng kết quả sẽ không được giữ lại.</p></div>
-        <div class="sheet-f"><button class="btn ghost" data-quit>Kết thúc</button><button class="btn primary" data-x>Chơi tiếp</button></div>`);
+        <div class="sheet-f"><button class="btn ghost" data-quit>Kết thúc</button>${phase==='won' ? '' : '<button class="btn" data-redo>Chơi lại cặp này</button>'}<button class="btn primary" data-x>Chơi tiếp</button></div>`);
+      if(phase!=='won') box.querySelector('[data-redo]').onclick = () => { UI.close(box); replay(); };
       box.querySelector('[data-quit]').onclick = () => { UI.close(box); setup(); };
       box.querySelector('.sheet-f [data-x]').focus();
     }
@@ -221,6 +233,7 @@ window.Duel = (function(){
         Words.preload(words());
         phase = 'draw'; draw(); window.scrollTo(0,0);
       } else if(a==='begin' && phase==='draw'){ score = [0,0]; round(); window.scrollTo(0,0); }
+      else if(a==='again' && ['paused','won','end'].includes(phase)) again();
       else if(a==='pause') pause();
       else if(a==='resume' && phase==='paused') startLook();
       else if(a==='cover' && phase==='look') cover();

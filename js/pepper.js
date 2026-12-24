@@ -59,23 +59,28 @@ window.Pepper = (function(){
   }
 
   // Two pupils at a time. Whoever holds the pepper when it blows loses.
+  // A finished pair can play again: redo(i) drops its result, and afterwards the
+  // match goes on with the first pair that has none.
   function duel(words, list){
     const pile = Words.deck(words), draw = () => Words.show(pile()), pairs = list.length, results = [];
     const seat = p => list[p].map((n,i) => ({
       icon:duo[i][0], ink:duo[i][1], bg:duo[i][2], name:'Bạn số '+n, seat:n, score:0, burns:0
     }));
-    let teams = seat(0), current = 0, card = draw(), done = 0;
+    let teams, current, card, at;
+    const sit = p => { at = p; pile.fresh(); teams = seat(p); current = 0; card = draw(); };
+    const open = () => list.findIndex((_,i) => !results[i]);      // -1: everybody has played
+    sit(0);
     return {
       pairs, seat, results, replace(){ card = draw(); },
+      redo(i){ delete results[i]; sit(i); },
       resolve(burned){
-        if(done === pairs) return;
+        if(open()<0) return;
         if(!burned){ teams[current].score++; current = 1-current; card = draw(); return; }
-        results.push({win:teams[1-current], lose:teams[current]});
-        if(++done === pairs) return;
-        pile.fresh(); teams = seat(done); current = 0; card = draw();
+        results[at] = {win:teams[1-current], lose:teams[current]};
+        if(open()>=0) sit(open());
       },
       get teams(){return teams;}, get active(){return teams[current];}, get card(){return card;},
-      get finished(){return done === pairs;}, get turn(){return 0;}, get round(){return done+1;}
+      get finished(){return open()<0;}, get turn(){return 0;}, get round(){return at+1;}
     };
   }
 
@@ -123,7 +128,8 @@ window.Pepper = (function(){
     let names = typed, squads = null;
     const lobby = Lobby.open('pepper'), total = lobby.total;
     const least = () => pairs() ? 2 : solo() ? 1 : count;
-    let shown = 0, editing = false;      // which finished duel is on screen, and whether its names are being typed
+    let shown = 0, newest = 0, editing = false;      // the finished duel on screen, the one just played, and whether names are being typed
+    const COUNT = 5; let count5 = 0;     // seconds counted down before a pair starts
     const called = t => esc(names[t.seat] || t.name);
     const find = sel => root.querySelector(sel);
     const solo = () => count === 1;
@@ -136,7 +142,7 @@ window.Pepper = (function(){
       return `<header class="pep-header">
         <button class="iconbtn" data-act="back" aria-label="Quay lại">${UI.icon('back')}</button>
         <h1>Chuyền ớt</h1>
-        ${pairs() && (phase==='live'||phase==='paused') ? `<strong class="pep-count">Cặp ${game.round}/${game.pairs}</strong>` : ''}
+        ${pairs() && ['ready','count','live','paused'].includes(phase) ? `<strong class="pep-count">Cặp ${game.round}/${game.pairs}</strong>` : ''}
         <button class="iconbtn" data-act="mute" aria-label="${muted?'Bật âm thanh':'Tắt âm thanh'}">${muted?'🔇':UI.icon('sound')}</button>
         ${document.fullscreenEnabled ? `<button class="iconbtn" data-act="full" aria-label="Toàn màn hình">${UI.icon('expand')}</button>` : ''}
       </header>`;
@@ -259,32 +265,35 @@ window.Pepper = (function(){
       }).join('')}</div>`;
     }
     const pepper = `<div class="pep-heat" aria-hidden="true"><div class="pep-swell"><div class="pep-shake">${mascot}</div></div><i></i><i></i><i></i><b>🔥</b></div>`;
+    // Before a pair starts: who holds the pepper, then 5 4 3 2 1. The word stays hidden.
+    const getReady = () => phase==='ready' || phase==='count';
+    const number = () => `<strong class="pep-num">${count5}</strong>`;
     // Duel: the pepper sits with the pupil who is holding it.
     function player(i){
       const t = game.teams[i], on = t===game.active;
       return `<div class="pep-player ${on?'holding':''}" style="--team:${t.ink};--tint:${t.bg}">
         <strong>${called(t)}</strong>
         <div class="pep-hold">${t.icon}${on ? pepper : ''}</div>
-        <b>${on ? 'Đang giữ ớt!' : 'Chờ ớt'}</b><span>${t.score} từ đúng</span></div>`;
+        <b>${!on ? 'Chờ ớt' : getReady() ? 'Cầm ớt trước!' : 'Đang giữ ớt!'}</b><span>${t.score} từ đúng</span></div>`;
     }
     // Score sheet beside the game: every duel, who won and who lost.
     const brief = t => esc(names[t.seat] || 'Bạn '+t.seat);
     function sheet(){
-      const now = phase==='live' || phase==='paused', editable = !now;
+      const editable = !['count','live','paused'].includes(phase);
 
       return `<aside class="pep-sheet"><h2>Bảng kết quả</h2>
         <div class="pep-scroll"><table><thead><tr><th>Cặp</th><th>Thắng</th><th>Thua</th></tr></thead><tbody>${
         Array.from({length:game.pairs},(_,i)=>{
           const r = game.results[i];
-          if(!r){ const [a,b] = game.seat(i); return `<tr class="${i===game.results.length?'now':'wait'}"><td>${i+1}</td><td colspan="2">${brief(a)} gặp ${brief(b)}</td></tr>`; }
-          return `<tr class="${editable && i===shown?'open':''}"><td>${editable ? `<button data-act="edit" data-pair="${i}" aria-label="Sửa tên cặp ${i+1}">${i+1}${UI.icon('edit',14)}</button>` : i+1}</td>
+          if(!r){ const [a,b] = game.seat(i); return `<tr class="${i===game.round-1?'now':'wait'}"><td>${i+1}</td><td colspan="2">${brief(a)} gặp ${brief(b)}</td></tr>`; }
+          return `<tr class="${editable && phase!=='ready' && i===shown?'open':''}"><td>${editable ? `<button data-act="edit" data-pair="${i}" aria-label="Cặp ${i+1}: sửa tên hoặc chơi lại">${i+1}${UI.icon('edit',14)}</button>` : i+1}</td>
             <td class="win">🏆 ${brief(r.win)}</td><td>${brief(r.lose)}</td></tr>`;
         }).join('')}</tbody></table></div>
-        <small>${editable ? 'Bấm số cặp để sửa tên. ' : ''}Bảng này mất khi thoát trò chơi.</small></aside>`;
+        <small>${editable ? 'Bấm số cặp để sửa tên hoặc chơi lại. ' : ''}Bảng này mất khi thoát trò chơi.</small></aside>`;
     }
     function duelTitle(){
       const r = game.results[shown];
-      if(shown !== game.results.length-1) return `Sửa tên cặp ${shown+1}`;
+      if(shown !== newest) return `Cặp ${shown+1}: ${called(r.win)} thắng`;
       return `${called(r.win)} thắng!`;
     }
     function nextLine(done){
@@ -295,7 +304,8 @@ window.Pepper = (function(){
       return `Đấu xong! Thắng nhiều nhất (${most} lần): <b>${Object.keys(wins).filter(n=>wins[n]===most).map(n=>called({seat:n,name:'Bạn số '+n})).join(', ')}</b>`;
     }
     function duelResult(done){
-      const r = game.results[shown], latest = shown === game.results.length-1;
+      const r = game.results[shown], latest = shown === newest;
+      const again = `<button class="btn" data-act="again">${UI.icon('replay')} Chơi lại cặp này</button>`;
       const side = (t,won) => `<label class="${won?'won':'lost'}" style="--tint:${t.bg};--team:${t.ink}">
         <span class="pep-hold">${t.icon}${won?'<b>🏆</b>':'<b>💥</b>'}</span><strong>${won?'Thắng':'Thua'}</strong>
         ${!editing ? `<em>${called(t)}</em>` : `<input data-seat="${t.seat}" value="${esc(names[t.seat]||'')}" placeholder="Tên ${esc(t.name.toLowerCase())}" aria-label="Tên bạn ${won?'thắng':'thua'}, số ${t.seat}" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="next">`}</label>`;
@@ -303,9 +313,9 @@ window.Pepper = (function(){
         <div class="pep-names">${side(r.win,true)}${side(r.lose,false)}</div>
         ${latest ? `<div class="pep-was"><span>Từ lúc ớt nổ</span>${answer(last.word)}</div>` : ''}
         <p class="pep-next">${nextLine(done)}</p>
-        ${done ? `<div class="pep-actions"><button class="btn primary lg" data-act="start">${UI.icon('replay')} Chơi lại</button>
-          <button class="btn ghost" data-act="setup">Đổi cài đặt</button></div>` :
-          `<button class="btn primary lg" data-act="next">Cặp tiếp theo <kbd>${editing?'Enter':'Space'}</kbd></button>`}
+        <div class="pep-actions">${again}${done ? `<button class="btn primary lg" data-act="start">Ván mới</button>
+          <button class="btn ghost" data-act="setup">Đổi cài đặt</button>` :
+          `<button class="btn primary lg" data-act="next">Cặp tiếp theo <kbd>${editing?'Enter':'Space'}</kbd></button>`}</div>
       </section>`;
     }
     function focusName(){
@@ -325,7 +335,14 @@ window.Pepper = (function(){
       const t = game.active, w = game.card;
       const name = solo() ? person(t) : pairs() ? called(t) : t.icon+' '+t.name+' · '+person(t);
       let body;
-      if(phase==='live'){
+      if(getReady()){
+        const ready = phase==='ready';
+        body = `<div class="pep-stage pep-duel left">${player(0)}
+            <div class="pep-card pep-ready">${ready ? '<strong>Sẵn sàng?</strong>' : number()}<span><b>${name}</b> cầm ớt trước</span></div>
+            ${player(1)}</div>
+          <p class="pep-hint">${ready ? 'Hai em đứng vào chỗ rồi hãy bấm. Đếm ngược xong mới hiện thẻ.' : 'Đếm xong là ớt bắt đầu cháy!'}</p>
+          <div class="pep-actions">${ready ? '<button class="btn go lg" data-act="ready">Sẵn sàng! <kbd>Space</kbd></button>' : '<button class="btn" data-act="wait">Khoan đã</button>'}</div>`;
+      } else if(phase==='live'){
         body = `${pairs() ? '' : `<div class="pep-turn" style="color:${t.ink}">${name}<span>Vòng ${game.round}</span></div>`}
           <div class="pep-stage ${pairs()?'pep-duel '+(t===game.teams[1]?'right':'left'):''}">
             ${pairs() ? player(0) : pepper}
@@ -345,6 +362,7 @@ window.Pepper = (function(){
       } else if(phase==='paused'){
         body = `<section class="pep-result"><h2>Đã tạm dừng</h2><p>${name} đang giữ ớt. Bấm Tiếp tục khi cả lớp sẵn sàng.</p>
           <button class="btn primary lg" data-act="resume">Tiếp tục</button>
+          ${pairs() ? `<button class="btn" data-act="again">${UI.icon('replay')} Chơi lại cặp này</button>` : ''}
           <button class="btn ghost" data-act="setup">Kết thúc và về cài đặt</button></section>`;
       } else if(pairs()){
         body = duelResult(phase==='end');
@@ -392,6 +410,33 @@ window.Pepper = (function(){
       }
       timer = setTimeout(tick, Math.min(120,left));
     }
+    function ready(){
+      phase = 'ready'; clearTimeout(timer); Sound.stop(); stopVoice(); FX.clear();
+      draw(); window.scrollTo(0,0);
+    }
+    function countdown(){
+      phase = 'count'; count5 = COUNT; deadline = performance.now()+COUNT*1000;
+      Sound.unlock(); draw(); if(sounds()) Sound.tick();
+      step();
+    }
+    function step(){
+      if(phase!=='count') return;
+      const ms = deadline-performance.now(), n = Math.ceil(ms/1000);
+      if(ms<=0){ run(false); return; }
+      if(n<count5){ count5 = n; find('.pep-num').outerHTML = number(); if(sounds()) Sound.tick(); }
+      timer = setTimeout(step, Math.min(60,ms));
+    }
+    const start = () => pairs() ? ready() : run(false);
+    // Play a pair again: the one on screen, or the one that is paused.
+    function again(){
+      if(phase==='paused'){ game.redo(game.round-1); ready(); return; }
+      const i = shown, r = game.results[i];
+      quitBox = UI.modal(`<div class="sheet-h"><h2>Chơi lại cặp ${i+1}?</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
+        <div class="sheet-b"><p class="pep-quit">Kết quả cũ (${called(r.win)} thắng ${called(r.lose)}) sẽ được xoá.</p></div>
+        <div class="sheet-f"><button class="btn ghost" data-x>Giữ kết quả</button><button class="btn primary" data-redo>Chơi lại</button></div>`);
+      quitBox.querySelector('[data-redo]').onclick = () => { UI.close(quitBox); game.redo(i); ready(); };
+      quitBox.querySelector('[data-redo]').focus();
+    }
     function run(resume){
       if(!resume){
         const [min,max] = [[25,40],[15,25],[10,15]][speed];
@@ -429,10 +474,11 @@ window.Pepper = (function(){
       node.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x/2}px,${y/2-90}px) rotate(${x<0?200:-200}deg) scale(1.25)`,offset:.5},{transform:'none'}],{duration:380,easing:'ease-in-out'});
     }
     function resolve(burned){
+      const pair = game.round-1;
       last = {team:game.active,word:game.card,burned};
       game.resolve(burned);
       if(pairs() && burned){
-        shown = game.results.length-1;
+        shown = newest = pair;
         editing = [last.team, game.results[shown].win].some(t => !names[t.seat]);
       }
       const spot = burned && find('.pep-heat')?.getBoundingClientRect();
@@ -467,7 +513,8 @@ window.Pepper = (function(){
       if(action==='back'){
         if(phase==='setup') location.hash = '#home';
         else if(phase==='live') pause();
-        else if(phase==='between' || phase==='paused') askQuit();
+        else if(phase==='count') ready();
+        else if(['ready','between','paused'].includes(phase)) askQuit();
         else setup();
         return;
       }
@@ -494,14 +541,17 @@ window.Pepper = (function(){
         Words.preload(words()); phase = 'how'; draw(); window.scrollTo(0,0);
       } else if(action==='go' && phase==='how'){ shuffle();
       } else if((action==='shuffle' || action==='listed') && phase==='draw'){ listed = action==='listed'; shuffle(); }
-      else if(action==='begin' && phase==='draw') run(false);
+      else if(action==='begin' && phase==='draw') start();
+      else if(action==='ready' && phase==='ready') countdown();
+      else if(action==='wait' && phase==='count') ready();
+      else if(action==='again' && ['paused','between','end'].includes(phase)) again();
       else if(action==='rules' && phase==='setup') showRules();
       else if(action==='motion' && phase==='setup'){
         motion = moving() ? 'off' : 'on';
         try{ localStorage.setItem(MOTION,motion); }catch(e){}
         setup();
       }
-      else if(action==='next' && phase==='between') run(false);
+      else if(action==='next' && phase==='between') start();
       else if(action==='resume' && phase==='paused') run(true);
       else if(action==='setup' && phase!=='live') setup();
       else if(phase==='live'){
@@ -549,7 +599,7 @@ window.Pepper = (function(){
         if(did==='redraw'){ setup(); if(!e.detail) find(`.pep-tabs [data-id="${CSS.escape(button.dataset.id)}"]`).focus({preventScroll:true}); }
         if(did) return;
       }
-      if(button.dataset.act==='edit'){ shown = Number(button.dataset.pair); editing = true; draw(); find('.pep-names input').focus(); return; }
+      if(button.dataset.act==='edit'){ shown = Number(button.dataset.pair); editing = true; if(phase==='ready') phase = 'between'; draw(); find('.pep-names input').focus(); return; }
       if(button.dataset.act==='kind'){
         count = Number(button.dataset.count);
         if(!speedSet) speed = pairs() ? 2 : 1;       // duels are many, so keep them short
@@ -580,11 +630,11 @@ window.Pepper = (function(){
       if(key===' ' && phase!=='live' && e.target.closest('button,summary')) return;
       e.preventDefault();
       if(e.repeat) return;
-      if(key===' ') act(({setup:'start',how:'go',draw:'begin',live:'pass',between:'next',paused:'resume'})[phase]);
+      if(key===' ') act(({setup:'start',how:'go',draw:'begin',ready:'ready',live:'pass',between:'next',paused:'resume'})[phase]);
       if(key==='p') act(phase==='paused'?'resume':'pause');
       if(key==='a') act('reveal');
     },opts);
-    document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); },opts);
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(phase==='count') ready(); else pause(); } },opts);
     dispose = () => {
       events.abort(); clearTimeout(timer); Sound.stop(); stopVoice(); FX.clear(); UI.close(quitBox);
     };

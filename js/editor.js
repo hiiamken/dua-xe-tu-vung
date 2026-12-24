@@ -129,9 +129,9 @@ window.Editor = (function(){
   function renderHome(root){
     const sets = Store.library();
     const cnt = n => n + ' từ';
-    const card = s => `<div class="setcard"><button class="cover" style="background:linear-gradient(150deg,${esc(s.color)},${shade(s.color)})" data-play="${s.id}"><span class="cover-emoji">${esc(s.emoji)}</span><span class="cover-badge">${cnt(s.words.length)}</span></button>
+    const card = s => `<div class="setcard"><button class="cover" style="background:linear-gradient(150deg,${esc(s.color)},${shade(s.color)})" data-learn="${s.id}" aria-label="Học từ: ${esc(s.name)}"><span class="cover-emoji">${esc(s.emoji)}</span><span class="cover-badge">${cnt(s.words.length)}</span></button>
       <div class="body"><h3>${esc(s.name)}</h3>
-      <div class="row"><button class="btn go sm" data-play="${s.id}">${UI.icon('play', 15)} Chơi</button><button class="btn ghost sm" data-edit="${s.id}">${UI.icon('edit', 15)} Sửa</button></div></div></div>`;
+      <div class="row"><button class="btn primary sm" data-learn="${s.id}">Học từ</button><button class="btn go sm" data-play="${s.id}">${UI.icon('play', 15)} Chơi</button><button class="btn ghost sm only" data-edit="${s.id}" title="Sửa bộ từ" aria-label="Sửa ${esc(s.name)}">${UI.icon('edit', 17)}</button></div></div></div>`;
     root.innerHTML = `<div class="shell">
       ${barHTML(`<div class="sec-acts">${authHTML()}</div>`)}
       <h1 class="home-h">Hôm nay chơi gì?</h1>
@@ -150,6 +150,7 @@ window.Editor = (function(){
       </div>
     </div>`;
     $$('[data-play]', root).forEach(b => b.onclick = () => { const s = Store.get(b.dataset.play); Games.pick(`Chơi trò nào với “${s.name}”?`, s.id); });
+    $$('[data-learn]', root).forEach(b => b.onclick = () => { location.hash = '#learn/' + b.dataset.learn; });
     $$('[data-edit]', root).forEach(b => b.onclick = () => { location.hash = '#edit/' + b.dataset.edit; });
     const newSet = () => { const s = Store.create('Bộ từ mới'); location.hash = '#edit/' + s.id; };
     $('[data-new]', root).onclick = newSet;
@@ -250,10 +251,11 @@ window.Editor = (function(){
     draw();
   }
 
+  const noPhoto = w => w.pic ? `<span class="pic-emoji">${esc(w.pic)}</span>` : `${UI.icon('image', 22)}<small>Chọn hình</small>`;
   function rowHTML(w, i){
     const pics = Words.pics(w);
     const n = pics.length + (w.pic ? 1 : 0), badge = n > 1 ? `<i class="pic-n">${n} hình</i>` : '';
-    const thumb = w.pic ? `<span class="pic-emoji">${esc(w.pic)}</span>${badge}` : pics.length ? `<img alt="" referrerpolicy="no-referrer" src="${esc(pics[0].u)}">${badge}` : `${UI.icon('image', 22)}<small>Chọn hình</small>`;
+    const thumb = pics.length ? `<img alt="" referrerpolicy="no-referrer" src="${esc(pics[0].u)}">${badge}` : noPhoto(w) + badge;
     return `<div class="wrow ${n ? '' : 'missing'}" data-row="${w.id}">
       <button class="thumb" data-pic="${w.id}" title="Chọn hình">${thumb}</button>
       <div class="en"><input class="cell" data-cell="en" data-id="${w.id}" value="${esc(w.en)}" placeholder="từ tiếng Anh"></div>
@@ -271,6 +273,13 @@ window.Editor = (function(){
       const w = set.words.find(x => x.id === inp.dataset.id); if(!w) return;
       w[inp.dataset.cell] = inp.value.trim(); Store.save(set);
     });
+    // a picture that will not load: the word's next one, then its emoji, then the empty box
+    $$('.wrow .thumb img').forEach(img => {
+      const w = set.words.find(x => x.id === img.parentElement.dataset.pic), list = Words.pics(w);
+      let i = 0;
+      img.onerror = () => { if(++i < list.length) img.src = list[i].u; else img.outerHTML = noPhoto(w); };
+      if(img.complete && !img.naturalWidth) img.onerror();
+    });
     $$('[data-pic]').forEach(b => b.onclick = () => pickImage(set.words.find(x => x.id === b.dataset.pic), set, draw));
     $$('[data-rm]').forEach(b => b.onclick = () => { set.words = set.words.filter(x => x.id !== b.dataset.rm); Store.save(set); draw(); });
     $$('[data-up]').forEach(b => b.onclick = () => { const i = set.words.findIndex(x => x.id === b.dataset.up); if(i > 0){ [set.words[i-1], set.words[i]] = [set.words[i], set.words[i-1]]; Store.save(set); draw(); } });
@@ -284,7 +293,9 @@ window.Editor = (function(){
       <div class="sheet-b">
         <div class="pick-mine" data-mine></div>
         <div class="pick-search"><input data-q value="${esc(Images.term(w.en))}" placeholder="Tìm hình theo từ khoá tiếng Anh"><button class="btn" data-search>${UI.icon('image', 16)} Tìm</button></div>
+        <h3 class="pick-h">Gợi ý</h3>
         <div class="pick-grid" data-grid></div>
+        <p class="pick-note" data-note aria-live="polite"></p>
       </div>
       <div class="sheet-f">
         <button class="btn ghost" data-up>${UI.icon('image', 16)} Lấy ảnh từ máy</button>
@@ -292,8 +303,8 @@ window.Editor = (function(){
         <input type="file" accept="image/*" data-file multiple hidden>
       </div>`);
 
-    const grid = $('[data-grid]', m), q = $('[data-q]', m), mine = $('[data-mine]', m), fileInput = $('[data-file]', m);
-    let found = [];
+    const grid = $('[data-grid]', m), q = $('[data-q]', m), mine = $('[data-mine]', m), note = $('[data-note]', m), fileInput = $('[data-file]', m);
+    let found = [], asked = 0;
     const has = im => Words.pics(w).some(p => p.u === im.u);
 
     // every tap is saved at once; "Xong" only closes the window
@@ -328,14 +339,29 @@ window.Editor = (function(){
       }
       fileInput.value = '';
     };
+    const FEW = 4, more = 'Thử từ khoá tiếng Anh khác, hoặc bấm <b>Lấy ảnh từ máy</b>.';
+    // what is left after broken pictures are taken away
+    function count(){
+      const n = $$('button[data-i]', grid).length;
+      if(!n) grid.innerHTML = '<p class="pick-empty">Không tìm thấy hình đúng với từ này.</p>';
+      const from = [...new Set(found.map(o => o.s))].join(', ');
+      note.innerHTML = (n < FEW ? more + ' ' : '') + (n ? `Nguồn hình: ${esc(from)}.` : '');
+    }
     const run = async () => {
-      found = []; grid.innerHTML = '<p class="pick-empty">Đang tìm hình…</p>';
-      const list = await Images.search(q.value.trim());
-      if(!list.length){ grid.innerHTML = '<p class="pick-empty">Không tìm thấy hình. Thử từ khoá khác (tiếng Anh) nhé.</p>'; return; }
+      const mark = ++asked;                                 // only the latest search may fill the grid
+      found = []; note.textContent = ''; grid.innerHTML = '<p class="pick-empty">Đang tìm hình…</p>';
+      let list = [];
+      try{ list = await Images.search(q.value.trim(), { word:w.en, meaning:w.vi, setId:set.id }); }catch(e){}
+      if(mark !== asked || !m.isConnected) return;
       found = list;
-      grid.innerHTML = list.map((im, i) => `<button data-i="${i}" aria-label="Hình ${i + 1}"><img alt="" referrerpolicy="no-referrer" loading="lazy" src="${esc(im.u)}"></button>`).join('');
-      $$('button[data-i]', grid).forEach(b => b.onclick = () => { const im = found[+b.dataset.i]; if(has(im)) put(Words.pics(w).filter(p => p.u !== im.u)); else add(im); });
-      show();
+      grid.innerHTML = list.map((im, i) => `<button data-i="${i}" aria-label="Hình ${i + 1}, ${esc(im.s)}"><img alt="" referrerpolicy="no-referrer" src="${esc(im.u)}"></button>`).join('');
+      $$('button[data-i]', grid).forEach(b => {
+        const im = list[+b.dataset.i];
+        b.onclick = () => { if(has(im)) put(Words.pics(w).filter(p => p.u !== im.u)); else add(im); };
+        const img = $('img', b), gone = () => { if(b.isConnected){ b.remove(); count(); } };
+        img.onerror = gone; if(img.complete && !img.naturalWidth) gone();
+      });
+      count(); show();
     };
     $('[data-search]', m).onclick = run;
     q.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); run(); } });

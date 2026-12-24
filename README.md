@@ -7,6 +7,8 @@ Web trò chơi học tiếng Anh cho lớp học, chiếu lên một màn hình 
 - **Đập từ:** máy đọc một từ tiếng Anh, hai em thi đập vào đúng hình trên bảng.
 - **What is missing?:** nhớ các hình, một hình biến mất, ai nói đúng từ còn thiếu trước thì được điểm.
 
+**Học từ (flashcard):** bấm vào một bộ từ để xem từng thẻ gồm từ, hình lớn, nghĩa và phát âm.
+
 Cô soạn **bộ từ** và nhập **danh sách lớp** một lần, dùng lại cho mọi buổi.
 Web tĩnh, không cần build.
 
@@ -91,6 +93,8 @@ supabase-schema.sql bảng + bảo mật cho đăng nhập (chạy trong Supabas
 js/store.js        lưu bộ từ + cấu hình (localStorage) + bộ từ mẫu
 js/cloud.js        đăng nhập + đồng bộ theo tên đăng nhập (Supabase, tuỳ chọn)
 js/images.js       tìm ảnh hoạt hình (ARASAAC/Pixabay/Openverse) + Wikipedia
+js/image-rank.js   bảng nghĩa của từ, lọc và xếp hạng ảnh tìm được (không dùng mạng)
+js/learn.js        flashcard học từ (css/learn.css)
 js/audio.js     nhạc nền + tiếng hiệu ứng (Web Audio, tự tạo)
 js/fx.js        pháo hoa / kim tuyến (canvas)
 js/editor.js    thư viện bộ từ + trình soạn từ

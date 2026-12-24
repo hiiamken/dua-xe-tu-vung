@@ -365,3 +365,11 @@
   .how-art em{padding:6px 3px}.how-art q{padding:5px 7px}
   .how-opts{gap:3px}.how-opts s{font-size:13px;padding:2px 10px}
 }
+
+/* before a pair starts: who holds the pepper, then 5 4 3 2 1 */
+.pep-ready{cursor:default}
+.pep-ready span{font:800 clamp(18px,2vw,30px)/1.25 var(--display);color:var(--ink-soft);margin-top:10px;overflow-wrap:anywhere}
+.pep-ready span b{color:#a8400a}
+.pep-card.pep-ready .pep-num{font-size:clamp(110px,min(19vw,38vh),300px);line-height:.95;color:#c42a1c;font-variant-numeric:tabular-nums}
+.pep-motion .pep-num{animation:pep-num .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes pep-num{from{transform:scale(1.7);opacity:0}}

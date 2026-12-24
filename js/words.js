@@ -44,9 +44,10 @@ window.Words = (function(){
   }
   /* the ready-made set. It is not in the teacher's data until she edits it; the
      edited copy keeps the id, so it takes this one's place (see Store.get). */
-  // more pictures for the built-in words: ARASAAC pictograms (arasaac.org, CC BY-NC-SA)
-  const drawn = { fruit:[28339,37842], apple:[2462,13644], pineapple:[2525], banana:[2530,39631], coconut:[10224],
-    kiwi:[2955], mango:[16813], orange:[2483,8730], pear:[2561], watermelon:[2557], lime:[15453],
+  // pictures for the built-in words, each one looked at: ARASAAC pictograms
+  // (arasaac.org, CC BY-NC-SA). The picture search puts the same ones first.
+  const drawn = { fruit:[28339,37842], apple:[2462,13644], pineapple:[2525], banana:[2530,10218], coconut:[10224], grape:[3247,34120],
+    kiwi:[2955], orange:[2483,8730], pear:[2561], watermelon:[2557], lime:[15453],
     lemon:[3022,10235], lemonade:[6551], 'orange juice':[2624] };
   const fruit = () => [
     ['fruit','trái cây','🍎🍌🍇'], ['apple','quả táo','🍎'],
@@ -66,5 +67,5 @@ window.Words = (function(){
     const first = usable(Store.get('fruit'));
     return [first.words.length >= least ? first : usable(starter()), ...Store.sets().filter(s => s.id !== 'fruit').map(usable).filter(s => s.words.length >= least)];
   }
-  return { starter, choices, MAX, key, mix, pics, setPics, show, preload, deck };
+  return { starter, drawn, choices, MAX, key, mix, pics, setPics, show, preload, deck };
 })();
