@@ -3,12 +3,13 @@
    on the table, first one right gets the point, first to N points wins.
    It runs the class picker, the draw, the rounds, the scores and the
    results; a game only describes what is its own (js/missing.js,
-   js/slap.js). The teacher gives the points; nothing is saved.
+   js/slap.js, js/board.js). The teacher gives the points; nothing is saved.
 
    A round: look → (cover) → ask → reveal
    A game: { id, title, lang, cls, gist, how(v), counts, count, looks, look, lookLabel,
      skip, heads, wait, hint, extra:{label, items}, cover, music, listen,
-     ask(word), card(w, v), after(cards, word, v) }
+     ask(word), card(w, v, i), after(cards, word, v), film (a cartoon instead of `how`),
+     apart (no two pictures on the table that one word could fit) }
    v = { phase, word, secs, goal, extra }
    ===================================================================== */
 window.Duel = (function(){
@@ -21,12 +22,16 @@ window.Duel = (function(){
 
   // The asked word comes from a pile, so every word gets its turn. A word this
   // pair has answered is not asked again, and is put on the table last of all.
-  function dealer(words){
+  function dealer(words, apart){
     const draw = Words.deck(words), asked = new Set();
     const deal = n => {
-      const g = draw(), rest = mix(words.filter(w => w!==g));
+      const alone = g => words.filter(w => w!==g && !Words.clash(g,w)).length >= n-1;
+      let g = draw();
+      for(let i=0; apart && !alone(g) && i<words.length; i++) g = draw();       // "fruit" next to an apple: ask another word
+      const others = mix(words.filter(w => w!==g)), fits = w => apart && Words.clash(g,w);
+      const rest = [...others.filter(w => !fits(w)), ...others.filter(fits)];
       asked.add(g);
-      const cards = [g, ...rest.filter(w => !asked.has(w)), ...rest.filter(w => asked.has(w))].slice(0,n).map(Words.show);
+      const cards = [g, ...rest.filter(w => !asked.has(w) && !fits(w)), ...rest.filter(w => asked.has(w) || fits(w))].slice(0,n).map(Words.show);
       return { word:cards[0], cards:mix(cards) };
     };
     deal.fresh = () => { draw.fresh(); asked.clear(); };
@@ -80,7 +85,11 @@ window.Duel = (function(){
     }
     function draw(){
       if(phase==='setup'){ setup(); return; }
-      if(phase==='how'){ render(Lobby.explain(game.how(view()))); return; }
+      if(phase==='how'){
+        render(game.film ? Film.page() : Lobby.explain(game.how(view())));
+        if(game.film) Film.start(find('.film'), { say, ok:() => sounds() && Sound.ok(), no:() => sounds() && Sound.no(), talk:!!extra, muted:() => muted, volume:Math.min(1, cfg.vol*1.5), moving:Pepper.moving() });
+        return;
+      }
       if(phase==='draw'){
         render(`<section class="pep-result pep-draw"><h2>${listed?'Cặp đấu theo danh sách':'Bốc thăm cặp đấu'}</h2>
           <ol class="pep-pairs">${pairs.map(([a,b],i)=>`<li style="--i:${Math.min(i,20)}"><b>${i+1}</b><span>${called(a)}</span><i>gặp</i><span>${called(b)}</span></li>`).join('')}</ol>
@@ -104,7 +113,7 @@ window.Duel = (function(){
         <div class="pep-hold">${Pepper.faces[i]}</div><b class="mis-score" aria-label="${score[i]} trên ${GOALS[goal]} điểm">${Array.from({length:GOALS[goal]},(_,k)=>`<i class="${k<score[i]?'on':''}">★</i>`).join('')}</b>
         <button class="btn go" data-act="point" data-side="${i}" ${ask?'':'disabled'}>Đúng <kbd>${i?'→':'←'}</kbd></button></div>`;
       const cards = phase==='paused' ? '' : shown().map((w,i) => {
-        const c = game.card(w,view());
+        const c = game.card(w,view(),i);
         return `<div data-i="${i}" class="mis-card ${back&&w===table.word?'found':''} ${c.cls||''}">${c.html}</div>`;
       }).join('');
       // nothing can read the word aloud: show it, so the teacher can
@@ -117,7 +126,7 @@ window.Duel = (function(){
         cover:'', paused:`<button class="btn go lg" data-act="resume">Nhìn lại từ đầu <kbd>Space</kbd></button><button class="btn" data-act="again">${UI.icon('replay')} Chơi lại cặp này</button>`,
         ask:`${game.listen && !silent ? `<button class="btn go lg" data-act="hear">${UI.icon('sound')} Nghe lại <kbd>Space</kbd></button>` : ''}<button class="btn" data-act="nobody">Không ai đúng, xem đáp án <kbd>A</kbd></button>`,
         reveal:`<button class="btn" data-act="undo">Chấm lại</button><button class="btn go lg" data-act="next">${Math.max(...score)>=GOALS[goal]?'Xem kết quả':'Lượt tiếp theo'} <kbd>Space</kbd></button>` }[phase];
-      const hint = { ask:game.hint, look:game.wait, reveal: winner<0 ? 'Chưa ai có điểm lượt này.' : `<b>${called(pairs[pair][winner])}</b> được 1 điểm!` }[phase] || '';
+      const hint = { ask:typeof game.hint==='function' ? game.hint(view()) : game.hint, look:game.wait, reveal: winner<0 ? 'Chưa ai có điểm lượt này.' : `<b>${called(pairs[pair][winner])}</b> được 1 điểm!` }[phase] || '';
       return `<div class="pep-stage pep-duel mis-court">${side(0)}<div class="mis-table"><div class="mis-head ${phase}">${head}</div>
         <div class="mis-bar" ${phase==='look'?'':'hidden'}><i></i></div><div class="mis-grid n${table.cards.length}">${cards}</div></div>${side(1)}</div>
         <p class="pep-hint">${hint}</p><div class="pep-actions">${foot}</div>`;
@@ -220,6 +229,7 @@ window.Duel = (function(){
         (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>UI.toast('Không thể mở toàn màn hình trên thiết bị này.'));
       } else if(a==='mute'){
         muted = !muted; if(muted) hush();
+        if(phase==='how' && game.film){ const b = find('[data-act=mute]'); b.innerHTML = muted ? '🔇' : UI.icon('sound'); b.setAttribute('aria-label', muted?'Bật âm thanh':'Tắt âm thanh'); return; }      // drawing again would start the film again
         tune(); draw();
       } else if(a==='setup' && phase==='end') setup();
       else if(a==='start' && phase==='setup'){
@@ -229,7 +239,7 @@ window.Duel = (function(){
       else if((a==='go' && phase==='how') || (a==='start' && phase==='end' && performance.now()>=settled) || ((a==='shuffle' || a==='listed') && phase==='draw')){
         if(lobby.total()<2){ UI.toast('Cần ít nhất 2 em có mặt.'); return; }
         FX.clear(); Sound.unlock();
-        names = lobby.names(); listed = a==='listed'; pairs = Lobby.pairUp(lobby.total(),times,listed); results = []; pair = 0; deal = dealer(words());
+        names = lobby.names(); listed = a==='listed'; pairs = Lobby.pairUp(lobby.total(),times,listed); results = []; pair = 0; deal = dealer(words(), game.apart);
         Words.preload(words());
         phase = 'draw'; draw(); window.scrollTo(0,0);
       } else if(a==='begin' && phase==='draw'){ score = [0,0]; round(); window.scrollTo(0,0); }

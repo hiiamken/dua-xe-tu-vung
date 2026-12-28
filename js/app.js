@@ -120,6 +120,7 @@ window.UI = (function(){
     if(h === 'pepper' || h.startsWith('pepper/')){ Pepper.open(app, h.slice(7)); return; }
     if(h === 'missing' || h.startsWith('missing/')){ Missing.open(app, h.slice(8)); return; }
     if(h === 'slap' || h.startsWith('slap/')){ Slap.open(app, h.slice(5)); return; }
+    if(h === 'board' || h.startsWith('board/')){ Board.open(app, h.slice(6)); return; }
     const [game, setId] = h.split('/');
     if(TvGames.has(game)){ TvGames.open(app, game, setId); return; }
     if(h.startsWith('class/')){ const [, id, from] = h.split('/'); Classes.renderEdit(app, id, Games.list.some(g => g.byName && g.id === from) ? from : ''); return; }

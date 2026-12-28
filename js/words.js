@@ -42,6 +42,14 @@ window.Words = (function(){
     draw.fresh = () => used.clear();
     return draw;
   }
+  // "fruit" also fits an apple and "orange" is part of "orange juice": never ask the children to tell those apart
+  const GENERAL = /^(fruits?|things?|objects?|food|drinks?|animals?|pets?|colou?rs?|toys?|clothes|vegetables?|furniture|numbers?|shapes?|sports?|people|person)$/i;
+  function clash(a, b){
+    const first = w => String(w.en).split(/[\/,(]/)[0].trim();              // "television / TV" → television
+    const x = first(a).toLowerCase(), y = first(b).toLowerCase(), has = (l,s) => (' '+l+' ').includes(' '+s+' ');
+    return GENERAL.test(x) || GENERAL.test(y) || has(x,y) || has(y,x) || key(a)===key(b);
+  }
+
   /* the ready-made set. It is not in the teacher's data until she edits it; the
      edited copy keeps the id, so it takes this one's place (see Store.get). */
   // pictures for the built-in words, each one looked at: ARASAAC pictograms
@@ -67,5 +75,5 @@ window.Words = (function(){
     const first = usable(Store.get('fruit'));
     return [first.words.length >= least ? first : usable(starter()), ...Store.sets().filter(s => s.id !== 'fruit').map(usable).filter(s => s.words.length >= least)];
   }
-  return { starter, drawn, choices, MAX, key, mix, pics, setPics, show, preload, deck };
+  return { starter, drawn, choices, MAX, key, mix, pics, setPics, show, preload, deck, clash };
 })();

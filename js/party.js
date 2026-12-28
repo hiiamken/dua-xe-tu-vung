@@ -104,11 +104,7 @@ window.Party = (function(){
     }
     function draw(){
       if(phase==='setup'){ setup(); return; }
-      if(phase==='how'){
-        render(game.film ? Film.page() : Lobby.explain(game.how(o)));
-        if(game.film) Film.start(find('.film'), { say:t.say, ok:() => sounds() && Sound.ok(), no:() => sounds() && Sound.no(), talk:!!o.say, muted:() => muted, volume:Math.min(1, cfg.vol*1.5), moving:Pepper.moving() });
-        return;
-      }
+      if(phase==='how'){ render(Lobby.explain(game.how(o))); return; }
       if(phase==='squads'){
         render(`<section class="pep-result pep-draw"><h2>Chia hai đội</h2><div class="pep-squads">${squads.map((s,i)=>`<div style="--team:${INK[i]};--tint:${i?'#d3ecff':'#ffe0c4'}"><h3>${i?'🐼':'🦊'} ${TEAMS[i]}</h3><ol>${s.map(n=>`<li>${esc(names?.[n] || 'Bạn số '+n)}</li>`).join('')}</ol></div>`).join('')}</div>
           <div class="pep-actions"><button class="btn" data-act="shuffle">${UI.icon('replay')} Chia lại</button><button class="btn go lg" data-act="begin">Vào chơi <kbd>Space</kbd></button></div></section>`);
@@ -148,7 +144,7 @@ window.Party = (function(){
         Sound.unlock(); Words.preload(words()); phase = 'how'; draw(); window.scrollTo(0,0);
       }
       else if(a==='setup' && phase==='end') setup();
-      else if((a==='go' && phase==='how') || (a==='shuffle' && (phase==='squads' || phase==='end'))){ FX.clear(); hush(); split(); }
+      else if((a==='go' && phase==='how') || (a==='shuffle' && (phase==='squads' || phase==='end'))){ FX.clear(); split(); }
       else if((a==='begin' && phase==='squads') || (a==='again' && phase==='end' && performance.now()>=settled)) begin();
     }
 

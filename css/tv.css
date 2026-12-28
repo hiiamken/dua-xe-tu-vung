@@ -31,17 +31,17 @@
 .tv-flash.on .tv-pic{visibility:visible}
 .tv-flash.on>b{visibility:hidden}
 /* numbered cards */
-.tv .mis-card{position:relative}
+.tv .mis-card,.far .mis-card{position:relative}
 .tv-num{position:absolute;left:8px;top:8px;z-index:1;min-width:1.5em;height:1.5em;padding:0 .2em;display:grid;place-items:center;border-radius:.75em;background:#1e2340;color:#fff;font:800 clamp(20px,3vw,44px)/1 var(--display)}
 /* the number is what they look for on the whiteboard */
-.tv .far .tv-num{font-size:clamp(30px,5vw,92px)}
-.tv:has(.far){max-width:min(97vw,1800px)}
-.tv .far.n3 .pep-art:not(.group,:has(.pep-juice)){font-size:min(68cqh,74cqw)}
+.far .tv-num{font-size:clamp(30px,5vw,92px)}
+.far.pep-wide{max-width:min(97vw,1800px)}
+.far .n3 .pep-art:not(.group,:has(.pep-juice)){font-size:min(68cqh,74cqw)}
 .tv .mis-card.dim{opacity:.35}
 .tv .mis-card .pep-clue{font-size:clamp(18px,min(34cqh,17cqw),64px);color:var(--ink)}
-.tv .mis-grid.n5{grid-template-columns:repeat(6,minmax(0,1fr))}
-.tv .mis-grid.n5>*{grid-column:span 2}
-.tv .mis-grid.n5>:nth-child(4){grid-column:2/span 2}
+.tv .mis-grid.n5,.far .mis-grid.n5{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tv .mis-grid.n5>*,.far .mis-grid.n5>*{grid-column:span 2}
+.tv .mis-grid.n5>:nth-child(4),.far .mis-grid.n5>:nth-child(4){grid-column:2/span 2}
 .tv-yes{color:#14703b}.tv-yes.no{color:#b3173f}
 /* letters */
 .tv-abc{min-height:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:clamp(8px,1.8vh,22px);container-type:size}
