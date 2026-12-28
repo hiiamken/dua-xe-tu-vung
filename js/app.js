@@ -38,9 +38,12 @@ window.UI = (function(){
       <div class="sheet-f"><button class="btn ghost" data-x>Huỷ</button><button class="btn danger" data-yes>Xoá</button></div>`);
     m.querySelector('[data-yes]').onclick = () => { close(m); onYes && onYes(); };
   }
+  // The first English voice on Windows is a flat old robot, so ask for the livelier ones first:
+  // Edge's natural voices, then Google's in Chrome (both need the internet), then a woman's voice.
   let voice = null;
-  function pickVoice(){ try{ const vs = speechSynthesis.getVoices(); voice = vs.find(v => /en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; }catch(e){} }
-  try{ pickVoice(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
+  const lively = v => (/^en[-_]US/i.test(v.lang) ? 2 : 0) + (/natural/i.test(v.name) ? 8 : /google/i.test(v.name) ? 6 : /samantha|zira|aria|jenny/i.test(v.name) ? 4 : 0) + (/\b(ana|ava|jenny|aria)\b/i.test(v.name) ? 1 : 0);
+  function pickVoice(){ try{ voice = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && (v.localService || navigator.onLine)).sort((a,b) => lively(b)-lively(a))[0] || null; }catch(e){} }
+  try{ pickVoice(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice; addEventListener('online', pickVoice); addEventListener('offline', pickVoice); }catch(e){}
   const canSpeak = () => { if(!voice) pickVoice(); return !!voice; };      // is there an English voice?
   function speak(word){
     if(!('speechSynthesis' in window)) return;

@@ -1,5 +1,5 @@
 /* =====================================================================
-   TvGames — ten games for a TV nobody can touch. Two teams; js/party.js
+   TvGames — games for a TV nobody can touch. Two teams; js/party.js
    runs everything around them. To add one, write its description here and
    list it at the bottom with a tile picture: menus and routes follow.
    ===================================================================== */
@@ -103,28 +103,38 @@ window.TvGames = (function(){
     }
   };
 
-  /* 5 ---- listen, then show the number with your fingers */
+  /* 5 ---- numbered pictures: listen, then show the number with your fingers … */
   const fingers = {
     id:'fingers', title:'Nghe giơ ngón tay', gist:'Máy đọc một từ. Mỗi hình có một số, các em giơ đúng số ngón tay của hình đó.',
     fields:[{ key:'n', label:'Số hình', items:['3 hình','4 hình','5 hình'], value:1 }, { key:'show', label:'Trên thẻ hiện gì?', items:['Hình ảnh','Chữ tiếng Anh'], value:0 }, goal],
     how:o => [called, [`<i>🔊</i>${say('banana!')}`,'Mỗi hình có <b>một số</b>. Máy đọc một từ tiếng Anh.'], ['<em class="how-num">🍌<b>2</b></em><i>✌️</i>','<b>Giơ ngón tay</b> theo số của hình đúng, không nói gì cả.'], trophy(o)],
-    play(t){
-      const n = Math.min([3,4,5][t.o.n], t.words.length);
-      return rounds(t, {
-        next(){
-          let word, rest, tries = 0;
-          do { word = t.draw(); rest = t.words.filter(w => !clash(w,word)); } while(rest.length<n-1 && ++tries<20);
-          if(rest.length<n-1) rest = t.words.filter(w => Words.key(w)!==Words.key(word));
-          return { word, cards:Words.mix([word, ...Words.mix(rest).slice(0,n-1).map(Words.show)]) };
-        },
-        speak(s){ t.say(s.word.en); t.later(() => t.say(s.word.en), 3500); },
-        head:s => t.silent() ? `<small>Cô đọc to từ này:</small><span lang="en">${esc(s.word.en)}</span>` : `${UI.icon('sound',40)} Nghe rồi giơ ngón tay!`,
-        hint:'Đếm <b>một, hai, ba</b> rồi cả hai cùng giơ. Đội nào giơ đúng thì được điểm.', both:true,
-        main:() => t.silent() ? null : ['hear','Nghe lại'],
-        body:(s,open) => `<div class="mis-grid n${n}">${s.cards.map((w,i) => `<div class="mis-card ${open?(w===s.word?'found':'dim'):''}" data-w="${esc(w.id)}"><i class="tv-num">${i+1}</i>${t.o.show ? `<span class="pep-clue" lang="en">${esc(w.en)}</span>` : Pepper.prompt(w,'picture')}</div>`).join('')}</div>`
-      });
-    }
+    play:t => numbered(t, { head:'Nghe rồi giơ ngón tay!', hint:'Đếm <b>một, hai, ba</b> rồi cả hai cùng giơ. Đội nào giơ đúng thì được điểm.' })
   };
+  // … or run to the whiteboard, where the teacher wrote 1 2 3, and slap it
+  const board = {
+    id:'board', title:'Chạy đập số', gist:'Cô viết <b>1, 2, 3</b> thật to lên bảng. Máy đọc một từ, hai em chạy lên đập số của hình đó.',
+    fields:[{ key:'n', label:'Số hình', items:['3 hình · dễ','4 hình','5 hình'], value:0 }, { key:'show', label:'Trên thẻ hiện gì?', items:['Hình ảnh','Chữ tiếng Anh'], value:0 },
+      { key:'say', label:'Được điểm khi', items:['Đập đúng số','Đập đúng và nói từ · khó hơn'], value:0 }, goal],
+    film:true,                           // a cartoon instead of the rules in pictures (js/film.js)
+    play:t => numbered(t, { cls:'far', head:'Nghe rồi chạy lên đập số!',
+      hint:'Hô <b>“One, two, three, go!”</b> rồi hai em mới chạy. '+(t.o.say ? 'Ai <b>đập đúng và nói đúng từ</b> trước thì được điểm.' : 'Ai <b>đập đúng số</b> trước thì được điểm.') })
+  };
+  function numbered(t, g){
+    const n = Math.min([3,4,5][t.o.n], t.words.length);
+    return rounds(t, {
+      next(){
+        let word, rest, tries = 0;
+        do { word = t.draw(); rest = t.words.filter(w => !clash(w,word)); } while(rest.length<n-1 && ++tries<20);
+        if(rest.length<n-1) rest = t.words.filter(w => Words.key(w)!==Words.key(word));
+        return { word, cards:Words.mix([word, ...Words.mix(rest).slice(0,n-1).map(Words.show)]) };
+      },
+      speak(s){ t.say(s.word.en); t.later(() => t.say(s.word.en), 3500); },
+      head:s => t.silent() ? `<small>Cô đọc to từ này:</small><span lang="en">${esc(s.word.en)}</span>` : `${UI.icon('sound',40)} ${g.head}`,
+      hint:g.hint, both:true,
+      main:() => t.silent() ? null : ['hear','Nghe lại'],
+      body:(s,open) => `<div class="mis-grid n${n} ${g.cls||''}">${s.cards.map((w,i) => `<div class="mis-card ${open?(w===s.word?'found':'dim'):''}" data-w="${esc(w.id)}"><i class="tv-num">${i+1}</i>${t.o.show ? `<span class="pep-clue" lang="en">${esc(w.en)}</span>` : Pepper.prompt(w,'picture')}</div>`).join('')}</div>`
+    });
+  }
 
   /* 6 ---- does the word fit the picture? */
   const truth = {
@@ -342,6 +352,7 @@ window.TvGames = (function(){
     [zoom,'Hình phóng thật to rồi nhỏ dần.','#0b5a75','#4cc3e6', art(`<path d="m196 100 40 36" fill="none" stroke="#1e2340" stroke-width="20" stroke-linecap="round"/><circle cx="152" cy="68" r="56" fill="#fff" ${ink}/><clipPath id="tvz"><circle cx="152" cy="68" r="52"/></clipPath><g clip-path="url(#tvz)">${apple(176,96,2.3)}</g>`)],
     [flash,'Hình chỉ hiện trong nháy mắt.','#8a5a00','#ffc93d', art(`<path d="M176 8 112 84h38l-16 58 72-82h-42Z" fill="#fff" ${ink}/><path d="M62 40l24 12M52 80h26M258 40l-24 12M268 80h-26" fill="none" ${ink}/>`)],
     [scramble,'Xếp chữ cái thành từ đúng.','#1d5b39','#6bcf8e', art(['A','R','P','E'].map((c,i)=>`<g transform="translate(${64+i*64} ${i%2?84:68}) rotate(${[-9,7,-5,10][i]})">${box(-27,-30,54,60,'#fff')}${txt(0,15,42,c)}</g>`).join(''))],
+    [board,'Nghe từ, chạy lên bảng đập đúng số.','#17614a','#7fdcb0', art(`${box(24,14,206,116,'#fff')}${txt(62,90,56,'1')}${txt(125,90,56,'2','#d92d4b')}${txt(190,90,56,'3')}<g transform="translate(124 50) rotate(-14 50 56) scale(.92)">${Slap.hand.replace(/<svg[^>]*>|<\/svg>/g,'')}</g><path d="M252 34l12-12M268 62h18" fill="none" ${ink}/>`)],
     [fingers,'Nghe từ, giơ số ngón tay của hình đúng.','#8f1549','#ff8fb6', art(`<g transform="translate(116 14) scale(1.1)"><path d="M28 62 16 18a8 8 0 0 1 15-4l12 36 4-42a8 8 0 0 1 16 1l-2 47c12 2 18 9 17 21-1 24-14 33-31 33-19 0-29-14-32-29-2-10 5-18 13-19Z" fill="#ffd0a1" ${ink}/></g>${box(212,22,54,54,'#fff')}${txt(239,64,42,'2')}<path d="M52 60h12l18-15v52L64 82H52Z" fill="#fff" ${ink}/>`)],
     [truth,'Từ này có đúng với hình không?','#274690','#8fb4ff', art(`<circle cx="104" cy="75" r="46" fill="#4cc37f" ${ink}/><path d="m83 76 15 16 28-33" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="216" cy="75" r="46" fill="#ff6b6b" ${ink}/><path d="m199 58 34 34m0-34-34 34" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>`)],
     [tictac,'Nói đúng từ để chiếm ô, ba ô là thắng.','#8a3a12','#ffb07a', art(`${box(95,8,130,134,'#fff')}<path d="M138 12v126M182 12v126M99 53h122M99 97h122" ${ink}/>${mini(99,16,.31,0)}${mini(142,60,.31,0)}${mini(186,103,.31,0)}${mini(186,16,.31,1)}${mini(99,103,.31,1)}`)],

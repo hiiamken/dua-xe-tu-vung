@@ -33,6 +33,10 @@
 /* numbered cards */
 .tv .mis-card{position:relative}
 .tv-num{position:absolute;left:8px;top:8px;z-index:1;min-width:1.5em;height:1.5em;padding:0 .2em;display:grid;place-items:center;border-radius:.75em;background:#1e2340;color:#fff;font:800 clamp(20px,3vw,44px)/1 var(--display)}
+/* the number is what they look for on the whiteboard */
+.tv .far .tv-num{font-size:clamp(30px,5vw,92px)}
+.tv:has(.far){max-width:min(97vw,1800px)}
+.tv .far.n3 .pep-art:not(.group,:has(.pep-juice)){font-size:min(68cqh,74cqw)}
 .tv .mis-card.dim{opacity:.35}
 .tv .mis-card .pep-clue{font-size:clamp(18px,min(34cqh,17cqw),64px);color:var(--ink)}
 .tv .mis-grid.n5{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -96,6 +100,16 @@
 .how-num b{position:absolute;left:-10px;top:-10px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#1e2340;color:#fff;font:800 20px/1 var(--display)}
 .how-art .how-three{display:flex;gap:4px;width:100%;justify-content:center}
 .how-three .pep-face{width:30%;max-width:64px}
+
+/* the cartoon on the rules page (js/film.js) */
+.film-box{position:relative;margin:12px auto 16px;width:min(100%,calc((100dvh - 250px)*16/9));min-width:min(100%,300px)}
+.film-svg{display:block;width:100%;height:auto;border-radius:20px}
+.film-svg text{font-family:var(--font);font-weight:800}
+.film-svg .film-big{font-family:var(--display);text-anchor:middle}
+.film-svg .film-big:not([fill]){fill:#1e2340}
+.film-svg .film-line{fill:#fff;text-anchor:middle}
+.film-play{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;display:flex;align-items:center;gap:12px;border:0;border-radius:24px;padding:.5em 1em;background:#1b8a50;color:#fff;font:800 clamp(18px,3vw,32px)/1.2 var(--display);cursor:pointer;box-shadow:0 6px 0 #0d5530}
+.film-play[hidden]{display:none}
 
 /* home: many games, so smaller tiles; the whole tile is the button */
 .game.tvg{background:var(--dark)}

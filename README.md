@@ -9,7 +9,7 @@ Web trò chơi học tiếng Anh cho lớp học, chiếu lên một màn hình 
 
 **Học từ (flashcard):** bấm vào một bộ từ để xem từng thẻ gồm từ, hình lớn, nghĩa và phát âm.
 
-**Mười trò nhìn tivi:** Hình bí ẩn, Phóng to, Nhanh như chớp, Xếp chữ, Nghe giơ ngón tay, Đúng hay sai?, Cờ ca-rô, Ô quà may mắn, Quay lưng đoán từ, Bong bóng chữ. Hai đội, các em không chạm màn hình, cô bấm bàn phím.
+**Mười một trò nhìn tivi:** Hình bí ẩn, Phóng to, Nhanh như chớp, Xếp chữ, Chạy đập số (cô viết 1, 2, 3 lên bảng cho các em đập), Nghe giơ ngón tay, Đúng hay sai?, Cờ ca-rô, Ô quà may mắn, Quay lưng đoán từ, Bong bóng chữ. Hai đội, các em không chạm màn hình, cô bấm bàn phím.
 
 Cô soạn **bộ từ** và nhập **danh sách lớp** một lần, dùng lại cho mọi buổi.
 Web tĩnh, không cần build.
@@ -97,7 +97,8 @@ js/cloud.js        đăng nhập + đồng bộ theo tên đăng nhập (Supabas
 js/images.js       tìm ảnh hoạt hình (ARASAAC/Pixabay/Openverse) + Wikipedia
 js/image-rank.js   bảng nghĩa của từ, lọc và xếp hạng ảnh tìm được (không dùng mạng)
 js/party.js        khung chung cho các trò hai đội nhìn tivi (css/tv.css)
-js/tvgames.js      mười trò nhìn tivi
+js/tvgames.js      mười một trò nhìn tivi
+js/film.js         phim hoạt hình hướng dẫn trò Chạy đập số (audio/chay-dap-so*.mp3)
 js/learn.js        flashcard học từ (css/learn.css)
 js/audio.js     nhạc nền + tiếng hiệu ứng (Web Audio, tự tạo)
 js/fx.js        pháo hoa / kim tuyến (canvas)
@@ -113,3 +114,5 @@ js/classes.js   danh sách lớp (css/classes.css)
 js/games.js     danh sách trò chơi cho mọi menu
 js/app.js       helper dùng chung + điều hướng
 ```
+
+> Tiếng trong phim hướng dẫn (`audio/chay-dap-so*.mp3`): lời kể tiếng Việt tạo bằng [VieNeu-TTS](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo) (Apache 2.0). Từ tiếng Anh là giọng người thật trên Wikimedia Commons: [banana](https://commons.wikimedia.org/wiki/File:En-us-banana.ogg), [apple](https://commons.wikimedia.org/wiki/File:En-us-apple.ogg), [one](https://commons.wikimedia.org/wiki/File:En-us-one.ogg), [two](https://commons.wikimedia.org/wiki/File:En-us-two.ogg), [three](https://commons.wikimedia.org/wiki/File:En-us-three.ogg), [go](https://commons.wikimedia.org/wiki/File:En-us-go.ogg) của Dvortygirl (CC BY-SA 3.0), [banana](https://commons.wikimedia.org/wiki/File:En-banana.oga) của Akafinland (public domain), [apple](https://commons.wikimedia.org/wiki/File:En-apple.ogg) của Askaqp (CC0). Nhạc và tiếng động tự tạo. Hai tệp mp3 đã trộn này dùng theo giấy phép [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
