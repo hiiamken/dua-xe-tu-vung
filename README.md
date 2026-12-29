@@ -5,7 +5,7 @@ Web trò chơi học tiếng Anh cho lớp học, chiếu lên một màn hình 
 - **Đua xe:** hai đội nhìn hình, chọn từ đúng để xe về đích trước.
 - **Chuyền ớt:** nói đúng từ thì chuyền ớt, ai đang giữ lúc ớt nổ là thua. Đấu cặp, chia đội hoặc cả lớp.
 - **Đập từ:** máy đọc một từ tiếng Anh, hai em thi đập vào đúng hình trên bảng.
-- **Chạy đập số:** cô viết 1, 2, 3 lên bảng, tivi hiện hình có đánh số và đọc một từ, hai em bốc thăm được thi chạy lên đập đúng số. Mở đầu là một lượt cô làm mẫu, chưa tính điểm (phim hướng dẫn vẫn xem được ở trang cài đặt). Từ vòng hai có bất ngờ: nhảy như thỏ, đi như chim cánh cụt… lên bảng, và một vòng vàng được 2 sao. Em nào chạy trước đèn xanh, cô bấm **Too early!** (phím E). Hết các cặp là màn nhà vô địch. Tắt phần bất ngờ ở ô **Surprises**.
+- **Chạy đập số:** cô viết 1, 2, 3 lên bảng, tivi hiện hình có đánh số và đọc một từ, hai em bốc thăm được thi chạy lên đập đúng số. Mở đầu là một lượt cô làm mẫu, chưa tính điểm (phim hướng dẫn vẫn xem được ở trang cài đặt). Trò tự đếm 3, 2, 1, đọc từ rồi tự sang vòng sau; cô chỉ bấm bạn nào đập đúng trước (phím **←** **→**, bấm vào nửa màn hình bên đó, hoặc hai nút của bút trình chiếu). Hết các cặp là màn nhà vô địch.
 - **What is missing?:** nhớ các hình, một hình biến mất, ai nói đúng từ còn thiếu trước thì được điểm.
 
 **Học từ (flashcard):** bấm vào một bộ từ để xem từng thẻ gồm từ, hình lớn, nghĩa và phát âm.

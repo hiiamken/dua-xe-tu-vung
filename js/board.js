@@ -10,13 +10,13 @@ window.Board = (function(){
     id:'board', title:'Run and Slap', cls:'slap far',
     gist:n => `Write a big <b>${Array.from({length:n}, (_,i) => i+1).join(', ')}</b> on the whiteboard. Two players listen, run and slap the number of the right picture.`,
     counts:[3,4,5], count:0,
-    looks:[2,3,5,8], look:1, lookLabel:'Time to look', skip:'Say the word',
+    looks:[2,3,5,8], look:1, lookLabel:'Time to look', skip:'Count down',
     extra:{ label:'To get a star', items:['Slap the number','Slap and say the word · harder'] },
     listen:true, apart:true, film:true, show:true,
     heads:{ look:'Every picture has a number. Look!', get ask(){ return `${UI.icon('sound', 40)} Listen! What number?`; } },     // UI is loaded after the games
-    wait:'Stay behind the line. Look, don’t run yet!',
-    hint:v => (v.move ? '' : 'Run on the green light, <b>GO!</b> ')+(v.extra ? 'The first to <b>slap it and say the word</b> gets the star.' : 'The first to <b>slap the right number</b> gets the star. Wrong? Try again!'),
-    demo:['Point and say <b>the numbers and the words</b>.', 'Listen to the word. <b>What number is it?</b>', 'Green light, <b>GO!</b> Run and <b>slap the number</b>.', 'Correct? <b>You get a star!</b> Say the word together.'],
+    wait:'Stay behind the line and look!',
+    hint:v => v.extra ? 'The first to <b>slap it and say the word</b> gets the star.' : 'The first to <b>slap the right number</b> gets the star. Wrong? Try again!',
+    demo:['Point and say <b>the numbers and the words</b>.', '3, 2, 1… <b>Get ready to listen!</b>', 'Listen to the word. <b>Run and slap its number!</b>', 'Correct? <b>You get a star!</b> Say the word together.'],
     ask:word => word.en,
     card:(w, v, i) => ({
       cls:v.phase==='reveal' && w!==v.word ? 'dim' : '',

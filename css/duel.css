@@ -87,18 +87,10 @@
 .how-art em:has(+.slap-hand){font-size:min(26cqw,48cqh,70px);padding:8px}
 
 /* What makes them want to win (js/duel.js): only opacity and transform move, and only with motion on */
-.duel-jar{display:flex;align-items:center;gap:8px;background:#ffffff24;border-radius:14px;padding:3px 14px;color:#fff;font:800 22px/1.6 var(--display);white-space:nowrap}
-.duel-jar i{width:clamp(50px,8vw,120px);height:14px;border-radius:9px;background:#0000004d;overflow:hidden}
-.duel-jar u{display:block;height:100%;background:#ffd45e;border-radius:9px}
 .mis-court{position:relative}
 .pep.mis .mis-court.hot{border-color:#ffd45e;box-shadow:0 0 0 6px #ffd45e66,0 0 44px #ffd45e99}
 .duel-hot{position:absolute;z-index:3;top:-22px;left:50%;translate:-50%;background:#ffd45e;color:#1e2340;border-radius:14px;padding:2px 18px;font:800 clamp(17px,1.8vw,26px)/1.4 var(--display);white-space:nowrap}
 .mis-table{position:relative}
-.duel-lamps{display:inline-flex;gap:8px;background:#1e2340;border-radius:99px;padding:7px 10px}
-.duel-lamps i{width:clamp(28px,3vw,44px);aspect-ratio:1;border-radius:50%;background:#4d5478}
-.duel-lamps i:nth-child(1).on{background:#ff4b4b;box-shadow:0 0 16px #ff4b4b}
-.duel-lamps i:nth-child(2).on{background:#ffc52e;box-shadow:0 0 16px #ffc52e}
-.duel-lamps i:nth-child(3).on{background:#37d67a;box-shadow:0 0 16px #37d67a}
 .duel-shout{position:absolute;z-index:4;inset:0;margin:auto;width:max-content;height:max-content;max-width:100%;pointer-events:none;text-align:center;color:#ffd45e;-webkit-text-stroke:.16em #1e2340;paint-order:stroke fill;font:800 clamp(46px,8vw,150px)/1.1 var(--display)}
 .pep-motion .duel-shout{animation:duel-shout 1.25s cubic-bezier(.2,1.4,.4,1) both}
 .duel-fly{position:fixed;left:0;top:0;z-index:65;font-size:90px;line-height:1;pointer-events:none}
@@ -111,13 +103,6 @@
 .pep-motion .duel-half{animation:duel-left .5s cubic-bezier(.2,1.3,.4,1) backwards}
 .pep-motion .duel-half:last-child{animation-name:duel-right}
 .pep-motion .duel-vs{animation:duel-slam .4s 1.4s cubic-bezier(.2,1.4,.4,1) backwards}
-.duel-gift{min-height:clamp(340px,calc(100dvh - 170px),820px)}
-.duel-gift>i{font-style:normal;font-size:clamp(90px,min(30vh,22vw),300px);line-height:1.1}
-.duel-gift strong{font:800 clamp(30px,5vw,80px)/1.15 var(--display);color:var(--ink)}
-.duel-gift p{font-size:clamp(20px,2.4vw,38px);font-weight:700}
-.duel-gift.open{background:#fff6d6}
-.pep-motion .duel-gift>i{animation:duel-shake .4s 4}
-.pep-motion .duel-gift.open>i{animation:mis-pop .5s ease-out,duel-dance .7s .5s ease-in-out 8 alternate}
 .mis .pep-verdict{position:relative;overflow:hidden;isolation:isolate}
 .mis .pep-verdict::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#fff2bf 0 9deg,#fff 9deg 18deg)}
 .pep-motion .pep-verdict::before{animation:duel-turn 60s linear infinite}
@@ -141,18 +126,15 @@
 @keyframes duel-left{from{transform:translateX(-110%)}}
 @keyframes duel-right{from{transform:translateX(110%)}}
 @keyframes duel-slam{from{transform:scale(4);opacity:0}}
-@keyframes duel-shake{25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
 @keyframes duel-dance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-6%)}}
 @keyframes duel-crown{from{transform:translateY(-260px) rotate(-40deg);opacity:0}}
 @keyframes duel-turn{to{transform:rotate(1turn)}}
 @media(max-width:740px){
-  .duel-jar{font-size:14px;padding:3px 8px}.duel-jar i{display:none}
   .duel-hot{top:-16px}
   .duel-meet{min-height:320px}
 }
 @media(max-height:600px) and (orientation:landscape){
   .duel-meet{min-height:58vh}.duel-half .pep-hold{width:24vh}
-  .duel-gift{min-height:0}.duel-gift>i{font-size:26vh}
   .mis .pep-names .pep-hold{width:14vh}
 }
 @media(min-width:741px) and (min-height:601px){
@@ -173,14 +155,6 @@
 /* Run and Slap while they play: no result sheet, the pictures get the whole screen */
 .pep-duo.solo{grid-template-columns:minmax(0,1fr)}
 .duel-step{display:inline-block;background:#ffd45e;color:#1e2340;border-radius:99px;padding:0 .6em;margin-right:.3em}
-.duel-move{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;border-radius:18px;background:#f8f9ff}
-.duel-move i{font-style:normal;line-height:1.1;width:min(56vw,clamp(110px,34vh,380px));display:grid;place-items:center}
-.duel-move em{font-style:normal;font-size:min(40vw,clamp(90px,27vh,300px))}
-.duel-move strong{font:800 clamp(28px,4.6vw,88px)/1.1 var(--display);color:#a81c5b;overflow-wrap:anywhere}
-.gold .duel-move,.gold .mis-table{background:#fff3c4}
-.pep-motion .duel-move.on i{animation:mis-pop .45s ease-out,duel-dance .5s .45s ease-in-out infinite alternate}
-.mis-head .cast-mini{width:1.5em;margin:-.2em 0}
-.cast-mini em{font-style:normal}
 .duel-shout{inset:-.35em 0 auto;font-size:clamp(46px,6.4vw,122px)}
 .duel-party ul{list-style:none;margin:0;padding:1.6em 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,3vw,54px)}
 .duel-party li{display:grid;justify-items:center;gap:6px;max-width:220px}
@@ -208,3 +182,22 @@
 @media(max-width:740px){.mis-grid.n3>:last-child{grid-column:1/-1}}
 @media(min-width:741px) and (min-height:900px){.solo .mis-table{min-height:clamp(300px,calc(100dvh - 328px),900px)}}
 @media(max-width:740px){.mis-court.hot .pep-player{padding-top:20px}}
+/* 3, 2, 1, GO! */
+.duel-count{display:inline-block;min-width:1.7em;padding:.06em .35em 0;border-radius:99px;background:#ffd45e;font:800 clamp(40px,4.6vw,88px)/1 var(--display);color:#1e2340}
+.solo .mis-head{min-height:clamp(46px,5vw,96px)}
+.duel-count.go{background:#0b7a4b;color:#fff}
+.pep-motion .duel-count{animation:mis-pop .35s ease-out}
+/* one press for the teacher: the whole side, or the big button on it */
+.solo .run .pep-player{cursor:pointer;transition:background .15s}
+.solo .run .pep-player:hover{background:#ffffff40}
+.solo .run .pep-player .btn{padding:.6em 1.1em}
+.pep-motion .solo .run .pep-player .btn{animation:duel-press 1s ease-in-out infinite alternate}
+@keyframes duel-press{to{transform:scale(1.07)}}
+/* fills up until the next round starts */
+.duel-auto{position:relative;overflow:hidden;isolation:isolate}
+.duel-auto::before{content:'';position:absolute;inset:0;z-index:-1;background:#ffd45e;transform-origin:left;animation:duel-fill var(--long) var(--at) linear both}
+@keyframes duel-fill{from{transform:scaleX(0)}}
+.duel-tip{margin:0;background:#fff3c9;border-radius:14px;padding:10px 14px;font-weight:700;line-height:1.5}
+.duel-more summary{cursor:pointer;font-weight:800;color:var(--purple-d);padding:4px 0}
+.duel-more[open]{display:grid;gap:15px}
+.duel-more .pep-fields+.pep-fields{margin-top:15px}
