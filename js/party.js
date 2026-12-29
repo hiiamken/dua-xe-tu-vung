@@ -125,7 +125,7 @@ window.Party = (function(){
       render(`<div class="pep-stage pep-duel mis-court">${side(0)}<div class="mis-table"><div class="mis-head ${v.cls||''}">${v.head}</div><div class="tv-body">${v.body}</div></div>${side(1)}</div>
         <p class="pep-hint">${v.hint||''}</p><div class="pep-actions">${v.foot||''}</div>`, true);
       // a picture that will not load becomes the word's meaning
-      root.querySelectorAll('.tv-body .pep-photo').forEach(img => { img.onerror = () => { const w = words().find(x => x.id===img.closest('[data-w]')?.dataset.w); if(w) img.parentElement.innerHTML = Pepper.prompt({...w,img:null}, w.pic ? 'picture' : 'vi'); }; });
+      root.querySelectorAll('.tv-body .pep-photo').forEach(img => { img.onerror = () => { const w = words().find(x => x.id===img.closest('[data-w]')?.dataset.w); if(w) img.outerHTML = Pepper.prompt({...w,img:null}, w.pic ? 'picture' : 'vi'); }; });
       play.after?.(); tune();
     }
     function askQuit(){

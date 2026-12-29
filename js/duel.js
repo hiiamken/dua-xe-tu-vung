@@ -135,7 +135,7 @@ window.Duel = (function(){
       const over = ['won','end','party'].includes(phase), solo = game.show && !over;       // while they play, the pictures get all the room
       render(`<div class="pep-duo ${over?'end':'live'} ${solo?'solo':''}"><div class="pep-main">${phase==='party' ? party() : over ? verdict() : phase==='meet' ? meeting() : court()}</div>${solo ? '' : sheet()}</div>${crowd(over || (phase==='reveal' && winner>=0))}`, true);
       // a picture that will not load becomes its Vietnamese meaning
-      root.querySelectorAll('.pep-photo').forEach(img => { img.onerror = () => { img.parentElement.innerHTML = (w => Pepper.prompt({...w,img:null}, w.pic ? 'picture' : 'vi'))(shown()[img.closest('[data-i]').dataset.i]); }; });
+      root.querySelectorAll('.pep-photo').forEach(img => { img.onerror = () => { img.outerHTML = (w => Pepper.prompt({...w,img:null}, w.pic ? 'picture' : 'vi'))(shown()[img.closest('[data-i]').dataset.i]); }; });
       const row = find('.pep-sheet .now'), scroll = find('.pep-scroll');
       if(row && scroll) scroll.scrollTop = row.offsetTop - scroll.clientHeight/2;
       if(phase==='look' && !demo) bar();
