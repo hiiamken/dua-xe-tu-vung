@@ -60,21 +60,21 @@ window.Lobby = (function(){
     const here = () => klass.pupils.filter(p => !away.has(p.id));
     const attendance = () => {
       const n = here().length, off = klass.pupils.length-n;
-      return !klass.pupils.length ? 'Lớp này chưa có em nào. Bấm “Sửa danh sách” để thêm tên.' :
-        off ? `<b>${n} em có mặt</b>, ${off} em vắng` : `<b>${n} em có mặt.</b> Em nào vắng thì chạm vào tên.`;
+      return !klass.pupils.length ? 'No names in this class yet. Press “Edit list” to add some.' :
+        off ? `<b>${n} here</b>, ${off} away` : `<b>${n} here.</b> Tap a name if they are away.`;
     };
     // `sum`: the game's own line about pairs or teams
     function panel(sum){
       const tab = (id,label,on) => `<button data-act="class" data-id="${esc(id)}" aria-pressed="${on}">${esc(label)}</button>`;
-      return `<div class="pep-who"><h2>Hôm nay ai chơi?</h2>
-        <div class="pep-tabs" role="group" aria-label="Chọn lớp">${classes.map(c=>tab(c.id,c.name,c===klass)).join('')}${classes.length ? tab('none','Không dùng tên',!klass) : ''}
-          <a href="#class/new/${game}">＋ Thêm lớp</a></div>
+      return `<div class="pep-who"><h2>Who is playing today?</h2>
+        <div class="pep-tabs" role="group" aria-label="Choose a class">${classes.map(c=>tab(c.id,c.name,c===klass)).join('')}${classes.length ? tab('none','No names',!klass) : ''}
+          <a href="#class/new/${game}">＋ Add a class</a></div>
         ${klass ? `<p class="pep-att" role="status">${attendance()}</p>
           <div class="pep-chips">${klass.pupils.map(p=>`<button data-act="away" data-id="${esc(p.id)}" aria-pressed="${!away.has(p.id)}">${esc(p.name)}</button>`).join('')}</div>
-          <div class="pep-tools"><a class="btn ghost sm" href="#class/${esc(klass.id)}/${game}">${UI.icon('edit',15)} Sửa danh sách</a>
-            <button class="btn ghost sm" data-act="allhere" ${here().length===klass.pupils.length?'hidden':''}>Cả lớp có mặt</button></div>` :
-          `<label class="pep-size">Số học sinh<input type="number" min="3" max="60" value="${size}" data-option="size"></label>
-          <p class="pep-att">${classes.length ? 'Các em được gọi theo số thứ tự.' : 'Các em được gọi theo số. Muốn gọi bằng tên thì bấm <b>Thêm lớp</b>, chỉ phải nhập một lần.'}</p>`}
+          <div class="pep-tools"><a class="btn ghost sm" href="#class/${esc(klass.id)}/${game}">${UI.icon('edit',15)} Edit list</a>
+            <button class="btn ghost sm" data-act="allhere" ${here().length===klass.pupils.length?'hidden':''}>Everybody is here</button></div>` :
+          `<label class="pep-size">Number of players<input type="number" min="3" max="60" value="${size}" data-option="size"></label>
+          <p class="pep-att">${classes.length ? 'Players are called by number.' : 'Players are called by number. To use names, press <b>Add a class</b>. You only do it once.'}</p>`}
         <div class="pep-split">${sum}</div></div>`;
     }
     // Refresh the numbers in place, so the names do not jump under the finger.
@@ -105,7 +105,7 @@ window.Lobby = (function(){
   // a few big pictures, [art, text] each.
   const say = word => `<q lang="en">${word}</q>`;
   const steps = list => `<ol class="how-steps n${list.length}">${list.map(([art, text], i) => `<li><div class="how-art" aria-hidden="true">${art}</div><p><b>${i+1}</b><span>${text}</span></p></li>`).join('')}</ol>`;
-  const explain = list => `<section class="pep-result how"><h2>Cách chơi</h2>${steps(list)}
-    <div class="pep-actions"><button class="btn go lg" data-act="go">${UI.icon('play')} Bắt đầu <kbd>Space</kbd></button></div></section>`;
+  const explain = list => `<section class="pep-result how"><h2>How to play</h2>${steps(list)}
+    <div class="pep-actions"><button class="btn go lg" data-act="go">${UI.icon('play')} Start <kbd>Space</kbd></button></div></section>`;
   return { open, useClass, pairUp, esc, say, steps, explain };
 })();

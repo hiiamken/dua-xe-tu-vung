@@ -1,6 +1,7 @@
 /* =====================================================================
    FX — confetti bursts and a fireworks finale on one full-screen canvas.
-   FX.burst(x,y,color) for a correct answer, FX.show() for the winner.
+   FX.burst(x,y,color) for a correct answer, FX.show() for the winner,
+   FX.show(true) a short one, when there are many winners.
    ===================================================================== */
 window.FX = (function(){
   'use strict';
@@ -50,11 +51,11 @@ window.FX = (function(){
   return {
     burst(x, y, color){ emit(x, y, 28, 7, color ? [color, '#ffffff', '#ffd93d'] : null); },
     firework(){ const c = COLORS[(Math.random() * COLORS.length) | 0]; emit(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .3), 70, 10, [c, '#ffffff']); },
-    show(){
-      ensure(); rain(52);                       // ~7s of dense falling confetti
+    show(brief){
+      ensure(); clearInterval(fwTimer); rain(brief ? 16 : 52);                       // ~7s of dense falling confetti
       if(RM){ this.firework(); return; }
       emit(0, innerHeight * .78, 48, 13, null); emit(innerWidth, innerHeight * .78, 48, 13, null); // opening side cannons
-      let n = 0; fwTimer = setInterval(() => { this.firework(); if(Math.random() < .6) this.firework(); if(++n > 22) clearInterval(fwTimer); }, 300); // ~7s of fireworks
+      let n = 0; fwTimer = setInterval(() => { this.firework(); if(Math.random() < .6) this.firework(); if(++n > (brief ? 7 : 22)) clearInterval(fwTimer); }, 300); // ~7s of fireworks
     },
     clear(){ clearInterval(rainTimer); clearInterval(fwTimer); parts = []; if(cx) cx.clearRect(0, 0, innerWidth, innerHeight); running = false; cancelAnimationFrame(raf); }
   };

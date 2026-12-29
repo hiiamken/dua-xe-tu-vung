@@ -319,5 +319,5 @@ window.Film = (function(){
     // "reduce motion": nothing moves until she asks for it
     if(o.moving) run(); else { paint(film(14600)); play.hidden = false; }
   }
-  return { page, start, picture, painter, END };
+  return { page, start, picture, painter, END, pals };
 })();

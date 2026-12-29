@@ -16,7 +16,7 @@ window.Pepper = (function(){
       <path d="M40 43L27 32m18-6-4-12M32 59l-15-2" stroke="#ffa623" stroke-width="7"/>
     </g></svg>`;
 
-  const labels = [['🐯','Hổ','#ac4609','#ffedd3'],['🐳','Cá voi','#175bb3','#dff2ff'],['🐸','Ếch','#107559','#dff9e8']];
+  const labels = [['🐯','Tiger','#ac4609','#ffedd3'],['🐳','Whale','#175bb3','#dff2ff'],['🐸','Frog','#107559','#dff9e8']];
   const foxy = `<svg class="pep-face" viewBox="0 0 120 112" aria-hidden="true"><g stroke="#4a1f0c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
     <path d="M18 52 12 8q0-6 6-3l28 20M102 52l6-44q0-6-6-3L74 25" fill="#f2701d"/><path d="M22 34 20 16l14 11M98 34l2-18-14 11" fill="#ffd9b8" stroke="none"/>
     <path d="M60 20c30 0 46 18 46 40 0 26-26 46-46 46S14 86 14 60c0-22 16-40 46-40Z" fill="#ff8a35"/>
@@ -28,7 +28,7 @@ window.Pepper = (function(){
     <ellipse cx="38" cy="58" rx="13" ry="16" transform="rotate(24 38 58)" fill="#2b3556" stroke="none"/><ellipse cx="82" cy="58" rx="13" ry="16" transform="rotate(-24 82 58)" fill="#2b3556" stroke="none"/>
     <path d="M40 56v4M80 56v4" stroke="#fff" stroke-width="8"/><path d="M53 76q7-4 14 0-2 8-7 8t-7-8Z" fill="#1c2440"/><path d="M51 90q4.5 5 9 0 4.5 5 9 0" fill="none"/>
     <path d="M24 78h7M89 78h7" stroke="#ff9db0" stroke-width="8"/></g></svg>`;
-  const duo = [[foxy,'#a8400a','#ff8f3f'],[panda,'#0d56a6','#38a9f2']];
+  const duo = [['#a8400a','#ff8f3f'],['#0d56a6','#38a9f2']];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[c]));
@@ -36,7 +36,7 @@ window.Pepper = (function(){
   function match(words, count, size){
     const pile = Words.deck(words), draw = () => Words.show(pile());
     const teams = labels.slice(0,count).map(([icon,name,ink,bg],i) => ({
-      icon, name:count === 1 ? 'Cả lớp' : name, ink, bg, score:0, burns:0,
+      icon, name:count === 1 ? 'Whole class' : name, ink, bg, score:0, burns:0,
       seat:1, size:Math.floor(size/count) + Number(i < size%count)
     }));
     let current = 0, card = draw(), turn = 1, round = 1, finished = false;
@@ -62,9 +62,9 @@ window.Pepper = (function(){
   // A finished pair can play again: redo(i) drops its result, and afterwards the
   // match goes on with the first pair that has none.
   function duel(words, list){
-    const pile = Words.deck(words), draw = () => Words.show(pile()), pairs = list.length, results = [];
+    const pile = Words.deck(words), draw = () => Words.show(pile()), pairs = list.length, results = [], animals = Cast.deal();
     const seat = p => list[p].map((n,i) => ({
-      icon:duo[i][0], ink:duo[i][1], bg:duo[i][2], name:'Bạn số '+n, seat:n, score:0, burns:0
+      icon:animals.pair(...list[p])[i].face, ink:duo[i][0], bg:duo[i][1], name:'Player '+n, seat:n, score:0, burns:0
     }));
     let teams, current, card, at;
     const sit = p => { at = p; pile.fresh(); teams = seat(p); current = 0; card = draw(); };
@@ -87,7 +87,7 @@ window.Pepper = (function(){
   function prompt(word, mode){
     const vi = esc(String(word.vi ?? '').trim());
     if(mode === 'picture' && word.img?.u){
-      return `<img class="pep-photo" src="${esc(word.img.u)}" referrerpolicy="no-referrer" alt="Hình gợi ý">`;
+      return `<img class="pep-photo" src="${esc(word.img.u)}" referrerpolicy="no-referrer" alt="Picture clue">`;
     }
     if(mode === 'picture' && word.pic){
       const group = word.en === 'fruit' || word.en === 'thing';
@@ -140,11 +140,11 @@ window.Pepper = (function(){
     const music = () => Sound.music(!muted && phase === 'live', 'chase');
     function header(){
       return `<header class="pep-header">
-        <button class="iconbtn" data-act="back" aria-label="Quay lại">${UI.icon('back')}</button>
-        <h1>Chuyền ớt</h1>
-        ${pairs() && ['ready','count','live','paused'].includes(phase) ? `<strong class="pep-count">Cặp ${game.round}/${game.pairs}</strong>` : ''}
-        <button class="iconbtn" data-act="mute" aria-label="${muted?'Bật âm thanh':'Tắt âm thanh'}">${muted?'🔇':UI.icon('sound')}</button>
-        ${document.fullscreenEnabled ? `<button class="iconbtn" data-act="full" aria-label="Toàn màn hình">${UI.icon('expand')}</button>` : ''}
+        <button class="iconbtn" data-act="back" aria-label="Back">${UI.icon('back')}</button>
+        <h1>Hot Pepper</h1>
+        ${pairs() && ['ready','count','live','paused'].includes(phase) ? `<strong class="pep-count">Pair ${game.round}/${game.pairs}</strong>` : ''}
+        <button class="iconbtn" data-act="mute" aria-label="${muted?'Sound on':'Sound off'}">${muted?'🔇':UI.icon('sound')}</button>
+        ${document.fullscreenEnabled ? `<button class="iconbtn" data-act="full" aria-label="Full screen">${UI.icon('expand')}</button>` : ''}
       </header>`;
     }
     function render(body){
@@ -154,38 +154,38 @@ window.Pepper = (function(){
       return items.map((item,i)=>`<option value="${i}" ${i===value?'selected':''}>${esc(item)}</option>`).join('');
     }
     function rules(){
-      const look = 'Ai giữ ớt thì nhìn thẻ và <b>nói to từ tiếng Anh</b>.';
-      if(pairs()) return [['Bốc thăm <b>ghép cặp</b>. Hai bạn lên bảng, đứng hai bên.'],[look],
-        ['Nói đúng thì <b>chuyền ớt</b> sang bạn kia.'],['Ớt nổ bất ngờ. Ai <b>đang giữ ớt là thua</b>, rồi đến cặp tiếp theo.']];
-      if(solo()) return [[lobby.klass ? 'Trò chơi gọi tên lần lượt từng bạn.' : 'Các bạn lần lượt theo số, từ bạn số 1.'],[look],
-        ['Nói đúng thì <b>cả lớp được 1 điểm</b>, chuyền cho bạn sau.'],[`Ớt nổ thì thẻ đó không có điểm. Chơi hết ${words().length} thẻ, không ai bị loại.`]];
-      return [[lobby.klass ? 'Bốc thăm <b>chia đội</b>. Trò chơi gọi tên từng bạn.' : 'Đánh số các bạn trong <b>từng đội</b> từ 1.'],[look],
-        ['Nói đúng: được 1 điểm, <b>chuyền ớt</b> sang đội kế tiếp.'],['Ớt nổ: đội đang giữ mất 1 ❤️. Hết 3 ❤️ thì dừng. <b>Đội còn lại cuối cùng thắng.</b>']];
+      const look = 'Hold the pepper? Look at the card and <b>say the word</b>.';
+      if(pairs()) return [['We <b>draw the pairs</b>. Two players come to the board.'],[look],
+        ['Correct? <b>Pass the pepper</b> to your friend.'],['The pepper pops! <b>Who is holding it</b> loses. Next pair!']];
+      if(solo()) return [[lobby.klass ? 'The game calls one name at a time.' : 'One player at a time. Player 1 goes first.'],[look],
+        ['Correct? <b>The class gets 1 point</b>. Next player!'],[`If the pepper pops, no point for that card. Play all ${words().length} cards. Nobody is out.`]];
+      return [[lobby.klass ? 'We <b>draw the teams</b>. The game calls the names.' : 'Count the players in <b>each team</b> from 1.'],[look],
+        ['Correct: 1 point. <b>Pass the pepper</b> to the next team.'],['Pop! That team loses 1 ❤️. No ❤️ left? You are out. <b>The last team wins.</b>']];
     }
     // the same rules as pictures, for the teacher to explain on the big screen
     function how(){
-      const people = pairs() ? foxy+panda : solo() ? '<i>🙌</i>' : labels.slice(0,count).map(x=>`<i>${x[0]}</i>`).join('');
-      const [a,b] = pairs() ? [foxy,panda] : solo() ? ['<i>🙋</i>','<i>🙋</i>'] : labels.slice(0,2).map(x=>`<i>${x[0]}</i>`);
+      const [one,two] = Cast.two().map(c => c.face), people = pairs() ? one+two : solo() ? '<i>🙌</i>' : labels.slice(0,count).map(x=>`<i>${x[0]}</i>`).join('');
+      const [a,b] = pairs() ? [one,two] : solo() ? ['<i>🙋</i>','<i>🙋</i>'] : labels.slice(0,2).map(x=>`<i>${x[0]}</i>`);
       const art = [people, `<em>🍎</em>${Lobby.say('apple!')}`, `${a}<u>${mascot}</u>${b}`, `<span class="how-bang">${mascot}</span>`];
       return Lobby.explain(rules().map(([text],i) => [art[i],text]));
     }
     function who(){
       const tag = text => `<strong>${text}</strong>`;
-      if(pairs()) return tag(`${total()} bạn, mỗi bạn ${times} lần: ${Math.ceil(total()*times/2)} cặp`) +
-        (total()*times%2 ? tag('Lẻ 1 lượt: một bạn được chơi thêm') : '');
-      return Array.from({length:count},(_,i)=>tag((solo()?'🙌 Cả lớp':labels[i][0]+' '+labels[i][1])+' · '+(Math.floor(total()/count)+Number(i<total()%count))+' bạn')).join('');
+      if(pairs()) return tag(`${total()} players, ${times} ${times>1?'games':'game'} each: ${Math.ceil(total()*times/2)} pairs`) +
+        (total()*times%2 ? tag('One player gets an extra game') : '');
+      return Array.from({length:count},(_,i)=>tag((solo()?'🙌 Whole class':labels[i][0]+' '+labels[i][1])+' · '+(Math.floor(total()/count)+Number(i<total()%count))+' players')).join('');
     }
     // Whose turn it is within a team or the whole class
     function person(t){
-      if(solo()) return called({seat:t.seat,name:'Bạn số '+t.seat});
-      return squads ? esc(names[squads[game.teams.indexOf(t)][t.seat-1]]) : 'Bạn số '+t.seat;
+      if(solo()) return called({seat:t.seat,name:'Player '+t.seat});
+      return squads ? esc(names[squads[game.teams.indexOf(t)][t.seat-1]]) : 'Player '+t.seat;
     }
     function showRules(){
-      quitBox = UI.modal(`<div class="sheet-h"><h2>Luật chơi</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
-        <div class="sheet-b"><div class="pep-scene" aria-hidden="true">${pairs() ? foxy+mascot+panda : solo() ? '<b>🙌</b>'+mascot+'<b>🙌</b>' : `<b>${labels[0][0]}</b>${mascot}${labels.slice(1,count).map(x=>`<b>${x[0]}</b>`).join('')}`}</div>
+      quitBox = UI.modal(`<div class="sheet-h"><h2>Rules</h2><button class="sheet-x" data-x aria-label="Close">×</button></div>
+        <div class="sheet-b"><div class="pep-scene" aria-hidden="true">${pairs() ? Cast.two().map(c => c.face).join(mascot) : solo() ? '<b>🙌</b>'+mascot+'<b>🙌</b>' : `<b>${labels[0][0]}</b>${mascot}${labels.slice(1,count).map(x=>`<b>${x[0]}</b>`).join('')}`}</div>
           <ol class="pep-steps">${rules().map(([text],i)=>`<li><i aria-hidden="true">${i+1}</i><span>${text}</span></li>`).join('')}</ol>
-          <p class="pep-keys">Phím tắt: <kbd>Space</kbd> đúng, chuyền ớt · <kbd>A</kbd> đáp án · <kbd>P</kbd> tạm dừng</p></div>
-        <div class="sheet-f"><button class="btn primary" data-x>Đã hiểu</button></div>`);
+          <p class="pep-keys">Keys: <kbd>Space</kbd> correct, pass · <kbd>A</kbd> answer · <kbd>P</kbd> pause</p></div>
+        <div class="sheet-f"><button class="btn primary" data-x>Got it</button></div>`);
       quitBox.querySelector('.sheet-f [data-x]').focus();
     }
     function recount(){
@@ -194,17 +194,17 @@ window.Pepper = (function(){
     }
     // The draw: everybody sees who meets whom before the first pair comes up.
     function drawPairs(){
-      if(squads) return `<section class="pep-result pep-draw"><h2>Chia đội</h2>
+      if(squads) return `<section class="pep-result pep-draw"><h2>Teams</h2>
         <div class="pep-squads">${game.teams.map((t,i)=>`<div style="--team:${t.ink};--tint:${t.bg}"><h3>${t.icon} ${t.name}</h3><ol>${squads[i].map(n=>`<li>${esc(names[n])}</li>`).join('')}</ol></div>`).join('')}</div>
-        <div class="pep-actions"><button class="btn" data-act="shuffle">${UI.icon('replay')} Chia lại</button>
-          <button class="btn go lg" data-act="begin">Bắt đầu <kbd>Space</kbd></button></div></section>`;
-      return `<section class="pep-result pep-draw"><h2>${listed?'Cặp đấu theo danh sách':'Bốc thăm cặp đấu'}</h2>
-        ${listed ? `<p>Lượt đầu ghép hai em liền nhau trong danh sách${times>1?', các lượt sau ghép ngẫu nhiên':''}.</p>` : ''}
+        <div class="pep-actions"><button class="btn" data-act="shuffle">${UI.icon('replay')} Mix again</button>
+          <button class="btn go lg" data-act="begin">Start <kbd>Space</kbd></button></div></section>`;
+      return `<section class="pep-result pep-draw"><h2>${listed?'Pairs from the class list':'Who plays who?'}</h2>
+        ${listed ? `<p>Round 1 follows the class list${times>1?'. The next rounds are random':''}.</p>` : ''}
         <ol class="pep-pairs">${Array.from({length:game.pairs},(_,i)=>{ const [a,b] = game.seat(i);
-          return `<li style="--i:${Math.min(i,20)}"><b>${i+1}</b><span>${called(a)}</span><i>gặp</i><span>${called(b)}</span></li>`; }).join('')}</ol>
-        <div class="pep-actions"><button class="btn" data-act="shuffle">${UI.icon('replay')} Ghép ngẫu nhiên</button>
-          <button class="btn" data-act="listed" aria-pressed="${listed}">${listed?'✓ ':''}Theo thứ tự danh sách</button>
-          <button class="btn go lg" data-act="begin">Mời cặp 1 lên bảng <kbd>Space</kbd></button></div></section>`;
+          return `<li style="--i:${Math.min(i,20)}"><b>${i+1}</b><span><span class="cast-mini">${a.icon}</span>${called(a)}</span><i>vs</i><span><span class="cast-mini">${b.icon}</span>${called(b)}</span></li>`; }).join('')}</ol>
+        <div class="pep-actions"><button class="btn" data-act="shuffle">${UI.icon('replay')} Mix the pairs</button>
+          <button class="btn" data-act="listed" aria-pressed="${listed}">${listed?'✓ ':''}Use the class list</button>
+          <button class="btn go lg" data-act="begin">Pair 1, come up! <kbd>Space</kbd></button></div></section>`;
     }
     let listed = false;                  // first round as the class list has it
     function shuffle(){
@@ -227,28 +227,28 @@ window.Pepper = (function(){
       phase = 'setup'; settled = 0;
       clearTimeout(timer);
       Sound.stop(); stopVoice(); FX.clear();
-      const kinds = [[0,'🤜🤛','Đấu cặp','2 bạn lên bảng'],[3,'🐯','3 đội','Hổ, Cá voi, Ếch'],[2,'🐳','2 đội','Hổ, Cá voi'],[1,'🙌','Cả lớp','Cùng ghi điểm']];
-      const gist = pairs() ? 'Hai em đấu nhau. Ai đang giữ ớt lúc nổ là thua.' : solo() ? 'Cả lớp cùng ghi điểm, không ai bị loại.' : 'Mỗi đội có 3 ❤️, ớt nổ thì mất 1. Đội còn lại cuối cùng thắng.';
+      const kinds = [[0,'🤜🤛','Pairs','2 players'],[3,'🐯','3 teams','Tiger, Whale, Frog'],[2,'🐳','2 teams','Tiger, Whale'],[1,'🙌','Whole class','Score together']];
+      const gist = pairs() ? 'Two players. Don’t hold the pepper when it pops!' : solo() ? 'The class scores together. Nobody is out.' : 'Each team has 3 ❤️. A pop takes 1. The last team wins.';
       render(`<section class="pep-setup">
         ${lobby.panel(who())}
-        <div class="pep-config"><h2>Chơi thế nào?</h2>
-          <div class="pep-kinds" role="group" aria-label="Cách chơi">${kinds.map(([n,icon,title,sub])=>
+        <div class="pep-config"><h2>Game settings</h2>
+          <div class="pep-kinds" role="group" aria-label="Ways to play">${kinds.map(([n,icon,title,sub])=>
             `<button data-act="kind" data-count="${n}" aria-pressed="${n===count}"><i aria-hidden="true">${icon}</i><b>${title}</b><span>${sub}</span></button>`).join('')}</div>
-          <p class="pep-gist">${gist} <button class="linkbtn" data-act="rules">Xem luật chơi</button></p>
+          <p class="pep-gist">${gist} <button class="linkbtn" data-act="rules">See the rules</button></p>
           <div class="pep-fields">
-            <label>Bộ từ<select data-option="list">${options(sets.map(s=>s.name+' · '+s.words.length+' từ'),list)}</select></label>
-            ${pairs() ? `<label>Mỗi bạn chơi<select data-option="times">${options(['1 lần','2 lần','3 lần','4 lần'],times-1)}</select></label>` : ''}
+            <label>Word set<select data-option="list">${options(sets.map(s=>s.name+' · '+s.words.length+' words'),list)}</select></label>
+            ${pairs() ? `<label>Games per player<select data-option="times">${options(['1 game','2 games','3 games','4 games'],times-1)}</select></label>` : ''}
           </div>
           <div class="pep-fields">
-            <label>Trên thẻ hiện gì?<select data-option="mode">${options(['Hình ảnh','Từ thiếu chữ cái','Nghĩa tiếng Việt'],['picture','blank','vi'].indexOf(mode))}</select></label>
-            <label>Bao lâu thì ớt nổ?<select data-option="speed">${options(['Chậm · 25–40 giây','Vừa · 15–25 giây','Nhanh · 10–15 giây'],speed)}</select></label>
+            <label>What is on the cards?<select data-option="mode">${options(['Pictures','Words with missing letters','Vietnamese meaning'],['picture','blank','vi'].indexOf(mode))}</select></label>
+            <label>When does it pop?<select data-option="speed">${options(['Slow · 25–40 seconds','Medium · 15–25 seconds','Fast · 10–15 seconds'],speed)}</select></label>
           </div>
-          <button class="btn go lg block pep-go" data-act="start" ${total()<least()?'disabled':''}>${UI.icon('play')} Bắt đầu chơi</button>
+          <button class="btn go lg block pep-go" data-act="start" ${total()<least()?'disabled':''}>${UI.icon('play')} Start the game</button>
         </div>
-        <div class="pep-motionbar ${!motion&&reduced()?'ask':''}"><span>${moving() ? 'Hoạt ảnh rung lắc, nổ: đang bật' : !motion ? 'Máy này đang tắt hoạt ảnh nên quả ớt sẽ không rung lắc.' : 'Hoạt ảnh rung lắc, nổ: đang tắt'}</span>
-          <button class="btn sm ${moving()?'':'primary'}" data-act="motion">${moving()?'Tắt hoạt ảnh':'Bật hoạt ảnh'}</button></div>
+        <div class="pep-motionbar ${!motion&&reduced()?'ask':''}"><span>${moving() ? 'Moving pictures are on' : !motion ? 'This computer has moving pictures turned off.' : 'Moving pictures are off'}</span>
+          <button class="btn sm ${moving()?'':'primary'}" data-act="motion">${moving()?'Turn off':'Turn on'}</button></div>
       </section>
-      <details class="pep-list"><summary>Xem trước ${words().length} thẻ</summary>
+      <details class="pep-list"><summary>See the ${words().length} cards</summary>
         <div>${words().map(w=>`<span><b>${esc(w.en)}</b> ${esc(w.vi)}</span>`).join('')}</div>
       </details>`);
     }
@@ -259,8 +259,8 @@ window.Pepper = (function(){
         const out = !solo() && t.burns>=3;
         return `<div style="--team:${t.ink};--tint:${t.bg}" class="${active?'holding':out?'out':''}">
           <strong>${solo()?'🙌':t.icon} ${t.name}</strong>
-          <span>${out?'Đã dừng':solo()?`Thẻ ${game.turn}/${words().length}`:'❤️'.repeat(3-t.burns)+'💥'.repeat(t.burns)}</span>
-          <b>${t.score} điểm</b>
+          <span>${out?'Out':solo()?`Card ${game.turn}/${words().length}`:'❤️'.repeat(3-t.burns)+'💥'.repeat(t.burns)}</span>
+          <b>${t.score} ⭐</b>
         </div>`;
       }).join('')}</div>`;
     }
@@ -274,48 +274,48 @@ window.Pepper = (function(){
       return `<div class="pep-player ${on?'holding':''}" style="--team:${t.ink};--tint:${t.bg}">
         <strong>${called(t)}</strong>
         <div class="pep-hold">${t.icon}${on ? pepper : ''}</div>
-        <b>${!on ? 'Chờ ớt' : getReady() ? 'Cầm ớt trước!' : 'Đang giữ ớt!'}</b><span>${t.score} từ đúng</span></div>`;
+        <b>${!on ? 'Wait' : getReady() ? 'You start!' : 'Hot! Hot!'}</b><span>${t.score} correct</span></div>`;
     }
     // Score sheet beside the game: every duel, who won and who lost.
-    const brief = t => esc(names[t.seat] || 'Bạn '+t.seat);
+    const brief = t => esc(names[t.seat] || 'Player '+t.seat);
     function sheet(){
       const editable = !['count','live','paused'].includes(phase);
 
-      return `<aside class="pep-sheet"><h2>Bảng kết quả</h2>
-        <div class="pep-scroll"><table><thead><tr><th>Cặp</th><th>Thắng</th><th>Thua</th></tr></thead><tbody>${
+      return `<aside class="pep-sheet"><h2>Results</h2>
+        <div class="pep-scroll"><table><thead><tr><th>Pair</th><th>Winner</th><th>2nd</th></tr></thead><tbody>${
         Array.from({length:game.pairs},(_,i)=>{
           const r = game.results[i];
-          if(!r){ const [a,b] = game.seat(i); return `<tr class="${i===game.round-1?'now':'wait'}"><td>${i+1}</td><td colspan="2">${brief(a)} gặp ${brief(b)}</td></tr>`; }
-          return `<tr class="${editable && phase!=='ready' && i===shown?'open':''}"><td>${editable ? `<button data-act="edit" data-pair="${i}" aria-label="Cặp ${i+1}: sửa tên hoặc chơi lại">${i+1}${UI.icon('edit',14)}</button>` : i+1}</td>
+          if(!r){ const [a,b] = game.seat(i); return `<tr class="${i===game.round-1?'now':'wait'}"><td>${i+1}</td><td colspan="2">${brief(a)} vs ${brief(b)}</td></tr>`; }
+          return `<tr class="${editable && phase!=='ready' && i===shown?'open':''}"><td>${editable ? `<button data-act="edit" data-pair="${i}" aria-label="Pair ${i+1}: change names or play again">${i+1}${UI.icon('edit',14)}</button>` : i+1}</td>
             <td class="win">🏆 ${brief(r.win)}</td><td>${brief(r.lose)}</td></tr>`;
         }).join('')}</tbody></table></div>
-        <small>${editable ? 'Bấm số cặp để sửa tên hoặc chơi lại. ' : ''}Bảng này mất khi thoát trò chơi.</small></aside>`;
+        <small>${editable ? 'Press a pair number to change names or play again.' : ''}This table is not saved.</small></aside>`;
     }
     function duelTitle(){
       const r = game.results[shown];
-      if(shown !== newest) return `Cặp ${shown+1}: ${called(r.win)} thắng`;
-      return `${called(r.win)} thắng!`;
+      if(shown !== newest) return `Pair ${shown+1}: ${called(r.win)} wins`;
+      return `${called(r.win)} wins!`;
     }
     function nextLine(done){
-      if(!done) return `Mời lên bảng: <b>${game.teams.map(called).join(' và ')}</b>`;
+      if(!done) return `Next up: <b>${game.teams.map(called).join(' and ')}</b>`;
       const wins = {};
       game.results.forEach(r => { wins[r.win.seat] = (wins[r.win.seat]||0)+1; });
       const most = Math.max(...Object.values(wins));
-      return `Đấu xong! Thắng nhiều nhất (${most} lần): <b>${Object.keys(wins).filter(n=>wins[n]===most).map(n=>called({seat:n,name:'Bạn số '+n})).join(', ')}</b>`;
+      return `All done! Most wins (${most}): <b>${Object.keys(wins).filter(n=>wins[n]===most).map(n=>called({seat:n,name:'Player '+n})).join(', ')}</b>`;
     }
     function duelResult(done){
       const r = game.results[shown], latest = shown === newest;
-      const again = `<button class="btn" data-act="again">${UI.icon('replay')} Chơi lại cặp này</button>`;
+      const again = `<button class="btn" data-act="again">${UI.icon('replay')} Play this pair again</button>`;
       const side = (t,won) => `<label class="${won?'won':'lost'}" style="--tint:${t.bg};--team:${t.ink}">
-        <span class="pep-hold">${t.icon}${won?'<b>🏆</b>':'<b>💥</b>'}</span><strong>${won?'Thắng':'Thua'}</strong>
-        ${!editing ? `<em>${called(t)}</em>` : `<input data-seat="${t.seat}" value="${esc(names[t.seat]||'')}" placeholder="Tên ${esc(t.name.toLowerCase())}" aria-label="Tên bạn ${won?'thắng':'thua'}, số ${t.seat}" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="next">`}</label>`;
+        <span class="pep-hold">${t.icon}${won?'<b>🏆</b>':'<b>💥</b>'}</span><strong>${won?'Winner':'2nd place'}</strong>
+        ${!editing ? `<em>${called(t)}</em>` : `<input data-seat="${t.seat}" value="${esc(names[t.seat]||'')}" placeholder="Name of ${esc(t.name.toLowerCase())}" aria-label="Name of the ${won?'winner':'second'}, player ${t.seat}" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="next">`}</label>`;
       return `<section class="pep-result pep-verdict"><h2>${duelTitle()}</h2>
         <div class="pep-names">${side(r.win,true)}${side(r.lose,false)}</div>
-        ${latest ? `<div class="pep-was"><span>Từ lúc ớt nổ</span>${answer(last.word)}</div>` : ''}
+        ${latest ? `<div class="pep-was"><span>The word when it popped</span>${answer(last.word)}</div>` : ''}
         <p class="pep-next">${nextLine(done)}</p>
-        <div class="pep-actions">${again}${done ? `<button class="btn primary lg" data-act="start">Ván mới</button>
-          <button class="btn ghost" data-act="setup">Đổi cài đặt</button>` :
-          `<button class="btn primary lg" data-act="next">Cặp tiếp theo <kbd>${editing?'Enter':'Space'}</kbd></button>`}</div>
+        <div class="pep-actions">${again}${done ? `<button class="btn primary lg" data-act="start">New game</button>
+          <button class="btn ghost" data-act="setup">Settings</button>` :
+          `<button class="btn primary lg" data-act="next">Next pair <kbd>${editing?'Enter':'Space'}</kbd></button>`}</div>
       </section>`;
     }
     function focusName(){
@@ -323,7 +323,7 @@ window.Pepper = (function(){
       if(editing && matchMedia('(hover:hover) and (pointer:fine)').matches) find('.pep-names input')?.focus({preventScroll:true});
     }
     function hear(){
-      return !muted && window.speechSynthesis ? `<button data-act="hear" aria-label="Nghe phát âm" class="iconbtn">${UI.icon('sound')}</button>` : '';
+      return !muted && window.speechSynthesis ? `<button data-act="hear" aria-label="Listen" class="iconbtn">${UI.icon('sound')}</button>` : '';
     }
     function answer(w){
       return `<div class="pep-answer"><strong lang="en">${esc(w.en)}</strong>${hear()}</div><div class="pep-vi">${esc(w.vi)}</div>`;
@@ -338,45 +338,45 @@ window.Pepper = (function(){
       if(getReady()){
         const ready = phase==='ready';
         body = `<div class="pep-stage pep-duel left">${player(0)}
-            <div class="pep-card pep-ready">${ready ? '<strong>Sẵn sàng?</strong>' : number()}<span><b>${name}</b> cầm ớt trước</span></div>
+            <div class="pep-card pep-ready">${ready ? '<strong>Ready?</strong>' : number()}<span><b>${name}</b> starts</span></div>
             ${player(1)}</div>
-          <p class="pep-hint">${ready ? 'Hai em đứng vào chỗ rồi hãy bấm. Đếm ngược xong mới hiện thẻ.' : 'Đếm xong là ớt bắt đầu cháy!'}</p>
-          <div class="pep-actions">${ready ? '<button class="btn go lg" data-act="ready">Sẵn sàng! <kbd>Space</kbd></button>' : '<button class="btn" data-act="wait">Khoan đã</button>'}</div>`;
+          <p class="pep-hint">${ready ? 'Take your places! The card comes after the countdown.' : 'The pepper gets hot after the countdown!'}</p>
+          <div class="pep-actions">${ready ? '<button class="btn go lg" data-act="ready">Ready! <kbd>Space</kbd></button>' : '<button class="btn" data-act="wait">Wait</button>'}</div>`;
       } else if(phase==='live'){
-        body = `${pairs() ? '' : `<div class="pep-turn" style="color:${t.ink}">${name}<span>Vòng ${game.round}</span></div>`}
+        body = `${pairs() ? '' : `<div class="pep-turn" style="color:${t.ink}">${name}<span>Round ${game.round}</span></div>`}
           <div class="pep-stage ${pairs()?'pep-duel '+(t===game.teams[1]?'right':'left'):''}">
             ${pairs() ? player(0) : pepper}
-            <button class="pep-card" data-act="reveal" aria-label="${revealed?'Ẩn đáp án':'Lật thẻ xem đáp án'}">
+            <button class="pep-card" data-act="reveal" aria-label="${revealed?'Hide the answer':'Turn the card'}">
               ${revealed ? `<strong lang="en">${esc(w.en)}</strong><span class="pep-vi">${esc(w.vi)}</span>` : prompt(w,mode)}
             </button>
             ${pairs() ? player(1) : ''}
           </div>
-          <p class="pep-hint">Nói đúng: bấm <b>nút vàng</b> để chuyền. Nói sai: nói lại, ớt vẫn đang cháy!</p>
+          <p class="pep-hint">Correct: press the <b>yellow button</b>. Wrong: try again, it’s still hot!</p>
           <div class="pep-actions">
-            <button class="btn" data-act="reveal">${revealed?'Ẩn đáp án':'Xem đáp án'}</button>
+            <button class="btn" data-act="reveal">${revealed?'Hide the answer':'Show the answer'}</button>
             ${revealed?hear():''}
-            ${solo()?'':'<button class="btn" data-act="swap">Đổi thẻ</button>'}
-            <button class="btn go lg" data-act="pass">✓ Đúng, chuyền ớt <kbd>Space</kbd></button>
-            <button class="btn" data-act="pause">Ⅱ Tạm dừng</button>
+            ${solo()?'':'<button class="btn" data-act="swap">New card</button>'}
+            <button class="btn go lg" data-act="pass">✓ Correct, pass it! <kbd>Space</kbd></button>
+            <button class="btn" data-act="pause">Ⅱ Pause</button>
           </div>`;
       } else if(phase==='paused'){
-        body = `<section class="pep-result"><h2>Đã tạm dừng</h2><p>${name} đang giữ ớt. Bấm Tiếp tục khi cả lớp sẵn sàng.</p>
-          <button class="btn primary lg" data-act="resume">Tiếp tục</button>
-          ${pairs() ? `<button class="btn" data-act="again">${UI.icon('replay')} Chơi lại cặp này</button>` : ''}
-          <button class="btn ghost" data-act="setup">Kết thúc và về cài đặt</button></section>`;
+        body = `<section class="pep-result"><h2>Paused</h2><p>${name} has the pepper. Press Go on when everybody is ready.</p>
+          <button class="btn primary lg" data-act="resume">Go on</button>
+          ${pairs() ? `<button class="btn" data-act="again">${UI.icon('replay')} Play this pair again</button>` : ''}
+          <button class="btn ghost" data-act="setup">Quit to settings</button></section>`;
       } else if(pairs()){
         body = duelResult(phase==='end');
       } else {
         const done = phase==='end', out = !solo() && last.team.burns>=3;
         const winner = game.teams.find(x=>x.burns<3);
-        const title = done ? (solo() ? `Cả lớp đạt ${t.score}/${words().length} điểm!` : `🏆 Đội ${winner.name} chiến thắng!`) :
-          (solo() ? '💥 Ớt nổ rồi!' : `💥 Đội ${last.team.name} ${out?'dừng chơi':'bị nổ ớt'}!`);
+        const title = done ? (solo() ? `The class got ${t.score}/${words().length} points!` : `🏆 Team ${winner.name} wins!`) :
+          (solo() ? '💥 Pop!' : `💥 Team ${last.team.name} ${out?'is out':'got popped'}!`);
         body = `<section class="pep-result"><h2>${title}</h2>
-          <span>${last.burned?'💥 Ớt nổ ở thẻ':'Thẻ cuối cùng'}</span>${answer(last.word)}
-          ${done ? `<button class="btn primary lg" data-act="start">${UI.icon('replay')} Chơi lại</button>
-            <button class="btn ghost" data-act="setup">Đổi cài đặt</button>` :
-            `<p class="pep-next">Tiếp theo: <b>${name}</b></p>
-              <button class="btn primary lg" data-act="next">Vòng tiếp theo</button>`}
+          <span>${last.burned?'💥 It popped on':'The last card'}</span>${answer(last.word)}
+          ${done ? `<button class="btn primary lg" data-act="start">${UI.icon('replay')} Play again</button>
+            <button class="btn ghost" data-act="setup">Settings</button>` :
+            `<p class="pep-next">Next: <b>${name}</b></p>
+              <button class="btn primary lg" data-act="next">Next round</button>`}
         </section>`;
       }
       render(pairs() ? `<div class="pep-duo ${phase}"><div class="pep-main">${body}</div>${sheet()}</div>` : board()+body);
@@ -431,9 +431,9 @@ window.Pepper = (function(){
     function again(){
       if(phase==='paused'){ game.redo(game.round-1); ready(); return; }
       const i = shown, r = game.results[i];
-      quitBox = UI.modal(`<div class="sheet-h"><h2>Chơi lại cặp ${i+1}?</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
-        <div class="sheet-b"><p class="pep-quit">Kết quả cũ (${called(r.win)} thắng ${called(r.lose)}) sẽ được xoá.</p></div>
-        <div class="sheet-f"><button class="btn ghost" data-x>Giữ kết quả</button><button class="btn primary" data-redo>Chơi lại</button></div>`);
+      quitBox = UI.modal(`<div class="sheet-h"><h2>Play pair ${i+1} again?</h2><button class="sheet-x" data-x aria-label="Close">×</button></div>
+        <div class="sheet-b"><p class="pep-quit">The old result (${called(r.win)} beat ${called(r.lose)}) will be deleted.</p></div>
+        <div class="sheet-f"><button class="btn ghost" data-x>Keep the result</button><button class="btn primary" data-redo>Play again</button></div>`);
       quitBox.querySelector('[data-redo]').onclick = () => { UI.close(quitBox); game.redo(i); ready(); };
       quitBox.querySelector('[data-redo]').focus();
     }
@@ -502,9 +502,9 @@ window.Pepper = (function(){
     }
     // Leaving a match always needs a second, separate confirmation.
     function askQuit(){
-      quitBox = UI.modal(`<div class="sheet-h"><h2>Kết thúc ván chơi?</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
-        <div class="sheet-b"><p class="pep-quit">Điểm của ván này sẽ không được giữ lại.</p></div>
-        <div class="sheet-f"><button class="btn ghost" data-quit>Kết thúc</button><button class="btn primary" data-x>Chơi tiếp</button></div>`);
+      quitBox = UI.modal(`<div class="sheet-h"><h2>Quit the game?</h2><button class="sheet-x" data-x aria-label="Close">×</button></div>
+        <div class="sheet-b"><p class="pep-quit">The score will not be kept.</p></div>
+        <div class="sheet-f"><button class="btn ghost" data-quit>Quit</button><button class="btn primary" data-x>Keep playing</button></div>`);
       quitBox.querySelector('[data-quit]').onclick = () => { UI.close(quitBox); setup(); };
       quitBox.querySelector('.sheet-f [data-x]').focus();
     }
@@ -520,7 +520,7 @@ window.Pepper = (function(){
       }
       if(action==='full'){
         const task = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-        task.catch(()=>UI.toast('Không thể mở toàn màn hình trên thiết bị này.'));
+        task.catch(()=>UI.toast('Full screen does not work on this device.'));
         return;
       }
       if(action==='mute'){
@@ -536,7 +536,7 @@ window.Pepper = (function(){
       if((action==='next' || action==='start') && performance.now()<settled) return;
       if(action==='start' && (phase==='setup'||phase==='end')){
         FX.clear(); Sound.unlock();
-        if(total()<least()){ UI.toast(`Cần ít nhất ${least()} em có mặt.`); return; }
+        if(total()<least()){ UI.toast(`You need at least ${least()} players.`); return; }
         if(phase==='end'){ shuffle(); return; }              // they know the rules by now
         Words.preload(words()); phase = 'how'; draw(); window.scrollTo(0,0);
       } else if(action==='go' && phase==='how'){ shuffle();

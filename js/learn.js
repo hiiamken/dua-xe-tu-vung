@@ -16,10 +16,10 @@ window.Learn = (function(){
     if(!set){ location.hash = '#home'; return; }
     const esc = Lobby.esc, find = q => root.querySelector(q);
     const words = set.words.filter(w => String(w.en || '').trim());
-    const top = `<header class="learn-top"><button class="iconbtn" data-act="back" aria-label="Về trang chủ">${UI.icon('back')}</button><h1>${esc(set.name)}</h1>
-      <button class="btn ghost sm" data-act="edit">${UI.icon('edit', 16)} <span>Sửa từ và hình</span></button>`;
+    const top = `<header class="learn-top"><button class="iconbtn" data-act="back" aria-label="Home">${UI.icon('back')}</button><h1>${esc(set.name)}</h1>
+      <button class="btn ghost sm" data-act="edit">${UI.icon('edit', 16)} <span>Edit words</span></button>`;
     if(!words.length){
-      root.innerHTML = `<main class="learn">${top}</header><section class="learn-card learn-none"><h2>Bộ này chưa có từ nào</h2><button class="btn primary lg" data-act="edit">${UI.icon('plus', 18)} Thêm từ</button></section></main>`;
+      root.innerHTML = `<main class="learn">${top}</header><section class="learn-card learn-none"><h2>No words in this set yet</h2><button class="btn primary lg" data-act="edit">${UI.icon('plus', 18)} Add words</button></section></main>`;
       root.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { location.hash = b.dataset.act === 'edit' ? '#edit/' + set.id : '#home'; });
       return;
     }
@@ -28,35 +28,35 @@ window.Learn = (function(){
     const hush = () => window.speechSynthesis?.cancel();
     const say = () => UI.speak(word().en);
 
-    const switches = [['mix','Ngẫu nhiên'],['voice','Tự phát âm'],['auto','Tự chuyển thẻ'],['hide','Che chữ để đố']];
+    const switches = [['mix','Shuffle'],['voice','Read aloud'],['auto','Autoplay'],['hide','Hide the word']];
     root.innerHTML = `<main class="learn">${top}
-        ${document.fullscreenEnabled ? `<button class="iconbtn" data-act="full" aria-label="Toàn màn hình">${UI.icon('expand')}</button>` : ''}
-        <button class="btn go sm" data-act="play">${UI.icon('play', 16)} Chơi</button></header>
+        ${document.fullscreenEnabled ? `<button class="iconbtn" data-act="full" aria-label="Full screen">${UI.icon('expand')}</button>` : ''}
+        <button class="btn go sm" data-act="play">${UI.icon('play', 16)} Play</button></header>
       <section class="learn-card">
-        <div class="learn-word"><strong lang="en" data-en></strong><button class="iconbtn" data-act="hear" aria-label="Nghe phát âm">${UI.icon('sound', 26)}</button></div>
+        <div class="learn-word"><strong lang="en" data-en></strong><button class="iconbtn" data-act="hear" aria-label="Listen">${UI.icon('sound', 26)}</button></div>
         <div class="learn-pic" data-pic></div>
         <div class="learn-vi" data-vi></div>
-        <button class="btn primary lg learn-open" data-act="open" hidden>Xem từ <kbd>Space</kbd></button>
+        <button class="btn primary lg learn-open" data-act="open" hidden>Show the word <kbd>Space</kbd></button>
       </section>
-      <div class="learn-bar" role="progressbar" aria-label="Đã xem" aria-valuemin="1" aria-valuemax="${words.length}"><i></i></div>
-      <div class="learn-go"><button class="btn lg" data-act="prev">${UI.icon('back', 20)} Trước</button><b data-n></b><button class="btn primary lg" data-act="next"></button></div>
+      <div class="learn-bar" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${words.length}"><i></i></div>
+      <div class="learn-go"><button class="btn lg" data-act="prev">${UI.icon('back', 20)} Back</button><b data-n></b><button class="btn primary lg" data-act="next"></button></div>
       <div class="learn-set">${switches.map(([k, t]) => `<button role="switch" data-on="${k}" aria-checked="${on[k]}"><i></i>${t}</button>`).join('')}</div>
-      <nav class="learn-list" aria-label="Danh sách từ">${words.map((w, i) => `<button lang="en" data-word="${i}">${esc(w.en)}</button>`).join('')}</nav>
+      <nav class="learn-list" aria-label="Word list">${words.map((w, i) => `<button lang="en" data-word="${i}">${esc(w.en)}</button>`).join('')}</nav>
       <p class="learn-from" data-from></p></main>`;
 
     // the word's own pictures; the ready-made emoji only when there is none
     function picture(){
       const w = word(), list = Words.pics(w), box = find('[data-pic]');
-      const plain = () => { box.innerHTML = w.pic ? Pepper.prompt(Object.assign({}, w, { img:null, vi:'' }), 'picture') : `<p>Từ này chưa có hình.</p><button class="btn" data-act="edit">${UI.icon('image', 18)} Chọn hình</button>`; };
+      const plain = () => { box.innerHTML = w.pic ? Pepper.prompt(Object.assign({}, w, { img:null, vi:'' }), 'picture') : `<p>No picture yet.</p><button class="btn" data-act="edit">${UI.icon('image', 18)} Choose a picture</button>`; };
       find('[data-from]').textContent = '';
       if(!list.length){ plain(); return; }
       const im = list[pic % list.length];
-      box.innerHTML = `<img alt="${open ? 'Hình ' + esc(w.en) : 'Hình của từ cần đoán'}" referrerpolicy="no-referrer">${list.length > 1 ? `<button class="btn sm learn-other" data-act="other">${UI.icon('image', 16)} Hình khác</button>` : ''}`;
+      box.innerHTML = `<img alt="${open ? 'Picture of ' + esc(w.en) : 'Picture of the hidden word'}" referrerpolicy="no-referrer">${list.length > 1 ? `<button class="btn sm learn-other" data-act="other">${UI.icon('image', 16)} Another picture</button>` : ''}`;
       const img = box.firstChild; let tries = 0;
       img.onerror = () => { if(++tries < list.length) img.src = list[(pic + tries) % list.length].u; else plain(); };
       img.src = im.u;
       const from = im.s || (/arasaac/.test(im.u) ? 'ARASAAC' : '');
-      if(from && from !== 'Thiết bị') find('[data-from]').textContent = 'Hình: ' + from + (from === 'ARASAAC' ? ' (CC BY-NC-SA)' : '');
+      if(from && from !== 'Thiết bị') find('[data-from]').textContent = 'Picture: ' + from + (from === 'ARASAAC' ? ' (CC BY-NC-SA)' : '');
     }
     function show(){
       const w = word();
@@ -68,7 +68,7 @@ window.Learn = (function(){
       find('[data-n]').textContent = `${at + 1} / ${words.length}`;
       find('.learn-bar').setAttribute('aria-valuenow', at + 1); find('.learn-bar i').style.width = (at + 1) / words.length * 100 + '%';
       find('[data-act=prev]').disabled = !at;
-      find('[data-act=next]').innerHTML = last() ? `${UI.icon('replay', 20)} Học lại` : `Tiếp theo ${UI.icon('play', 18)}`;
+      find('[data-act=next]').innerHTML = last() ? `${UI.icon('replay', 20)} Start again` : `Next ${UI.icon('play', 18)}`;
       root.querySelectorAll('[data-word]').forEach(b => { const now = +b.dataset.word === order[at]; if(now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     }
     function wait(){
@@ -98,8 +98,8 @@ window.Learn = (function(){
     function act(a){
       if(a === 'back') location.hash = '#home';
       else if(a === 'edit') location.hash = '#edit/' + set.id;
-      else if(a === 'play') Games.pick(`Chơi trò nào với “${set.name}”?`, set.id);
-      else if(a === 'full') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => UI.toast('Không thể mở toàn màn hình trên thiết bị này.'));
+      else if(a === 'play') Games.pick(`Which game with “${set.name}”?`, set.id);
+      else if(a === 'full') (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => UI.toast('Full screen does not work on this device.'));
       else if(a === 'hear'){ say(); wait(); }
       else if(a === 'open') reveal();
       else if(a === 'other'){ pic++; picture(); wait(); }

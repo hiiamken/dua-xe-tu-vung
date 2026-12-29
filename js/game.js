@@ -25,7 +25,7 @@ window.Game = (function(){
     const set = Store.get(setId);
     if(!set){ location.hash = '#home'; return; }
     const words = set.words.filter(w => w.en && w.vi);
-    if(words.length < 3){ UI.toast('Bộ từ cần ít nhất 3 từ để chơi.'); location.hash = '#edit/' + set.id; return; }
+    if(words.length < 3){ UI.toast('You need at least 3 words to play.'); location.hash = '#edit/' + set.id; return; }
     Store.setCfg({ lastSet:set.id });
     Sound.unlock();
     buildGame(set, words);
@@ -71,29 +71,30 @@ window.Game = (function(){
     renderBoard();
   }
 
-  const name = t => t === 'blue' ? G.cfg.blue : G.cfg.red;
+  // the names an older copy of the app saved were Vietnamese
+  const name = t => ({ 'Đội Xanh':'Blue Team', 'Đội Đỏ':'Red Team' })[G.cfg[t]] || G.cfg[t];
   const otherT = t => t === 'blue' ? 'red' : 'blue';
 
   /* ---------------- board shell (scorebar stays; only the stage re-renders) ---------------- */
   function renderBoard(){
     const c = G.cfg;
-    const pills = [`${G.turns} lượt/đội`, c.theme === 'tug' ? 'Kéo co' : 'Đua xe', c.dist === 'diff' ? 'Hai đội khác từ' : 'Hai đội cùng từ', c.mode === 'sim' ? 'Cùng lúc' : 'Lần lượt', c.useTime ? 'Tính giờ' : ''].filter(Boolean).map(p => `<span class="pill">${p}</span>`).join('');
+    const pills = [`${G.turns} turns each`, c.theme === 'tug' ? 'Tug of war' : 'Car race', c.dist === 'diff' ? 'Different words' : 'Same words', c.mode === 'sim' ? 'Together' : 'Take turns', c.useTime ? 'Timed' : ''].filter(Boolean).map(p => `<span class="pill">${p}</span>`).join('');
     const tcard = t => `<div class="tcard ${t[0]}" data-tc="${t}"><div class="nm">${esc(name(t))}</div><div class="pt" data-pt="${t}">0</div><div class="tm">⏱ <span data-tm="${t}">00:00</span></div></div>`;
     const mini = c.theme === 'tug'
       ? `<div class="racemini tug"><div class="rope"></div><div class="knot" data-knot>🚩</div></div>`
       : `<div class="racemini"><div class="rfinish"></div><div class="rlane b"><div class="rcar" data-car="blue">${UI.carSVG('#4aa3ff')}</div></div><div class="rlane r"><div class="rcar" data-car="red">${UI.carSVG('#ff6b6b')}</div></div></div>`;
     ROOT.innerHTML = `<div class="gwrap">
       <div class="gtop">
-        <button class="btn ghost" data-home aria-label="Thoát">${UI.icon('back')}<span class="lbl">Thoát</span></button>
+        <button class="btn ghost" data-home aria-label="Quit">${UI.icon('back')}<span class="lbl">Quit</span></button>
         <h1>${esc(G.set.name)}</h1>
-        <button class="btn ghost" data-full aria-label="Toàn màn hình">${UI.icon('expand')}<span class="lbl">Toàn màn hình</span></button>
-        <button class="btn ghost" data-cfg aria-label="Cấu hình">${UI.icon('gear')}<span class="lbl">Cấu hình</span></button>
+        <button class="btn ghost" data-full aria-label="Full screen">${UI.icon('expand')}<span class="lbl">Full screen</span></button>
+        <button class="btn ghost" data-cfg aria-label="Settings">${UI.icon('gear')}<span class="lbl">Settings</span></button>
       </div>
       <div class="arena">
         <div class="scorebar">${tcard('blue')}${mini}${tcard('red')}</div>
         <div class="stage-wrap" data-stage></div>
       </div>
-      <div class="gfoot">${pills}<button class="btn ghost sm" data-replay aria-label="Chơi lại">${UI.icon('replay', 16)}<span>Chơi lại</span></button></div>
+      <div class="gfoot">${pills}<button class="btn ghost sm" data-replay aria-label="Play again">${UI.icon('replay', 16)}<span>Play again</span></button></div>
     </div>`;
     $('[data-home]', ROOT).onclick = () => { leave(); location.hash = '#home'; };
     $('[data-replay]', ROOT).onclick = () => { leave(); play(ROOT, G.set.id); };
@@ -107,7 +108,7 @@ window.Game = (function(){
     try{
       if(!document.fullscreenElement){ (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); }
       else{ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
-    }catch(e){ UI.toast('Trình duyệt không cho bật toàn màn hình.'); }
+    }catch(e){ UI.toast('Full screen does not work here.'); }
   }
 
   function updateScores(){
@@ -135,28 +136,28 @@ window.Game = (function(){
     return q.img
       ? `<div class="q-media"><img alt="" referrerpolicy="no-referrer" decoding="async" src="${esc(q.img.u)}"></div>`
       : q.x.pic ? `<div class="q-media art">${Pepper.prompt(Object.assign({}, q.x, { img:null }), 'picture')}</div>`
-      : `<div class="q-media vi"><small>Nghĩa tiếng Việt</small><b>${esc(q.x.vi)}</b></div>`;
+      : `<div class="q-media vi"><small>In Vietnamese</small><b>${esc(q.x.vi)}</b></div>`;
   }
   function optsHTML(q, active){
     return `<div class="opts">${q.options.map((o, i) => `<button class="opt-btn o${i}" data-opt="${i}" ${active ? '' : 'disabled'}><span class="k">${K[i]}</span><span class="w">${esc(o.en)}</span></button>`).join('')}</div>`;
   }
-  function banner(t){ return `<div class="turn-banner ${t[0]}">Lượt của <b>${esc(name(t))}</b></div>`; }
+  function banner(t){ return `<div class="turn-banner ${t[0]}"><b>${esc(name(t))}</b>, your turn!</div>`; }
 
   // shown before the race starts, for the teacher to explain
   function howTo(){
     const tug = G.cfg.theme === 'tug', car = `<span class="how-car">${UI.carSVG('#4aa3ff')}</span>`;
     return Lobby.steps([
-      ['<em>🍎</em>', G.cfg.mode === 'sim' ? 'Hai đội cùng chơi, mỗi đội <b>nhìn hình</b> của mình.' : 'Hai đội thay phiên nhau. Đến lượt thì <b>nhìn hình</b>.'],
-      ['<span class="how-opts"><s>banana</s><s class="on">apple ✓</s><s>pear</s></span>', 'Chọn <b>từ tiếng Anh đúng</b>.'],
-      tug ? ['<i>💪</i><i>🚩</i>', 'Đúng thì <b>kéo cờ về phía mình</b>. Đội nào kéo được nhiều hơn là thắng!']
-        : [car + '<i>🏁</i>', 'Đúng thì <b>xe chạy tới</b>. Đội nào chạy xa hơn là thắng!']
+      ['<em>🍎</em>', G.cfg.mode === 'sim' ? 'Both teams play. <b>Look at your picture</b>.' : 'Take turns. Your turn? <b>Look at the picture</b>.'],
+      ['<span class="how-opts"><s>banana</s><s class="on">apple ✓</s><s>pear</s></span>', 'Choose <b>the right word</b>.'],
+      tug ? ['<i>💪</i><i>🚩</i>', 'Correct? <b>Pull the flag</b> to your side. Pull more to win!']
+        : [car + '<i>🏁</i>', 'Correct? <b>Your car moves</b>. Go further to win!']
     ]);
   }
 
   function renderStage(){
     const wrap = $('[data-stage]'); if(!wrap) return;
     if(G.phase === 'start'){
-      wrap.innerHTML = `<div class="stage start"><div class="startbox how"><h2>Cách chơi</h2>${howTo()}<button class="btn go lg" data-start>${UI.icon('play', 20)} Bắt đầu</button></div></div>`;
+      wrap.innerHTML = `<div class="stage start"><div class="startbox how"><h2>How to play</h2>${howTo()}<button class="btn go lg" data-start>${UI.icon('play', 20)} Start</button></div></div>`;
       $('[data-start]', wrap).onclick = begin;
       return;
     }
@@ -169,7 +170,7 @@ window.Game = (function(){
 
   function renderSim(wrap){
     const half = t => { const s = G[t], q = s.q[s.i], active = !s.answered && s.i < G.turns;
-      if(s.i >= G.turns) return `<div class="stage ${t[0]} half done"><div class="emptybox">🏁<b>${esc(name(t))} đã xong</b></div></div>`;
+      if(s.i >= G.turns) return `<div class="stage ${t[0]} half done"><div class="emptybox">🏁<b>${esc(name(t))} is done!</b></div></div>`;
       return `<div class="stage ${t[0]} half" data-half="${t}">${banner(t)}<div class="q-col">${mediaHTML(q)}${optsHTML(q, active)}</div></div>`; };
     wrap.innerHTML = `<div class="stage-pair">${half('blue')}${half('red')}</div>`;
     ['blue', 'red'].forEach(t => { const el = $(`[data-half="${t}"]`, wrap); if(el && !G[t].answered) bindOpts(el, t); });
@@ -214,21 +215,21 @@ window.Game = (function(){
   /* ---------------- winner ---------------- */
   function endGame(){
     G.phase = 'done'; stopTick(); Sound.stop(); updateScores(); updateTrack();
-    const wrap = $('[data-stage]'); if(wrap) wrap.innerHTML = `<div class="stage"><div class="emptybox">🎉<b>Hết giờ chơi!</b></div></div>`;
+    const wrap = $('[data-stage]'); if(wrap) wrap.innerHTML = `<div class="stage"><div class="emptybox">🎉<b>Time’s up!</b></div></div>`;
     const b = G.blue, r = G.red, c = G.cfg;
     let winner;
     if(b.score !== r.score) winner = b.score > r.score ? 'blue' : 'red';
     else if(c.useTime && b.time !== r.time) winner = b.time < r.time ? 'blue' : 'red';
     else winner = 'tie';
     Sound.fanfare(); FX.show();
-    const sub = winner === 'tie' ? (c.useTime ? 'Hai đội bằng điểm và bằng cả thời gian!' : 'Hai đội hoà điểm!') : (b.score === r.score ? 'Thắng nhờ nhanh hơn ⏱' : 'Về đích trước! 🎉');
+    const sub = winner === 'tie' ? (c.useTime ? 'Same points and same time!' : 'Same points!') : (b.score === r.score ? 'Faster by time ⏱' : 'First to the finish! 🎉');
     const col = t => `<div class="c ${t[0]} ${winner !== 'tie' && winner !== t ? 'lose' : ''}"><div class="nm">${esc(name(t))}</div><div class="pt">${G[t].score}</div><small>⏱ ${fmt(G[t].time)}</small></div>`;
     const ov = document.createElement('div'); ov.className = 'winner';
     ov.innerHTML = `<div class="card"><div class="trophy">${winner === 'tie' ? '🤝' : '🏆'}</div>
-      <h2>${winner === 'tie' ? 'Hoà rồi!' : esc(name(winner)) + ' thắng!'}</h2>
+      <h2>${winner === 'tie' ? 'It’s a tie!' : esc(name(winner)) + ' wins!'}</h2>
       <p class="sub">${sub}</p>
       <div class="fin">${col('blue')}${col('red')}</div>
-      <div class="win-btns"><button class="btn go lg" data-again>${UI.icon('replay', 20)} Chơi lại</button><button class="btn ghost" data-new>Đổi bộ từ</button></div></div>`;
+      <div class="win-btns"><button class="btn go lg" data-again>${UI.icon('replay', 20)} Play again</button><button class="btn ghost" data-new>Another word set</button></div></div>`;
     document.body.appendChild(ov);
     $('[data-again]', ov).onclick = () => { ov.remove(); FX.clear(); play(ROOT, G.set.id); };
     $('[data-new]', ov).onclick = () => { ov.remove(); leave(); location.hash = '#home'; };
@@ -239,18 +240,18 @@ window.Game = (function(){
     const c = Store.cfg();
     const seg = (n, val, opts) => `<div class="seg" data-seg="${n}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${val === v}" class="${val === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const sw = (n, on, label) => `<button class="sw ${on ? 'on' : ''}" data-sw="${n}" role="switch" aria-checked="${on}" aria-label="${label}"></button>`;
-    const m = UI.modal(`<div class="sheet-h"><h2>Cấu hình</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div>
+    const m = UI.modal(`<div class="sheet-h"><h2>Settings</h2><button class="sheet-x" data-x aria-label="Close">×</button></div>
       <div class="sheet-b">
-        <div class="opt"><div class="rh"><div><h4>Số lượt mỗi đội</h4><p>Để trống thì chơi hết các từ trong bộ.</p></div><input class="num" data-turns type="number" min="0" max="99" value="${c.turns || ''}" placeholder="hết" aria-label="Số lượt mỗi đội"></div></div>
-        <div class="opt"><div class="rh"><div><h4>Kiểu chơi</h4><p>Thay phiên nhau, hoặc hai đội trả lời cùng lúc.</p></div>${seg('mode', c.mode, [['turn', 'Lần lượt'], ['sim', 'Cùng lúc']])}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Từ của hai đội</h4><p>Khác nhau: mỗi đội được chia một nửa số từ.</p></div>${seg('dist', c.dist, [['same', 'Giống nhau'], ['diff', 'Khác nhau']])}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Chủ đề</h4><p>Chỉ đổi hình, không đổi luật.</p></div>${seg('theme', c.theme, [['race', 'Đua xe'], ['tug', 'Kéo co']])}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Tính giờ</h4><p>Bằng điểm thì đội nhanh hơn thắng.</p></div>${sw('useTime', c.useTime, 'Tính giờ')}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Nhạc nền</h4><p>Nhạc phát trong lúc chơi.</p></div>${sw('music', c.music, 'Nhạc nền')}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Tiếng hiệu ứng</h4><p>Đúng, sai, chiến thắng.</p></div>${sw('sfx', c.sfx, 'Tiếng hiệu ứng')}</div></div>
-        <div class="opt"><div class="rh"><div><h4>Âm lượng</h4><p>Dùng chung nhạc và hiệu ứng.</p></div><input class="range" data-vol type="range" min="0" max="100" value="${Math.round(c.vol * 100)}" aria-label="Âm lượng"></div></div>
+        <div class="opt"><div class="rh"><div><h4>Turns per team</h4><p>Leave it empty to play every word.</p></div><input class="num" data-turns type="number" min="0" max="99" value="${c.turns || ''}" placeholder="all" aria-label="Turns per team"></div></div>
+        <div class="opt"><div class="rh"><div><h4>How to play</h4><p>One team after the other, or both together.</p></div>${seg('mode', c.mode, [['turn', 'Take turns'], ['sim', 'Together']])}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Words</h4><p>Different: each team gets half of the words.</p></div>${seg('dist', c.dist, [['same', 'Same'], ['diff', 'Different']])}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Theme</h4><p>Changes the picture, not the rules.</p></div>${seg('theme', c.theme, [['race', 'Car race'], ['tug', 'Tug of war']])}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Timer</h4><p>With equal points the faster team wins.</p></div>${sw('useTime', c.useTime, 'Timer')}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Music</h4><p>Plays during the game.</p></div>${sw('music', c.music, 'Music')}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Sound effects</h4><p>Correct, wrong, winner.</p></div>${sw('sfx', c.sfx, 'Sound effects')}</div></div>
+        <div class="opt"><div class="rh"><div><h4>Volume</h4><p>For music and effects.</p></div><input class="range" data-vol type="range" min="0" max="100" value="${Math.round(c.vol * 100)}" aria-label="Volume"></div></div>
       </div>
-      <div class="sheet-f"><button class="btn ghost" data-x>Đóng</button><button class="btn primary" data-apply>Áp dụng &amp; chơi lại</button></div>`);
+      <div class="sheet-f"><button class="btn ghost" data-x>Close</button><button class="btn primary" data-apply>Save &amp; play again</button></div>`);
     const draft = {};
     $$('[data-seg]', m).forEach(g => g.onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return; $$('button', g).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draft[g.dataset.seg] = b.dataset.v; });
     $$('[data-sw]', m).forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); draft[b.dataset.sw] = on; });

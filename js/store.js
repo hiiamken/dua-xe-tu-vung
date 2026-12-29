@@ -50,7 +50,7 @@ window.Store = (function(){
     save(set){ const list = seedIfEmpty(); const i = list.findIndex(s => s.id === set.id); set.updated = Date.now(); if(i < 0) list.unshift(set); else list[i] = set; const ok = persist(list); fire(); return ok; },
     remove(id){ persist(seedIfEmpty().filter(s => s.id !== id)); fire(); },
     newWord(en, vi){ return { id:uid(), en:(en||'').trim(), vi:(vi||'').trim(), img:null }; },
-    cfg(){ return Object.assign({ turns:0, dist:'same', mode:'turn', peek:false, useTime:true, theme:'race', music:true, sfx:true, vol:0.6, blue:'Đội Xanh', red:'Đội Đỏ', lastSet:null }, read(K_CFG, {})); },
+    cfg(){ return Object.assign({ turns:0, dist:'same', mode:'turn', peek:false, useTime:true, theme:'race', music:true, sfx:true, vol:0.6, blue:'Blue Team', red:'Red Team', lastSet:null }, read(K_CFG, {})); },
     setCfg(patch){ const c = Object.assign(this.cfg(), patch); write(K_CFG, c); fire(); return c; },
 
     // ----- class lists -----

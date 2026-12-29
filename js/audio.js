@@ -1,8 +1,8 @@
 /* =====================================================================
    Sound — a cheerful backing loop and game effects, synthesised in the
-   browser with the Web Audio API. The one audio file is the Chuyền ớt tune
-   (audio/chuyen-ot.mp3, "Happy Kids" by the_mountain, Pixabay); if it cannot
-   be played, a synthesised chase tune takes over.
+   browser with the Web Audio API. Recorded are the tunes (FILES, below; if one
+   cannot be played, a synthesised tune takes over) and the claps, cheers, drum
+   and whistle of the pair games (CLIPS, from Mixkit).
    Volume and on/off come from Store.cfg().
    ===================================================================== */
 window.Sound = (function(){
@@ -55,19 +55,32 @@ window.Sound = (function(){
     g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
     o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .02);
   }
+  // The tunes: `chase` is Chuyền ớt, `play` the pair games (js/duel.js). To change one, change its file here.
+  // chuyen-ot.mp3 is "Happy Kids" by the_mountain, nhac-choi.mp3 "Monkey Game" by danyvin, both Pixabay.
+  const FILES = { chase:'audio/chuyen-ot.mp3', play:'audio/nhac-choi.mp3' };
+  const CLIPS = { clap:'audio/vo-tay.mp3', cheer:'audio/reo-ho.mp3', drum:'audio/trong.mp3', whistle:'audio/coi.mp3' };
   // The recorded tune. It speeds up with the heat (same pitch) and carries on
   // from where it stopped, so every round does not start with the same bars.
   const RATE = [1, 1.15, 1.32], TRACK_GAIN = .6;
-  let track = null;
-  function prepare(){
-    if(track) return;
-    track = new Audio('audio/chuyen-ot.mp3'); track.loop = true; track.preload = 'auto';
+  let track = null, low = false;
+  const tracks = {}, clips = {};
+  const loud = () => Math.min(1, cfg().vol * TRACK_GAIN) * (low ? .16 : 1);
+  function prepare(tune){
+    const file = FILES[tune || 'chase'];
+    if(!tracks[file]){ tracks[file] = new Audio(file); tracks[file].loop = true; tracks[file].preload = 'auto'; }
+    track = tracks[file];
+  }
+  function clip(name, gain){
+    if(!cfg().sfx) return;
+    const a = clips[name] = clips[name] || new Audio(CLIPS[name]);
+    a.volume = Math.min(1, cfg().vol * (gain || 1)); a.currentTime = 0; a.play().catch(() => {});
   }
   function playTrack(){
-    prepare();
-    track.volume = Math.min(1, cfg().vol * TRACK_GAIN); track.playbackRate = RATE[heat];
+    const mine = theme;
+    prepare(mine);
+    track.volume = loud(); track.playbackRate = RATE[heat];
     track.play().catch(e => {
-      if(e.name === 'AbortError' || !playing || theme !== 'chase') return;   // paused again before it began
+      if(e.name === 'AbortError' || !playing || theme !== mine) return;      // paused again before it began
       nextT = AC.currentTime + .1; clearTimeout(timer); schedule();
     });
   }
@@ -106,11 +119,21 @@ window.Sound = (function(){
     setVol(v){ if(master) master.gain.setTargetAtTime(v, (AC || {}).currentTime || 0, .02); },
     music(on, tune){
       if(on && !cfg().music) on = false;
-      if(on){ if(playing || !ctx()) return; resume(); playing = true; theme = tune || 'race'; heat = step = 0; leadI = bassI = 0; leadBeat = bassBeat = pos = 0; nextT = AC.currentTime + .1; if(theme === 'chase') playTrack(); else schedule(); }
+      if(on){ if(playing || !ctx()) return; resume(); playing = true; theme = tune || 'race'; heat = step = 0; leadI = bassI = 0; leadBeat = bassBeat = pos = 0; nextT = AC.currentTime + .1; if(FILES[theme]) playTrack(); else schedule(); }
       else halt();
     },
     stop(){ halt(); },
     prepare,
+    // softer while a word is being read, so everybody hears it
+    duck(on){ if(on === low) return; low = on; if(track) track.volume = loud(); if(musicG) musicG.gain.setTargetAtTime(on ? .09 : .55, AC.currentTime, .05); },
+    ready(){ Object.keys(CLIPS).forEach(k => { if(!clips[k]){ clips[k] = new Audio(CLIPS[k]); clips[k].preload = 'auto'; } }); },
+    clap(){ clip('clap', .8); }, cheer(){ clip('cheer', 1.1); }, drum(){ clip('drum', 1.2); }, whistle(){ clip('whistle', .8); },
+    hushClips(){ Object.values(clips).forEach(a => a.pause()); },
+    // red, yellow (0, 1): two low beeps; green (2): a high one
+    light(n){ if(!cfg().sfx || !ctx()) return; resume(); const t = AC.currentTime; note(n > 1 ? 1047 : 523, t, n > 1 ? .5 : .2, 'triangle', .4); if(n < 2) thump(t, 130, 50, .16, .4, sfxG); },
+    // a star lands: every star of the same pupil sounds higher
+    star(n){ if(!cfg().sfx || !ctx()) return; resume(); const t = AC.currentTime; [76, 79, 84, 88].forEach((m, i) => note(hz(m + n * 2), t + i * .055, .3, 'triangle', .24)); },
+    pop(n){ if(!cfg().sfx || !ctx()) return; resume(); note(hz(64 + (n || 0) % 14), AC.currentTime, .12, 'triangle', .22); },
     ok(){ if(!cfg().sfx || !ctx()) return; resume(); const t = AC.currentTime; [60, 64, 67, 72].forEach((m, i) => note(hz(m), t + i * .07, .25, 'triangle', .28)); },
     no(){ if(!cfg().sfx || !ctx()) return; resume(); const t = AC.currentTime; note(196, t, .18, 'sawtooth', .2); note(146, t + .12, .3, 'sawtooth', .2); },
     // how hot the pepper is, 0–2: drives the chase tune

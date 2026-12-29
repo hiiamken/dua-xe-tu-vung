@@ -29,31 +29,31 @@ window.Games = (function(){
       <path d="M226 22l-5-14M250 16l3-14M274 24l11-10" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
 
   const list = [
-    { id:'race', cls:'race', title:'Đua xe', text:'Hai đội chọn từ đúng để xe về đích trước.',
+    { id:'race', cls:'race', title:'Car Race', text:'Choose the right word. The faster car wins!',
       art:() => track,
       play(setId){
         const sets = Store.library(), last = Store.cfg().lastSet;
         const set = sets.find(s => s.id === (setId || last)) || sets[0];
         location.hash = '#play/' + set.id;
       } },
-    { id:'pepper', byName:true, cls:'pep-link', title:'Chuyền ớt', text:'Nói đúng thì chuyền. Ai giữ ớt lúc nổ là thua!',
-      art:() => Pepper.faces[0] + Pepper.mascot + Pepper.faces[1],
+    { id:'pepper', byName:true, cls:'pep-link', title:'Hot Pepper', text:'Say it and pass it. Don’t hold it when it pops!',
+      art:() => Cast.get('monkey').face + Pepper.mascot + Cast.get('tiger').face,
       play(setId){ location.hash = '#pepper' + (setId ? '/' + setId : ''); } },
-    { id:'board', byName:true, cls:'tvg', dark:'#17614a', light:'#7fdcb0', title:'Chạy đập số', text:'Nghe từ, chạy lên bảng đập đúng số.',
+    { id:'board', byName:true, cls:'tvg', dark:'#17614a', light:'#7fdcb0', title:'Run and Slap', text:'Listen, run and slap the right number.',
       art:() => Board.art(),
       play(setId){ location.hash = '#board' + (setId ? '/' + setId : ''); } },
     ...TvGames.list,
-    { id:'missing', byName:true, cls:'missing', title:'What is missing?', text:'Nhớ các hình. Hình nào vừa biến mất?',
+    { id:'missing', byName:true, cls:'missing', title:'What is missing?', text:'Remember the pictures. Which one is gone?',
       art:() => cards,
       play(setId){ location.hash = '#missing' + (setId ? '/' + setId : ''); } },
-    { id:'slap', byName:true, cls:'slap', title:'Đập từ', text:'Nghe từ, đập đúng hình. Cần bảng hoặc màn chiếu chạm tới được.',
+    { id:'slap', byName:true, cls:'slap', title:'Slap the Word', text:'Listen and slap the right picture on the board.',
       art:() => slapArt,
       play(setId){ location.hash = '#slap' + (setId ? '/' + setId : ''); } }
   ];
 
   const tint = g => g.dark ? `style="--dark:${g.dark};--light:${g.light}"` : '';
   const tile = (g, extra) => `<span class="game-art" aria-hidden="true">${g.art()}</span><span class="game-txt"><h2>${g.title}</h2>${extra || ''}</span>`;
-  const menu = (some) => `<div class="games">${(some || list).map(g => `<button class="game ${g.cls}" ${tint(g)} data-game="${g.id}">${tile(g, `<p>${g.text}</p><span class="btn go">${UI.icon('play', 18)} Chơi</span>`)}</button>`).join('')}</div>`;
+  const menu = (some) => `<div class="games">${(some || list).map(g => `<button class="game ${g.cls}" ${tint(g)} data-game="${g.id}">${tile(g, `<p>${g.text}</p><span class="btn go">${UI.icon('play', 18)} Play</span>`)}</button>`).join('')}</div>`;
   const showcase = () => `<div class="games show" aria-hidden="true">${list.slice(0, 4).map(g => `<div class="game ${g.cls}" ${tint(g)}>${tile(g)}</div>`).join('')}</div>`;
   function bind(root, setId, before){
     root.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { if(before) before(); list.find(g => g.id === b.dataset.game).play(setId); });
@@ -61,7 +61,7 @@ window.Games = (function(){
   // a word set or a class was chosen first: ask which game to play with it
   function pick(title, setId, fits){
     const name = document.createElement('i'); name.textContent = title;
-    const m = UI.modal(`<div class="sheet-h"><h2>${name.innerHTML}</h2><button class="sheet-x" data-x aria-label="Đóng">×</button></div><div class="sheet-b pick-game">${menu(fits && list.filter(fits))}</div>`);
+    const m = UI.modal(`<div class="sheet-h"><h2>${name.innerHTML}</h2><button class="sheet-x" data-x aria-label="Close">×</button></div><div class="sheet-b pick-game">${menu(fits && list.filter(fits))}</div>`);
     bind(m, setId, () => UI.close(m));
     m.querySelector('[data-game]').focus();
   }

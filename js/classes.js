@@ -14,10 +14,10 @@ window.Classes = (function(){
     .map(x => x.trim().replace(/^\d+\s*[.)\t:-]?\s*/, '').replace(/\s+/g, ' ').slice(0, LEN).trim()).filter(Boolean);
 
   function section(){
-    return `<div class="sec-h"><h2>Lớp học</h2></div>
+    return `<div class="sec-h"><h2>Classes</h2></div>
       <div class="classrow">
-        ${Store.classes().map(c => `<a class="classcard" href="#class/${esc(c.id)}"><b>${esc(c.name)}</b><span>${c.pupils.length} em</span><i>${UI.icon('edit', 16)} Sửa danh sách</i></a>`).join('')}
-        <a class="classcard new" href="#class/new"><b>＋ Thêm lớp</b><span>Nhập tên các em một lần, dùng cho mọi buổi</span></a>
+        ${Store.classes().map(c => `<a class="classcard" href="#class/${esc(c.id)}"><b>${esc(c.name)}</b><span>${c.pupils.length} ${c.pupils.length === 1 ? 'pupil' : 'pupils'}</span><i>${UI.icon('edit', 16)} Edit list</i></a>`).join('')}
+        <a class="classcard new" href="#class/new"><b>＋ Add a class</b><span>Type the names once and use them every time</span></a>
       </div>`;
   }
 

@@ -1,0 +1,26 @@
+/* The animals (js/cast.js). The head sways, the eyes blink; a winner laughs and jumps. */
+.cast{overflow:visible}
+.cast-joy,.cast-wow{opacity:0}
+.won .cast-eyes,.cheer .cast-eyes{opacity:0}
+.won .cast-joy,.won .cast-wow,.cheer .cast-joy,.cheer .cast-wow{opacity:1}
+.cast-body{transform-origin:60px 106px}
+.cast-eyes{transform-origin:60px 60px}
+.pep-motion .cast-eyes{animation:cast-blink 4.3s var(--at,0s) infinite}
+.pep-motion .cast-body{animation:cast-sway 1.9s var(--at,0s) ease-in-out infinite alternate}
+.pep-motion .run .cast-body{animation:cast-run .22s ease-in-out infinite alternate}
+.pep-motion .won .cast-body,.pep-motion .cheer .cast-body{animation:cast-jump .5s var(--at,0s) ease-in-out infinite}
+.pep-motion .won .cast-wow,.pep-motion .cheer .cast-wow{animation:none}
+/* the class watching, half hidden behind the bottom edge */
+.cast-crowd{position:fixed;z-index:-1;left:0;right:0;bottom:-2.6vh;display:flex;justify-content:center;gap:clamp(6px,1.6vw,34px);pointer-events:none}
+.cast-crowd span{width:clamp(44px,9.5vh,100px)}
+/* a small one in front of a name */
+.cast-mini{display:inline-block;vertical-align:middle;width:1.9em;margin:-.3em .3em -.3em 0}
+.pep-pairs .cast-mini{width:38px}
+.duel-half small{font:800 clamp(18px,2.2vw,38px)/1.2 var(--display);background:#ffffffd9;border-radius:99px;padding:2px 20px;margin-top:-8px}
+@keyframes cast-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}
+@keyframes cast-sway{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg) translateY(-2px)}}
+@keyframes cast-run{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-7px)}}
+@keyframes cast-jump{0%,100%{transform:scale(1.05,.95)}50%{transform:translateY(-16px) scale(.97,1.04)}}
+@media(max-width:740px),(max-height:640px){.cast-crowd{display:none}.pep-pairs .cast-mini{width:28px}}
+.pep-pairs li>span:has(.cast-mini){display:flex;align-items:center;gap:7px}
+.pep-pairs .cast-mini{flex:none;margin:0}

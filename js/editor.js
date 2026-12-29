@@ -23,7 +23,7 @@ window.Editor = (function(){
   }
 
   /* ---------------- brand (custom SVG, not emoji) ---------------- */
-  const BRAND = 'Game Tiếng Anh', TAGLINE = 'Trò chơi tiếng Anh cho lớp học';
+  const BRAND = 'English Games', TAGLINE = 'Play and learn together';
   // a game controller whose buttons are letters
   function brandLogo(size){
     const s = size || 44;
@@ -43,8 +43,8 @@ window.Editor = (function(){
     if(!cloudOn()) return '';
     const u = Cloud.username();
     return u
-      ? `<span class="who" title="Đã đăng nhập">👤 <b>${esc(u)}</b></span><button class="btn ghost sm" data-logout>${UI.icon('logout', 15)} Đăng xuất</button>`
-      : `<button class="btn primary sm" data-login>${UI.icon('image', 15)} Đăng nhập</button>`;
+      ? `<span class="who" title="Signed in">👤 <b>${esc(u)}</b></span><button class="btn ghost sm" data-logout>${UI.icon('logout', 15)} Sign out</button>`
+      : `<button class="btn primary sm" data-login>${UI.icon('image', 15)} Sign in</button>`;
   }
   function bindAuth(root){
     const lo = $('[data-login]', root); if(lo) lo.onclick = openLogin;
@@ -114,28 +114,28 @@ window.Editor = (function(){
   /* ---------------- library ---------------- */
   function renderHome(root){
     const sets = Store.library();
-    const cnt = n => n + ' từ';
-    const card = s => `<div class="setcard"><button class="cover" style="background:linear-gradient(150deg,${esc(s.color)},${shade(s.color)})" data-learn="${s.id}" aria-label="Học từ: ${esc(s.name)}"><span class="cover-emoji">${esc(s.emoji)}</span><span class="cover-badge">${cnt(s.words.length)}</span></button>
+    const cnt = n => n + (n === 1 ? ' word' : ' words');
+    const card = s => `<div class="setcard"><button class="cover" style="background:linear-gradient(150deg,${esc(s.color)},${shade(s.color)})" data-learn="${s.id}" aria-label="Learn: ${esc(s.name)}"><span class="cover-emoji">${esc(s.emoji)}</span><span class="cover-badge">${cnt(s.words.length)}</span></button>
       <div class="body"><h3>${esc(s.name)}</h3>
-      <div class="row"><button class="btn primary sm" data-learn="${s.id}">Học từ</button><button class="btn go sm" data-play="${s.id}">${UI.icon('play', 15)} Chơi</button><button class="btn ghost sm only" data-edit="${s.id}" title="Sửa bộ từ" aria-label="Sửa ${esc(s.name)}">${UI.icon('edit', 17)}</button></div></div></div>`;
+      <div class="row"><button class="btn primary sm" data-learn="${s.id}">Learn</button><button class="btn go sm" data-play="${s.id}">${UI.icon('play', 15)} Play</button><button class="btn ghost sm only" data-edit="${s.id}" title="Edit the words" aria-label="Edit ${esc(s.name)}">${UI.icon('edit', 17)}</button></div></div></div>`;
     root.innerHTML = `<div class="shell">
       ${barHTML(`<div class="sec-acts">${authHTML()}</div>`)}
-      <h1 class="home-h">Hôm nay chơi gì?</h1>
+      <h1 class="home-h">What shall we play today?</h1>
       ${Games.menu()}
       ${Classes.section()}
-      <div class="sec-h"><h2>Bộ từ</h2>
+      <div class="sec-h"><h2>Word sets</h2>
         <div class="sec-acts">
-          <button class="btn ghost sm" data-backup title="Lưu bộ từ ra một tệp để khỏi mất">${UI.icon('image', 15)} Sao lưu</button>
-          <button class="btn ghost sm" data-restore title="Nạp lại bộ từ từ tệp đã lưu">${UI.icon('replay', 15)} Khôi phục</button>
+          <button class="btn ghost sm" data-backup title="Save the word sets to a file">${UI.icon('image', 15)} Back up</button>
+          <button class="btn ghost sm" data-restore title="Load the word sets from a file">${UI.icon('replay', 15)} Restore</button>
           <input type="file" accept="application/json,.json" data-restore-file hidden>
         </div>
       </div>
       <div class="grid">
         ${sets.map(card).join('')}
-        <button class="setcard new" data-new><span class="plus">＋</span><b>Tạo bộ từ mới</b><span style="font-size:13px;margin-top:4px">Thêm từ và hình ảnh</span></button>
+        <button class="setcard new" data-new><span class="plus">＋</span><b>New word set</b><span style="font-size:13px;margin-top:4px">Add words and pictures</span></button>
       </div>
     </div>`;
-    $$('[data-play]', root).forEach(b => b.onclick = () => { const s = Store.get(b.dataset.play); Games.pick(`Chơi trò nào với “${s.name}”?`, s.id); });
+    $$('[data-play]', root).forEach(b => b.onclick = () => { const s = Store.get(b.dataset.play); Games.pick(`Which game with “${s.name}”?`, s.id); });
     $$('[data-learn]', root).forEach(b => b.onclick = () => { location.hash = '#learn/' + b.dataset.learn; });
     $$('[data-edit]', root).forEach(b => b.onclick = () => { location.hash = '#edit/' + b.dataset.edit; });
     const newSet = () => { const s = Store.create('Bộ từ mới'); location.hash = '#edit/' + s.id; };
@@ -198,7 +198,7 @@ window.Editor = (function(){
       </div>`;
 
       $('[data-back]', root).onclick = () => { location.hash = '#home'; };
-      $('[data-play]', root).onclick = () => { if(!set.words.length){ UI.toast('Thêm vài từ trước đã nhé!'); return; } Games.pick(`Chơi trò nào với “${set.name}”?`, set.id); };
+      $('[data-play]', root).onclick = () => { if(!set.words.length){ UI.toast('Thêm vài từ trước đã nhé!'); return; } Games.pick(`Which game with “${set.name}”?`, set.id); };
       const del = $('[data-del]', root);
       if(del) del.onclick = () => { if(id === 'fruit') UI.confirm('Về bộ gốc?', 'Các từ và hình bạn đã sửa trong bộ này sẽ mất.', () => { Store.remove(id); set = Store.get(id); draw(); }); else UI.confirm(`Xoá bộ “${set.name}”?`, 'Xoá bộ từ này? Không thể hoàn tác.', () => { Store.remove(set.id); location.hash = '#home'; }); };
       $('[data-emoji]', root).onclick = () => pickEmoji(set, draw);

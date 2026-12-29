@@ -2,20 +2,21 @@
    Chạy đập số — the TV shows numbered pictures and says one word; two
    pupils run to the whiteboard, where the teacher wrote 1 2 3, and slap
    the number of the right picture. Nobody has to touch the TV.
-   Everything around the round is js/duel.js; the rules are js/film.js.
+   Everything around the round is js/duel.js; the teacher shows it with a round of her own, or with js/film.js.
    ===================================================================== */
 window.Board = (function(){
   'use strict';
   const game = {
-    id:'board', title:'Chạy đập số', cls:'slap far',
-    gist:'Cô viết <b>1, 2, 3</b> thật to lên bảng. Bốc thăm từng cặp. Máy đọc một từ, hai em chạy lên đập số của hình đó.',
+    id:'board', title:'Run and Slap', cls:'slap far',
+    gist:'Write a big <b>1, 2, 3</b> on the whiteboard. Two players listen, run and slap the number of the right picture.',
     counts:[3,4,5], count:0,
-    looks:[2,3,5,8], look:1, lookLabel:'Xem hình trước', skip:'Đọc từ ngay',
-    extra:{ label:'Được điểm khi', items:['Đập đúng số','Đập đúng và nói từ · khó hơn'] },
-    listen:true, apart:true, film:true,
-    heads:{ look:'Mỗi hình có một số. Nhìn kỹ nha!', get ask(){ return `${UI.icon('sound', 40)} Nghe rồi chạy lên đập số!`; } },     // UI is loaded after the games
-    wait:'Hai em đứng sau vạch và nhìn các hình, chưa chạy vội.',
-    hint:v => 'Hô <b>“One, two, three, go!”</b> rồi hai em mới chạy. '+(v.extra ? 'Em nào <b>đập đúng và nói đúng từ</b> trước thì được điểm.' : 'Em nào <b>đập đúng số</b> trước thì được điểm. Đập sai thì đập lại.'),
+    looks:[2,3,5,8], look:1, lookLabel:'Time to look', skip:'Say the word',
+    extra:{ label:'To get a star', items:['Slap the number','Slap and say the word · harder'] },
+    listen:true, apart:true, film:true, show:true,
+    heads:{ look:'Every picture has a number. Look!', get ask(){ return `${UI.icon('sound', 40)} Listen! What number?`; } },     // UI is loaded after the games
+    wait:'Stay behind the line. Look, don’t run yet!',
+    hint:v => 'Run on the green light, <b>GO!</b> '+(v.extra ? 'The first to <b>slap it and say the word</b> gets the star.' : 'The first to <b>slap the right number</b> gets the star. Wrong? Try again!'),
+    demo:['Point and say <b>the numbers and the words</b>.', 'Listen to the word. <b>What number is it?</b>', 'Green light, <b>GO!</b> Run and <b>slap the number</b>.', 'Correct? <b>You get a star!</b> Say the word together.'],
     ask:word => word.en,
     card:(w, v, i) => ({
       cls:v.phase==='reveal' && w!==v.word ? 'dim' : '',

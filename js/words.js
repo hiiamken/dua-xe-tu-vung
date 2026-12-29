@@ -67,7 +67,7 @@ window.Words = (function(){
     ['lemon','chanh vàng','🍋'], ['lemonade','nước chanh pha đường','🍋'],
     ['orange juice','nước cam','🍊'], ['thing','đồ vật','🎒⚽🧸']
   ].map(([en,vi,pic],i) => ({id:'fruit-'+i,en,vi,pic, img:null, more:(drawn[en]||[]).map(id => ({ u:`https://static.arasaac.org/pictograms/${id}/${id}_500.png` }))}));
-  const starter = () => ({ id:'fruit', name:'Trái cây & đồ uống', emoji:'🍉', color:'#28c76f', words:fruit() });
+  const starter = () => ({ id:'fruit', name:'Fruit & drinks', emoji:'🍉', color:'#28c76f', words:fruit() });
 
   // the sets a game can offer: the ready-made one first, then hers with at least `least` words
   function choices(least, tidy){

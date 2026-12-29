@@ -64,7 +64,7 @@
   .pep-player>.mis-score{font-size:15px}
 }
 .mis .pep-count{white-space:nowrap}
-@media(max-width:480px){.mis .pep-count{font-size:14px;padding:6px 8px}}
+@media(max-width:480px){.mis .pep-count{font-size:13px;padding:6px 7px}.mis .pep-header{gap:6px}.mis .pep-header h1{min-width:0;white-space:normal;font-size:17px;line-height:1.05}}
 /* the race shows the built-in emoji pictures too */
 .q-media.art{container-type:size;align-content:center;color:var(--ink)}
 .q-media.art .pep-art{font-size:90px;font-size:min(68cqh,60cqw)}
@@ -85,3 +85,87 @@
 .slap .mis-card.dim{opacity:.38}
 .how-art .slap-hand{flex:0 1 92px;transform:rotate(-14deg)}
 .how-art em:has(+.slap-hand){font-size:min(26cqw,48cqh,70px);padding:8px}
+
+/* What makes them want to win (js/duel.js): only opacity and transform move, and only with motion on */
+.duel-jar{display:flex;align-items:center;gap:8px;background:#ffffff24;border-radius:14px;padding:3px 14px;color:#fff;font:800 22px/1.6 var(--display);white-space:nowrap}
+.duel-jar i{width:clamp(50px,8vw,120px);height:14px;border-radius:9px;background:#0000004d;overflow:hidden}
+.duel-jar u{display:block;height:100%;background:#ffd45e;border-radius:9px}
+.mis-court{position:relative}
+.pep.mis .mis-court.hot{border-color:#ffd45e;box-shadow:0 0 0 6px #ffd45e66,0 0 44px #ffd45e99}
+.duel-hot{position:absolute;z-index:3;top:-22px;left:50%;translate:-50%;background:#ffd45e;color:#1e2340;border-radius:14px;padding:2px 18px;font:800 clamp(17px,1.8vw,26px)/1.4 var(--display);white-space:nowrap}
+.mis-table{position:relative}
+.duel-lamps{display:inline-flex;gap:8px;background:#1e2340;border-radius:99px;padding:7px 10px}
+.duel-lamps i{width:clamp(28px,3vw,44px);aspect-ratio:1;border-radius:50%;background:#4d5478}
+.duel-lamps i:nth-child(1).on{background:#ff4b4b;box-shadow:0 0 16px #ff4b4b}
+.duel-lamps i:nth-child(2).on{background:#ffc52e;box-shadow:0 0 16px #ffc52e}
+.duel-lamps i:nth-child(3).on{background:#37d67a;box-shadow:0 0 16px #37d67a}
+.duel-shout{position:absolute;z-index:4;inset:0;margin:auto;width:max-content;height:max-content;max-width:100%;pointer-events:none;text-align:center;color:#ffd45e;-webkit-text-stroke:.16em #1e2340;paint-order:stroke fill;font:800 clamp(46px,8vw,150px)/1.1 var(--display)}
+.pep-motion .duel-shout{animation:duel-shout 1.25s cubic-bezier(.2,1.4,.4,1) both}
+.duel-fly{position:fixed;left:0;top:0;z-index:65;font-size:90px;line-height:1;pointer-events:none}
+.pep-motion .mis-score .new{display:inline-block;animation:duel-land .5s .6s backwards}
+.duel-meet{--grow:.55;position:relative;background:linear-gradient(100deg,#ff8f3f 50%,#38a9f2 50.2%)!important;min-height:clamp(300px,calc(100dvh - 260px),760px);display:grid!important;grid-template-columns:1fr 1fr!important;align-items:center;overflow:hidden}
+.duel-half{display:grid;justify-items:center;gap:18px;padding:16px;color:#1e2340;text-align:center;min-width:0}
+.duel-half .pep-hold{width:min(52%,300px)}
+.duel-half strong{font:800 clamp(30px,5vw,88px)/1.1 var(--display);overflow-wrap:anywhere;max-width:100%}
+.duel-vs{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;color:#fff;-webkit-text-stroke:.16em #1e2340;paint-order:stroke fill;font:800 clamp(54px,9vw,160px)/1 var(--display)}
+.pep-motion .duel-half{animation:duel-left .5s cubic-bezier(.2,1.3,.4,1) backwards}
+.pep-motion .duel-half:last-child{animation-name:duel-right}
+.pep-motion .duel-vs{animation:duel-slam .4s 1.4s cubic-bezier(.2,1.4,.4,1) backwards}
+.duel-gift{min-height:clamp(340px,calc(100dvh - 170px),820px)}
+.duel-gift>i{font-style:normal;font-size:clamp(90px,min(30vh,22vw),300px);line-height:1.1}
+.duel-gift strong{font:800 clamp(30px,5vw,80px)/1.15 var(--display);color:var(--ink)}
+.duel-gift p{font-size:clamp(20px,2.4vw,38px);font-weight:700}
+.duel-gift.open{background:#fff6d6}
+.pep-motion .duel-gift>i{animation:duel-shake .4s 4}
+.pep-motion .duel-gift.open>i{animation:mis-pop .5s ease-out,duel-dance .7s .5s ease-in-out 8 alternate}
+.mis .pep-verdict{position:relative;overflow:hidden;isolation:isolate}
+.mis .pep-verdict::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#fff2bf 0 9deg,#fff 9deg 18deg)}
+.pep-motion .pep-verdict::before{animation:duel-turn 60s linear infinite}
+.mis .pep-verdict h2{font-size:clamp(30px,4.6vw,66px);line-height:1.15}
+.mis .pep-names .won{outline:6px solid #ffd45e}
+.mis .pep-names .lost .pep-face{filter:none;transform:none}
+.mis .pep-names .pep-hold{width:clamp(80px,13vh,150px)}
+.pep-names .pep-hold u{position:absolute;left:50%;top:-.62em;translate:-50%;font-size:52px;line-height:1;text-decoration:none}
+.mis .pep-names>div{padding-top:34px}
+.pep-motion .pep-names .pep-hold u{animation:duel-crown .7s .35s cubic-bezier(.3,1.5,.5,1) backwards}
+.pep-motion .pep-names .won .pep-face{animation:duel-dance .5s ease-in-out 10 alternate}
+.duel-chant{font:800 clamp(24px,3vw,44px)/1.2 var(--display);color:#a8400a;overflow-wrap:anywhere}
+.duel-chant span{display:inline-block}
+.pep-motion .duel-chant span{animation:mis-hop .6s 6}
+.duel-chant span:nth-child(2){animation-delay:.2s!important}.duel-chant span:nth-child(3){animation-delay:.4s!important}
+.duel-steps{margin:0;padding:0 0 0 1.4em;display:grid;gap:10px;font-weight:700;line-height:1.4;color:var(--ink-soft)}
+.duel-steps li{padding:8px 10px;border-radius:12px}
+.duel-steps .now{background:#fff3c9;color:var(--ink)}
+@keyframes duel-shout{0%{transform:scale(.2) rotate(-12deg);opacity:0}30%{transform:scale(1.1) rotate(-4deg);opacity:1}75%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(1.3) rotate(-4deg);opacity:0}}
+@keyframes duel-land{0%{opacity:0;transform:scale(0)}60%{opacity:1;transform:scale(2.1) rotate(70deg)}}
+@keyframes duel-left{from{transform:translateX(-110%)}}
+@keyframes duel-right{from{transform:translateX(110%)}}
+@keyframes duel-slam{from{transform:scale(4);opacity:0}}
+@keyframes duel-shake{25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
+@keyframes duel-dance{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-6%)}}
+@keyframes duel-crown{from{transform:translateY(-260px) rotate(-40deg);opacity:0}}
+@keyframes duel-turn{to{transform:rotate(1turn)}}
+@media(max-width:740px){
+  .duel-jar{font-size:14px;padding:3px 8px}.duel-jar i{display:none}
+  .duel-hot{top:-16px}
+  .duel-meet{min-height:320px}
+}
+@media(max-height:600px) and (orientation:landscape){
+  .duel-meet{min-height:58vh}.duel-half .pep-hold{width:24vh}
+  .duel-gift{min-height:0}.duel-gift>i{font-size:26vh}
+  .mis .pep-names .pep-hold{width:14vh}
+}
+@media(min-width:741px) and (min-height:601px){
+  .mis:not(.tv) .pep-hint{font-size:clamp(16px,1.45vw,28px);line-height:1.35}
+  .mis .pep-verdict{min-height:clamp(420px,calc(100dvh - 150px),900px);font-size:clamp(18px,1.6vw,30px)}
+  .mis .pep-names{max-width:900px}
+  .mis .pep-names .pep-hold{width:clamp(80px,20vh,230px)}
+  .mis .pep-names .pep-hold u{font-size:clamp(46px,9vh,100px);top:-.7em}
+  .mis .pep-names .pep-hold b{font-size:clamp(40px,7vh,80px)}
+  .mis .pep-names>div{padding-top:clamp(40px,7vh,80px)}
+}
+@media(min-width:741px) and (min-height:601px) and (max-height:820px){
+  .mis .pep-verdict{gap:8px;padding-block:14px}
+  .mis .pep-names .pep-hold{width:clamp(80px,15vh,120px)}
+  .mis .pep-names>div{padding-top:40px}
+}
