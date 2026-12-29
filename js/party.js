@@ -44,7 +44,7 @@ window.Party = (function(){
     const find = q => root.querySelector(q);
     const words = () => sets[list].words;
     const sounds = () => !muted && cfg.sfx;
-    const hush = () => window.speechSynthesis?.cancel();
+    const hush = () => UI.hush();
     const quiet = () => { timers.forEach(clearTimeout); timers.clear(); hush(); };
     const tune = () => Sound.music(!muted && !!game.music && phase==='play' && !!play?.view().lively);
     const options = (items,value) => items.map((x,i)=>`<option value="${i}" ${i===value?'selected':''}>${esc(x)}</option>`).join('');

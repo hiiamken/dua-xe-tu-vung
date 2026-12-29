@@ -44,10 +44,21 @@ window.UI = (function(){
   const lively = v => (/^en[-_]US/i.test(v.lang) ? 2 : 0) + (/natural/i.test(v.name) ? 8 : /google/i.test(v.name) ? 6 : /samantha|zira|aria|jenny/i.test(v.name) ? 4 : 0) + (/\b(ana|ava|jenny|aria)\b/i.test(v.name) ? 1 : 0);
   function pickVoice(){ try{ voice = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang) && (v.localService || navigator.onLine)).sort((a,b) => lively(b)-lively(a))[0] || null; }catch(e){} }
   try{ pickVoice(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice; addEventListener('online', pickVoice); addEventListener('offline', pickVoice); }catch(e){}
-  const canSpeak = () => { if(!voice) pickVoice(); return !!voice; };      // is there an English voice?
+  const canSpeak = word => { if(!voice) pickVoice(); return !!voice || !!(word && window.Voice?.has(word)); };      // is there an English voice, or a recording of this word?
   function speak(word){
-    if(!('speechSynthesis' in window)) return;
-    try{ const u = new SpeechSynthesisUtterance(String(word || '')); u.lang = 'en-US'; if(voice) u.voice = voice; u.rate = .95; u.onend = u.onerror = () => { try{ window.Sound && Sound.unlock(); }catch(e){} }; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+    hush();
+    const me = ++turn, end = () => { if(me===turn) hush(); }, text = String(word || '');
+    window.Sound?.talk(true); quietTimer = setTimeout(end, 9000);        // some browsers never tell that they are done
+    // the recording is louder and clearer than the browser's own voice, which takes over for other words
+    if(window.Voice?.play(text, end, () => { if(me===turn) read(text, end); })) return;
+    read(text, end);
+  }
+  // stop talking; the music comes back up
+  let turn = 0, quietTimer = 0;
+  function hush(){ turn++; clearTimeout(quietTimer); window.Voice?.stop(); try{ speechSynthesis.cancel(); }catch(e){} window.Sound?.talk(false); }
+  function read(text, end){
+    if(!('speechSynthesis' in window)){ end(); return; }
+    try{ const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; if(voice) u.voice = voice; u.rate = .85; u.volume = 1; u.onend = u.onerror = () => { end(); try{ window.Sound && Sound.unlock(); }catch(e){} }; speechSynthesis.speak(u); }catch(e){ end(); }
   }
   function carSVG(col){
     const id = 'g' + col.replace(/[^a-z0-9]/gi, '');
@@ -71,7 +82,7 @@ window.UI = (function(){
     logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>'
   };
   function icon(name, size){ const s = size || 22; return `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
-  return { toast, modal, close, confirm, speak, canSpeak, carSVG, icon };
+  return { toast, modal, close, confirm, speak, hush, canSpeak, carSVG, icon };
 })();
 
 /* ---------------- storage health ---------------- */

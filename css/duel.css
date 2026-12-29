@@ -169,3 +169,42 @@
   .mis .pep-names .pep-hold{width:clamp(80px,15vh,120px)}
   .mis .pep-names>div{padding-top:40px}
 }
+
+/* Run and Slap while they play: no result sheet, the pictures get the whole screen */
+.pep-duo.solo{grid-template-columns:minmax(0,1fr)}
+.duel-step{display:inline-block;background:#ffd45e;color:#1e2340;border-radius:99px;padding:0 .6em;margin-right:.3em}
+.duel-move{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;border-radius:18px;background:#f8f9ff}
+.duel-move i{font-style:normal;line-height:1.1;width:min(56vw,clamp(110px,34vh,380px));display:grid;place-items:center}
+.duel-move em{font-style:normal;font-size:min(40vw,clamp(90px,27vh,300px))}
+.duel-move strong{font:800 clamp(28px,4.6vw,88px)/1.1 var(--display);color:#a81c5b;overflow-wrap:anywhere}
+.gold .duel-move,.gold .mis-table{background:#fff3c4}
+.pep-motion .duel-move.on i{animation:mis-pop .45s ease-out,duel-dance .5s .45s ease-in-out infinite alternate}
+.mis-head .cast-mini{width:1.5em;margin:-.2em 0}
+.cast-mini em{font-style:normal}
+.duel-shout{inset:-.35em 0 auto;font-size:clamp(46px,6.4vw,122px)}
+.duel-party ul{list-style:none;margin:0;padding:1.6em 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,3vw,54px)}
+.duel-party li{display:grid;justify-items:center;gap:6px;max-width:220px}
+.duel-party .pep-hold{width:clamp(76px,15vh,170px)}
+.duel-party u{position:absolute;left:50%;top:-.66em;translate:-50%;font-size:clamp(38px,7vh,84px);line-height:1;text-decoration:none}
+.duel-party em{font:800 clamp(18px,1.9vw,34px)/1.2 var(--display);overflow-wrap:anywhere}
+.mis .pep-names strong{font-size:clamp(22px,2.4vw,42px)}
+.mis .pep-fields{align-items:end}
+@media(min-width:741px){
+  .far .mis-card{justify-content:flex-start;padding:10px;gap:8px}
+  .far .mis-card .tv-num{position:static;flex:none}
+  .far .mis-card .tv-num+*{flex:1;width:100%;min-height:0}
+  .far .mis-grid .mis-card .pep-art:not(.group,:has(.pep-juice)){font-size:min(56cqh,74cqw)}
+  .far .mis-card .pep-art:has(.pep-juice){font-size:min(50cqh,44cqw)}
+  .solo .mis-court .pep-player{width:16%}
+  .solo .mis-court .pep-player strong{font-size:clamp(20px,2.3vw,44px)}
+  .solo .mis-court .pep-hold{width:min(82%,24vh)}
+  .solo .mis-score{font-size:clamp(22px,2.7vw,52px)!important}
+  .solo .pep-player .btn{font-size:clamp(18px,1.5vw,28px)}
+  .mis:has(.pep-draw){max-width:min(97vw,1500px)}
+  .mis .pep-pairs{grid-template-columns:repeat(auto-fill,minmax(min(390px,100%),1fr))}
+  .mis .pep-pairs li{font-size:20px}
+}
+@media(min-width:741px) and (min-height:601px){.solo .mis-table{min-height:clamp(300px,calc(100dvh - 300px),900px)}}
+@media(max-width:740px){.mis-grid.n3>:last-child{grid-column:1/-1}}
+@media(min-width:741px) and (min-height:900px){.solo .mis-table{min-height:clamp(300px,calc(100dvh - 328px),900px)}}
+@media(max-width:740px){.mis-court.hot .pep-player{padding-top:20px}}

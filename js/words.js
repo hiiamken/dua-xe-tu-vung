@@ -24,7 +24,7 @@ window.Words = (function(){
     return Object.assign({}, w, { img:all[i % all.length] });
   }
   // fetch the pictures before the clock runs
-  function preload(words){ words.forEach(w => pics(w).forEach(p => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = p.u; })); }
+  function preload(words){ words.forEach(w => window.Voice?.ready(w.en)); words.forEach(w => pics(w).forEach(p => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = p.u; })); }
 
   // Every word comes up once before the pile is shuffled again. On top of that,
   // a word never returns within one turn (until fresh()) while another is left.

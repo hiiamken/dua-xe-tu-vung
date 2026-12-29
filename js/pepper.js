@@ -136,7 +136,7 @@ window.Pepper = (function(){
     const pairs = () => count === 0;
     const words = () => sets[list].words;
     const sounds = () => !muted && cfg.sfx;
-    const stopVoice = () => window.speechSynthesis?.cancel();
+    const stopVoice = () => UI.hush();
     const music = () => Sound.music(!muted && phase === 'live', 'chase');
     function header(){
       return `<header class="pep-header">

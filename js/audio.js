@@ -62,9 +62,10 @@ window.Sound = (function(){
   // The recorded tune. It speeds up with the heat (same pitch) and carries on
   // from where it stopped, so every round does not start with the same bars.
   const RATE = [1, 1.15, 1.32], TRACK_GAIN = .6;
-  let track = null, low = false;
+  let track = null, low = false, talking = false;
   const tracks = {}, clips = {};
-  const loud = () => Math.min(1, cfg().vol * TRACK_GAIN) * (low ? .16 : 1);
+  const loud = () => Math.min(1, cfg().vol * TRACK_GAIN) * (talking ? .06 : low ? .16 : 1);
+  const settle = () => { if(track) track.volume = loud(); if(musicG) musicG.gain.setTargetAtTime(talking ? .03 : low ? .09 : .55, AC.currentTime, .05); };
   function prepare(tune){
     const file = FILES[tune || 'chase'];
     if(!tracks[file]){ tracks[file] = new Audio(file); tracks[file].loop = true; tracks[file].preload = 'auto'; }
@@ -73,7 +74,7 @@ window.Sound = (function(){
   function clip(name, gain){
     if(!cfg().sfx) return;
     const a = clips[name] = clips[name] || new Audio(CLIPS[name]);
-    a.volume = Math.min(1, cfg().vol * (gain || 1)); a.currentTime = 0; a.play().catch(() => {});
+    a.full = Math.min(1, cfg().vol * (gain || 1)); a.volume = a.full * (talking ? .15 : 1); a.currentTime = 0; a.play().catch(() => {});
   }
   function playTrack(){
     const mine = theme;
@@ -125,7 +126,9 @@ window.Sound = (function(){
     stop(){ halt(); },
     prepare,
     // softer while a word is being read, so everybody hears it
-    duck(on){ if(on === low) return; low = on; if(track) track.volume = loud(); if(musicG) musicG.gain.setTargetAtTime(on ? .09 : .55, AC.currentTime, .05); },
+    duck(on){ if(on === low) return; low = on; settle(); },
+    // while a word is spoken (UI.speak) everything else is nearly silent
+    talk(on){ if(on === talking) return; talking = on; settle(); Object.values(clips).forEach(a => { if(a.full) a.volume = a.full * (on ? .15 : 1); }); },
     ready(){ Object.keys(CLIPS).forEach(k => { if(!clips[k]){ clips[k] = new Audio(CLIPS[k]); clips[k].preload = 'auto'; } }); },
     clap(){ clip('clap', .8); }, cheer(){ clip('cheer', 1.1); }, drum(){ clip('drum', 1.2); }, whistle(){ clip('whistle', .8); },
     hushClips(){ Object.values(clips).forEach(a => a.pause()); },

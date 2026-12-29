@@ -5,7 +5,7 @@ Web trò chơi học tiếng Anh cho lớp học, chiếu lên một màn hình 
 - **Đua xe:** hai đội nhìn hình, chọn từ đúng để xe về đích trước.
 - **Chuyền ớt:** nói đúng từ thì chuyền ớt, ai đang giữ lúc ớt nổ là thua. Đấu cặp, chia đội hoặc cả lớp.
 - **Đập từ:** máy đọc một từ tiếng Anh, hai em thi đập vào đúng hình trên bảng.
-- **Chạy đập số:** cô viết 1, 2, 3 lên bảng, tivi hiện hình có đánh số và đọc một từ, hai em bốc thăm được thi chạy lên đập đúng số. Mở đầu là một lượt cô làm mẫu, chưa tính điểm (phim hướng dẫn vẫn xem được ở trang cài đặt).
+- **Chạy đập số:** cô viết 1, 2, 3 lên bảng, tivi hiện hình có đánh số và đọc một từ, hai em bốc thăm được thi chạy lên đập đúng số. Mở đầu là một lượt cô làm mẫu, chưa tính điểm (phim hướng dẫn vẫn xem được ở trang cài đặt). Từ vòng hai có bất ngờ: nhảy như thỏ, đi như chim cánh cụt… lên bảng, và một vòng vàng được 2 sao. Em nào chạy trước đèn xanh, cô bấm **Too early!** (phím E). Hết các cặp là màn nhà vô địch. Tắt phần bất ngờ ở ô **Surprises**.
 - **What is missing?:** nhớ các hình, một hình biến mất, ai nói đúng từ còn thiếu trước thì được điểm.
 
 **Học từ (flashcard):** bấm vào một bộ từ để xem từng thẻ gồm từ, hình lớn, nghĩa và phát âm.
@@ -103,6 +103,7 @@ js/board.js        trò chơi Chạy đập số
 js/cast.js         16 con vật đại diện cho các em và các đội, khán giả (css/cast.css)
 js/film.js         phim hoạt hình hướng dẫn trò Chạy đập số (audio/chay-dap-so*.mp3)
 js/learn.js        flashcard học từ (css/learn.css)
+js/voice.js     giọng đọc thu sẵn, to hơn giọng của trình duyệt (audio/voice/, tên tệp là từ đó)
 js/audio.js     nhạc nền + tiếng hiệu ứng; đổi nhạc các trò đấu cặp ở dòng FILES, mục play
 js/fx.js        pháo hoa / kim tuyến (canvas)
 js/editor.js    thư viện bộ từ + trình soạn từ
@@ -121,5 +122,7 @@ js/app.js       helper dùng chung + điều hướng
 > Tiếng trong phim hướng dẫn (`audio/chay-dap-so*.mp3`): lời kể tiếng Việt tạo bằng [VieNeu-TTS](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo) (Apache 2.0). Từ tiếng Anh là giọng người thật trên Wikimedia Commons: [banana](https://commons.wikimedia.org/wiki/File:En-us-banana.ogg), [apple](https://commons.wikimedia.org/wiki/File:En-us-apple.ogg), [one](https://commons.wikimedia.org/wiki/File:En-us-one.ogg), [two](https://commons.wikimedia.org/wiki/File:En-us-two.ogg), [three](https://commons.wikimedia.org/wiki/File:En-us-three.ogg), [go](https://commons.wikimedia.org/wiki/File:En-us-go.ogg) của Dvortygirl (CC BY-SA 3.0), [banana](https://commons.wikimedia.org/wiki/File:En-banana.oga) của Akafinland (public domain), [apple](https://commons.wikimedia.org/wiki/File:En-apple.ogg) của Askaqp (CC0). Nhạc nền: [Monkeys Spinning Monkeys](https://incompetech.com/music/royalty-free/) của Kevin MacLeod (incompetech.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Tiếng động: một phần tự tạo, một phần từ Pixabay (Pixabay Content License). Dòng ghi nguồn trong phim phải giữ lại. Hai tệp mp3 đã trộn này dùng theo giấy phép [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 > Nhạc nền các trò đấu cặp (`audio/nhac-choi.mp3`): "Monkey Game" của danyvin trên [Pixabay](https://pixabay.com/) (Pixabay Content License).
+
+> Giọng đọc từ và câu tiếng Anh (`audio/voice/*.mp3`): tạo bằng [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), giọng af_heart, đã tăng âm lượng. Từ không có trong danh sách của `js/voice.js` thì trình duyệt tự đọc.
 
 > Tiếng vỗ tay, reo hò, trống và còi trong các trò đấu cặp (`audio/vo-tay.mp3`, `reo-ho.mp3`, `trong.mp3`, `coi.mp3`): cắt và trộn từ [Mixkit](https://mixkit.co/free-sound-effects/) (Mixkit Sound Effects Free License), các tiếng số 523, 518 + 515, 566 và 615.

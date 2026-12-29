@@ -25,7 +25,7 @@ window.Learn = (function(){
     }
     let order = words.map((_, i) => i), at = 0, pic = 0, open = true, timer;
     const word = () => words[order[at]], last = () => at === words.length - 1;
-    const hush = () => window.speechSynthesis?.cancel();
+    const hush = () => UI.hush();
     const say = () => UI.speak(word().en);
 
     const switches = [['mix','Shuffle'],['voice','Read aloud'],['auto','Autoplay'],['hide','Hide the word']];
